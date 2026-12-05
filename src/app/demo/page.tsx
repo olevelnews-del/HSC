@@ -30,20 +30,20 @@ export default function DemoPage() {
           </Link>
         </div>
         <div className="rounded-3xl bg-navy p-6 text-cream">
-          <p className="text-sm font-bold text-mustard">শীঘ্রই আসছে</p>
+          <p className="text-sm font-bold text-mustard">এখনই উপলব্ধ · পূর্ণাঙ্গ অধ্যায়</p>
           <h3 className="mt-1 text-lg font-bold">
-            পূর্ণাঙ্গ অধ্যায় ডেমো: কাজ, ক্ষমতা ও শক্তি
+            পূর্ণাঙ্গ অধ্যায় ডেমো: কাজ, শক্তি ও ক্ষমতা
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-cream/85">
-            একটি পুরো অধ্যায় — notes, প্রতিটি ধারণার simulation, board CQ-এর
-            সমাধান ও MCQ অনুশীলন একসঙ্গে। এই পেজ থেকেই সেই অধ্যায়ে যাওয়া
-            যাবে।
+            একটি পুরো অধ্যায় — হাতে-লেখা ধাঁচের notes, প্রতিটি সূত্রের
+            Formula Lab, প্রতিটি ধারণার পাশে simulation, CQ অনুশীলন ও MCQ
+            কুইজ একসঙ্গে। ডেমো বাটন চাপলেই এই অধ্যায়ে পৌঁছে যাবে।
           </p>
           <Link
-            href="/physics"
-            className="mt-4 inline-block rounded-full border border-cream/50 px-5 py-2.5 font-semibold hover:border-mustard hover:text-mustard"
+            href="/physics/work-power-energy"
+            className="mt-4 inline-block rounded-full bg-mustard px-5 py-2.5 font-bold text-navy hover:bg-mustard-2"
           >
-            অধ্যায়ের কাঠামো দেখো
+            অধ্যায় ডেমো খোলো
           </Link>
         </div>
       </div>

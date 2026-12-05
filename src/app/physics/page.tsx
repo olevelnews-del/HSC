@@ -9,7 +9,7 @@ const chapters1st = [
   { name: "ভেক্টর (Vector)", live: false },
   { name: "গতিবিদ্যা (Dynamics) — প্রাসের গতি", live: true, href: "/simulations" },
   { name: "নিউটনীয় বলবিদ্যা", live: false },
-  { name: "কাজ, ক্ষমতা ও শক্তি (Work, Power & Energy)", live: false, demo: true },
+  { name: "কাজ, শক্তি ও ক্ষমতা (Work, Power & Energy)", live: true, href: "/physics/work-power-energy", demo: true },
   { name: "মহাকর্ষ ও অভিকর্ষ", live: false },
   { name: "পদার্থের গাঠনিক ধর্ম", live: false },
   { name: "পর্যায়বৃত্ত গতি", live: false },
@@ -70,10 +70,10 @@ export default function PhysicsPage() {
           DEMO CHAPTER
         </p>
         <h3 className="mt-2 text-2xl font-bold">
-          কাজ, ক্ষমতা ও শক্তি (Work, Power & Energy) — শীঘ্রই ডেমোসহ আসছে
+          কাজ, ক্ষমতা ও শক্তি (Work, Power & Energy) — পূর্ণাঙ্গ ডেমো এখন লাইভ
         </h3>
         <p className="mt-3 max-w-3xl leading-relaxed text-cream/85">
-          এই অধ্যায়টিই হবে Kinetics-এর পূর্ণাঙ্গ ডেমো: অধ্যায়ের notes,
+          এই অধ্যায়টিই Kinetics-এর পূর্ণাঙ্গ ডেমো: অধ্যায়ের notes,
           প্রতিটি ধারণার পাশে তার simulation, আর অধ্যায় শেষে CQ ও MCQ
           অনুশীলন — যাতে অধ্যায় শেষ করে যেকোনো প্রশ্ন নিজে সমাধান করতে
           পারো। অধ্যায়ের মূল বিষয়গুলো:
@@ -86,10 +86,10 @@ export default function PhysicsPage() {
           ))}
         </ul>
         <Link
-          href="/demo"
+          href="/physics/work-power-energy"
           className="mt-6 inline-block rounded-full bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-2"
         >
-          ডেমো পেজে যাও
+          ডেমো অধ্যায়টি খোলো
         </Link>
       </div>
 

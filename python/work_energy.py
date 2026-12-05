@@ -47,3 +47,140 @@ def efficiency_percent(useful_output: float, total_input: float) -> float:
 def net_work_from_speed_change_j(mass_kg: float, v_initial: float, v_final: float) -> float:
     """Work-energy theorem."""
     return kinetic_energy_j(mass_kg, v_final) - kinetic_energy_j(mass_kg, v_initial)
+
+
+# ---------------------------------------------------------------------------
+# Chapter 5 full model set (added for the /physics/work-power-energy demo
+# chapter; every function below is verified in test_physics.py against a
+# worked example or CQ-style problem from the chapter).
+# ---------------------------------------------------------------------------
+
+def work_dot_product_j(force_vec, disp_vec) -> float:
+    """W = F . s for vectors given as (x, y, z) tuples (book ex. 5.2)."""
+    return sum(f * d for f, d in zip(force_vec, disp_vec))
+
+
+def work_with_friction_j(force_n: float, angle_deg: float, displacement_m: float,
+                         friction_n: float) -> dict:
+    """Block pulled at an angle over a rough surface (book ex. 5.6).
+
+    Returns the applied work, the (negative) work by friction and the net
+    work. Friction always acts opposite to the displacement.
+    """
+    applied = work_j(force_n, displacement_m, angle_deg)
+    friction_work = -friction_n * displacement_m
+    return {
+        "applied_work": applied,
+        "friction_work": friction_work,
+        "net_work": applied + friction_work,
+    }
+
+
+def spring_force_n(spring_constant: float, extension_m: float) -> float:
+    """Magnitude of the restoring / applied force for a spring, F = k x."""
+    return spring_constant * extension_m
+
+
+def spring_constant_from_load_npm(mass_kg: float, extension_m: float) -> float:
+    """k = mg / x for a vertically hanging mass (book ex. 5.22)."""
+    return mass_kg * G / extension_m
+
+
+def work_on_incline_j(mass_kg: float, slope_length_m: float, angle_deg: float) -> float:
+    """Work to push a body slowly up a frictionless incline: W = m g s sin(a).
+
+    Only the vertical rise s*sin(a) matters (book ex. 5.7).
+    """
+    import math
+    return mass_kg * G * slope_length_m * math.sin(math.radians(angle_deg))
+
+
+def accel_on_incline_ms2(angle_deg: float, mass_kg: float = 1.0,
+                         friction_n: float = 0.0) -> float:
+    """Acceleration down an incline: a = g sin(a) - f/m (CQ pattern A)."""
+    import math
+    return G * math.sin(math.radians(angle_deg)) - friction_n / mass_kg
+
+
+def falling_body_state(mass_kg: float, drop_height_m: float, height_m: float) -> dict:
+    """Free fall from rest at drop_height_m, evaluated at height_m.
+
+    Returns speed, KE, PE and total mechanical energy there. The total is
+    always m g H — the conservation law the CQ 'gha' verdict checks.
+    """
+    import math
+    fallen = drop_height_m - height_m
+    speed = math.sqrt(2 * G * fallen)
+    pe = potential_energy_j(mass_kg, height_m)
+    ke = kinetic_energy_j(mass_kg, speed)
+    return {"speed": speed, "ke": ke, "pe": pe, "total": pe + ke}
+
+
+def height_where_ke_is_multiple_of_pe(drop_height_m: float, n: float) -> float:
+    """Height at which KE = n * PE during free fall: y = H / (n + 1).
+
+    Book ex. 5.23: KE = 2 * PE for a 30 m drop happens at y = 10 m.
+    """
+    return drop_height_m / (n + 1.0)
+
+
+def ke_from_momentum_j(momentum: float, mass_kg: float) -> float:
+    """K = P^2 / (2m) (section 5.7.2)."""
+    return momentum ** 2 / (2 * mass_kg)
+
+
+def speed_after_work_ms(mass_kg: float, v_initial: float, work: float) -> float:
+    """Work-energy theorem solved for the final speed (book ex. 5.18)."""
+    import math
+    return math.sqrt(v_initial ** 2 + 2 * work / mass_kg)
+
+
+def rotational_work_j(torque_nm: float, angle_rad: float) -> float:
+    """W = tau * dtheta for rotational motion."""
+    return torque_nm * angle_rad
+
+
+def torque_from_work_nm(work: float, angle_rad: float) -> float:
+    """tau = W / dtheta (book ex. 5.3)."""
+    return work / angle_rad
+
+
+def rotational_ke_j(moment_of_inertia: float, omega: float) -> float:
+    """K_rot = 1/2 I omega^2."""
+    return 0.5 * moment_of_inertia * omega ** 2
+
+
+def rolling_ke_j(mass_kg: float, v_cm: float, i_cm: float, omega: float) -> float:
+    """Total KE of a rolling body: 1/2 M v_cm^2 + 1/2 I_cm omega^2 (ex. 5.19)."""
+    return kinetic_energy_j(mass_kg, v_cm) + rotational_ke_j(i_cm, omega)
+
+
+def power_from_force_velocity_w(force_n: float, velocity_ms: float) -> float:
+    """P = F v for a force acting along the motion (book ex. 5.25: crane)."""
+    return force_n * velocity_ms
+
+
+def watts_to_hp(watts: float) -> float:
+    return watts / 746.0
+
+
+def output_power_w(input_power: float, efficiency_pct: float) -> float:
+    """Useful (output) power of a machine: P_out = eta * P_in (ex. 5.29)."""
+    return input_power * efficiency_pct / 100.0
+
+
+def required_input_power_w(useful_power: float, efficiency_pct: float) -> float:
+    """Input power needed for a wanted useful power: P_in = P_out / eta."""
+    return useful_power / (efficiency_pct / 100.0)
+
+
+def pump_power_w(mass_kg: float, height_m: float, time_s: float,
+                 efficiency_pct: float = 100.0) -> dict:
+    """Lifting water: useful power = mgh/t; the motor must supply more when
+    efficiency < 100% (book ex. 5.28). For a well, height_m should be the
+    rise of the centre of mass (half the depth) — the classic CQ trap.
+    """
+    useful = power_w(potential_energy_j(mass_kg, height_m), time_s)
+    required = required_input_power_w(useful, efficiency_pct)
+    return {"useful_power": useful, "required_power": required,
+            "required_hp": watts_to_hp(required)}

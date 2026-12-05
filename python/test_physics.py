@@ -16,7 +16,16 @@ from projectile import (range_m, max_height_m, flight_time_s,
                         height_at_x, football_cq, trajectory_points)
 from work_energy import (work_j, kinetic_energy_j, potential_energy_j,
                          spring_potential_energy_j, power_w,
-                         efficiency_percent, net_work_from_speed_change_j)
+                         efficiency_percent, net_work_from_speed_change_j,
+                         work_dot_product_j, work_with_friction_j,
+                         spring_force_n, spring_constant_from_load_npm,
+                         work_on_incline_j, accel_on_incline_ms2,
+                         falling_body_state, height_where_ke_is_multiple_of_pe,
+                         ke_from_momentum_j, speed_after_work_ms,
+                         rotational_work_j, torque_from_work_nm,
+                         rotational_ke_j, rolling_ke_j,
+                         power_from_force_velocity_w, watts_to_hp,
+                         output_power_w, required_input_power_w, pump_power_w)
 
 passed = 0
 
@@ -63,5 +72,50 @@ check("Spring PE (k=200, x=0.1 m)", spring_potential_energy_j(200, 0.1), 1.0, to
 check("Power (1000 J, 20 s)", power_w(1000, 20), 50.0)
 check("Efficiency (80 / 100)", efficiency_percent(80, 100), 80.0)
 check("Work-energy theorem (2 kg, 0->10 m/s)", net_work_from_speed_change_j(2, 0, 10), 100.0)
+
+# --- Chapter 5 worked examples (values from the chapter's own examples) ---
+check("Ex 5.1 work (10 N, 6 m, 60°)", work_j(10, 6, 60), 30.0)
+check("Ex 5.2 dot product work", work_dot_product_j((6, -3, 2), (2, 2, -1)), 4.0, tol=0.01)
+
+wf = work_with_friction_j(40, 30, 5, 8)  # Ex 5.6
+check("Ex 5.6 applied work (40 N, 30°, 5 m)", wf["applied_work"], 173.21, tol=0.05)
+check("Ex 5.6 friction work (8 N, 5 m)", wf["friction_work"], -40.0, tol=0.01)
+check("Ex 5.6 net work", wf["net_work"], 133.21, tol=0.05)
+
+check("Ex 5.7 incline work (10 kg, 5 m, 60°)", work_on_incline_j(10, 5, 60), 424.35, tol=0.1)
+check("Incline accel (30°, frictionless)", accel_on_incline_ms2(30), 4.9, tol=0.01)
+
+check("Ex 5.9 spring k from 30 N / 0.10 m", 30 / 0.10, 300.0, tol=0.01)
+check("Ex 5.9 spring work to 0.12 m", spring_potential_energy_j(300, 0.12), 2.16, tol=0.01)
+check("Ex 5.10 spring PE (k=60, x=0.5)", spring_potential_energy_j(60, 0.5), 7.5, tol=0.01)
+check("Spring force (k=200, x=0.1)", spring_force_n(200, 0.1), 20.0, tol=0.01)
+check("Ex 5.22 k from hanging 0.5 kg / 0.2 m", spring_constant_from_load_npm(0.5, 0.2), 24.5, tol=0.01)
+check("Ex 5.22 spring PE at 0.5 m", spring_potential_energy_j(24.5, 0.5), 3.0625, tol=0.001)
+
+check("Ex 5.14 KE (6 kg at 50 m/s)", kinetic_energy_j(6, 50), 7500.0, tol=0.5)
+check("KE from momentum (P=10, m=2)", ke_from_momentum_j(10, 2), 25.0, tol=0.01)
+check("Ex 5.18 final speed (2 kg, 5 m/s, W=11 J)", speed_after_work_ms(2, 5, 11), 6.0, tol=0.01)
+
+fb = falling_body_state(1, 30, 10)  # Ex 5.23 setup: at y=10 m, KE = 2 x PE
+check("Ex 5.23 PE at y=10 m (m=1)", fb["pe"], 98.0, tol=0.1)
+check("Ex 5.23 KE at y=10 m (m=1)", fb["ke"], 196.0, tol=0.1)
+check("Ex 5.23 total = mgH (m=1)", fb["total"], 294.0, tol=0.1)
+check("Ex 5.23 height where KE=2PE (H=30)", height_where_ke_is_multiple_of_pe(30, 2), 10.0, tol=0.01)
+check("Height where KE=PE (H=30)", height_where_ke_is_multiple_of_pe(30, 1), 15.0, tol=0.01)
+
+check("Ex 5.3 torque from 50 J over 2π rad", torque_from_work_nm(50, 2 * math.pi), 7.958, tol=0.01)
+check("Rotational work (tau=10, 3 rad)", rotational_work_j(10, 3), 30.0, tol=0.01)
+check("Ex 5.19 rolling KE (wheel 20 kg)", rolling_ke_j(20, 15, 2.5, 30), 3375.0, tol=0.5)
+
+check("Ex 5.25 crane power (2450 N x 0.1 m/s)", power_from_force_velocity_w(2450, 0.1), 245.0, tol=0.1)
+check("Ex 5.26 lift cable force (6.3 kW / 1.5)", 6300 / 1.5, 4200.0, tol=0.5)
+
+pump = pump_power_w(1000, 100, 60, 80)  # Ex 5.28: well pump, eta = 80%
+check("Ex 5.28 pump useful power", pump["useful_power"], 16333.33, tol=1.0)
+check("Ex 5.28 pump required power", pump["required_power"], 20416.67, tol=1.0)
+check("Ex 5.28 pump required HP", pump["required_hp"], 27.37, tol=0.02)
+check("Ex 5.29 motor output (200 W, 70%)", output_power_w(200, 70), 140.0, tol=0.01)
+check("Required input (140 W out, 70%)", required_input_power_w(140, 70), 200.0, tol=0.01)
+check("746 W in HP", watts_to_hp(746), 1.0, tol=0.001)
 
 print(f"\nAll {passed} checks passed.")

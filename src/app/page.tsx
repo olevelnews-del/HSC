@@ -121,12 +121,20 @@ export default function Home() {
             স্লাইডার বদলালে প্রশ্নের সংখ্যা আর সমাধানও সঙ্গে সঙ্গে বদলে যায়।
             MCQ অনুশীলনও থাকছে — তবে মূল জোর CQ-তেই।
           </p>
-          <Link
-            href="/simulations"
-            className="mt-6 inline-block rounded-full bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-2"
-          >
-            CQ ডেমো চালাও
-          </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/simulations"
+              className="inline-block rounded-full bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-2"
+            >
+              CQ ডেমো চালাও
+            </Link>
+            <Link
+              href="/physics/work-power-energy"
+              className="inline-block rounded-full border border-mustard px-6 py-3 font-bold text-mustard hover:bg-mustard hover:text-navy"
+            >
+              পূর্ণাঙ্গ অধ্যায় ডেমো: কাজ, শক্তি ও ক্ষমতা
+            </Link>
+          </div>
         </div>
       </section>
 

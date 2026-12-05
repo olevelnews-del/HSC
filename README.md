@@ -55,9 +55,12 @@ npm run build      # production build check
 
 ## Pages
 
-`/` home · `/subjects` · `/physics` (chapter list; Work, Power & Energy
-is the Demo chapter, full notes/simulations arrive with the founder's
-chapter PDF) · `/simulations` (projectile sim + linked CQ) · `/demo` ·
+`/` home · `/subjects` · `/physics` (chapter list) ·
+`/physics/work-power-energy` (the full Demo chapter: handwritten-style
+notes, a Formula Lab per section, four live simulations, CQ practice with
+linked numbers and an MCQ quick-check — built from the founder's
+Chapter 5 PDF) · `/simulations` (projectile sim + linked CQ) · `/demo`
+(lands on the chapter demo) ·
 `/membership` (one-time ৳1,200, December offer ৳199; payment activation
 pending) · `/login` (two-step UI; Gmail login via Supabase to be added) ·
 `/about` · `/faq` · `/contact`
