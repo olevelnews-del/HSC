@@ -1,0 +1,44 @@
+import Link from "next/link";
+
+export default function Footer() {
+  return (
+    <footer className="bg-navy text-cream">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+        <div>
+          <p className="text-lg font-bold">
+            KINETICS<span className="text-mustard">.</span>
+          </p>
+          <p className="mt-2 text-sm text-cream/80">
+            পড়ো বুঝে, পরীক্ষা করো নিজে।
+          </p>
+          <p className="mt-1 text-sm text-cream/80">
+            HSC বিজ্ঞান বিভাগের শিক্ষার্থীদের জন্য — সিমুলেশনের মাধ্যমে
+            বইয়ের ধারণা নিজে পরীক্ষা করে শেখো।
+          </p>
+        </div>
+        <div className="text-sm">
+          <p className="mb-2 font-semibold text-mustard">পেজসমূহ</p>
+          <ul className="space-y-1 text-cream/85">
+            <li><Link href="/subjects" className="hover:text-mustard">বিষয়সমূহ</Link></li>
+            <li><Link href="/physics" className="hover:text-mustard">পদার্থবিজ্ঞান</Link></li>
+            <li><Link href="/simulations" className="hover:text-mustard">সিমুলেশন</Link></li>
+            <li><Link href="/demo" className="hover:text-mustard">ফ্রি ডেমো</Link></li>
+            <li><Link href="/membership" className="hover:text-mustard">মেম্বারশিপ</Link></li>
+          </ul>
+        </div>
+        <div className="text-sm">
+          <p className="mb-2 font-semibold text-mustard">আরও</p>
+          <ul className="space-y-1 text-cream/85">
+            <li><Link href="/about" className="hover:text-mustard">আমাদের সম্পর্কে</Link></li>
+            <li><Link href="/faq" className="hover:text-mustard">সাধারণ জিজ্ঞাসা (FAQ)</Link></li>
+            <li><Link href="/contact" className="hover:text-mustard">যোগাযোগ</Link></li>
+            <li><Link href="/login" className="hover:text-mustard">লগইন</Link></li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-cream/15 py-4 text-center text-xs text-cream/60">
+        © ২০২৬ Kinetics
+      </div>
+    </footer>
+  );
+}

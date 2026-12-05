@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0b1f3a;
+  --color-navy-2: #12294b;
+  --color-cream: #fff8ec;
+  --color-cream-2: #fdf1d7;
+  --color-mustard: #f2b01e;
+  --color-mustard-2: #d99a06;
+  --font-bangla: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-navy);
+  font-family: var(--font-bangla);
+}
+
+input[type="range"] {
+  accent-color: var(--color-mustard-2);
+}

@@ -1,0 +1,214 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  projectileRange,
+  projectileMaxHeight,
+  projectileFlightTime,
+  heightAtX,
+  footballCQ,
+} from "@/lib/physics";
+
+const POST_X = 30;
+const POST_H = 2.44;
+
+export default function ProjectileSim({
+  showCQ = false,
+  defaultAngle = 45,
+  defaultSpeed = 20,
+}: {
+  showCQ?: boolean;
+  defaultAngle?: number;
+  defaultSpeed?: number;
+}) {
+  const [angle, setAngle] = useState(defaultAngle);
+  const [speed, setSpeed] = useState(defaultSpeed);
+
+  const R = projectileRange(speed, angle);
+  const H = projectileMaxHeight(speed, angle);
+  const T = projectileFlightTime(speed, angle);
+  const cq = useMemo(() => footballCQ(speed, angle), [speed, angle]);
+
+  // SVG plot geometry
+  const W = 640;
+  const Hpx = 300;
+  const padL = 34;
+  const padB = 28;
+  const padT = 14;
+  const plotW = W - padL - 12;
+  const plotH = Hpx - padB - padT;
+  const xMax = Math.max(42, R * 1.08, POST_X + 6);
+  const yMax = Math.max(12, H * 1.25, POST_H * 2);
+  const sx = (x: number) => padL + (x / xMax) * plotW;
+  const sy = (y: number) => padT + plotH - (y / yMax) * plotH;
+
+  const path = useMemo(() => {
+    const pts: string[] = [];
+    const n = 70;
+    for (let i = 0; i <= n; i++) {
+      const x = (R * i) / n;
+      const y = Math.max(heightAtX(speed, angle, x), 0);
+      pts.push(`${i === 0 ? "M" : "L"}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`);
+    }
+    return pts.join(" ");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [angle, speed, R, xMax, yMax]);
+
+  const ballAtPost =
+    R >= POST_X ? { x: POST_X, y: Math.max(cq.heightAtPost, 0) } : null;
+
+  const fmt = (n: number) => n.toFixed(2);
+
+  return (
+    <div className="rounded-3xl bg-white p-4 shadow-lg ring-1 ring-navy/10 sm:p-6">
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h3 className="text-xl font-bold">প্রাসের গতি (Projectile Motion)</h3>
+        <span className="text-sm text-navy/60">
+          Physics 1st Paper · গতিবিদ্যা (Dynamics)
+        </span>
+      </div>
+
+      <svg
+        viewBox={`0 0 ${W} ${Hpx}`}
+        className="mt-3 w-full rounded-2xl bg-cream"
+        role="img"
+        aria-label="Projectile trajectory"
+      >
+        {/* ground */}
+        <line x1={padL} y1={sy(0)} x2={W - 12} y2={sy(0)} stroke="#0b1f3a" strokeWidth="2" />
+        {/* trajectory */}
+        <path d={path} fill="none" stroke="#d99a06" strokeWidth="3" strokeLinecap="round" />
+        {/* launch point */}
+        <circle cx={sx(0)} cy={sy(0)} r="5" fill="#0b1f3a" />
+        {/* max height marker */}
+        <circle cx={sx(R / 2)} cy={sy(H)} r="4" fill="#0b1f3a" opacity="0.55" />
+        <text x={sx(R / 2)} y={sy(H) - 8} textAnchor="middle" fontSize="12" fill="#0b1f3a">
+          H = {fmt(H)} m
+        </text>
+        {/* landing point */}
+        <circle cx={sx(R)} cy={sy(0)} r="5" fill="#d99a06" />
+        <text x={sx(R)} y={sy(0) + 20} textAnchor="middle" fontSize="12" fill="#0b1f3a">
+          R = {fmt(R)} m
+        </text>
+        {/* goal post (CQ) */}
+        {showCQ && (
+          <g>
+            <line x1={sx(POST_X)} y1={sy(0)} x2={sx(POST_X)} y2={sy(POST_H)} stroke="#0b1f3a" strokeWidth="3" />
+            <line x1={sx(POST_X)} y1={sy(POST_H)} x2={sx(POST_X) + 16} y2={sy(POST_H)} stroke="#0b1f3a" strokeWidth="3" />
+            <text x={sx(POST_X)} y={sy(0) + 20} textAnchor="middle" fontSize="12" fill="#0b1f3a">
+              গোলপোস্ট 30 m
+            </text>
+            {ballAtPost && (
+              <circle cx={sx(ballAtPost.x)} cy={sy(ballAtPost.y)} r="6" fill="#c2410c" />
+            )}
+          </g>
+        )}
+      </svg>
+
+      {/* Controls */}
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="text-sm font-semibold">
+            নিক্ষেপ কোণ (Angle): {angle}°
+          </span>
+          <input
+            type="range" min={10} max={80} step={1} value={angle}
+            onChange={(e) => setAngle(Number(e.target.value))}
+            className="mt-1 w-full"
+          />
+        </label>
+        <label className="block">
+          <span className="text-sm font-semibold">
+            প্রাথমিক বেগ (Initial speed): {speed} m/s
+          </span>
+          <input
+            type="range" min={5} max={40} step={1} value={speed}
+            onChange={(e) => setSpeed(Number(e.target.value))}
+            className="mt-1 w-full"
+          />
+        </label>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {[30, 45, 60].map((a) => (
+          <button
+            key={a}
+            onClick={() => setAngle(a)}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
+              angle === a
+                ? "bg-navy text-cream"
+                : "bg-cream-2 text-navy hover:bg-mustard"
+            }`}
+          >
+            {a}°
+          </button>
+        ))}
+      </div>
+
+      {/* Live results */}
+      <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+        <div className="rounded-2xl bg-cream p-3">
+          <p className="text-xs text-navy/60">পাল্লা (Range)</p>
+          <p className="text-lg font-bold">{fmt(R)} m</p>
+        </div>
+        <div className="rounded-2xl bg-cream p-3">
+          <p className="text-xs text-navy/60">সর্বোচ্চ উচ্চতা (Max height)</p>
+          <p className="text-lg font-bold">{fmt(H)} m</p>
+        </div>
+        <div className="rounded-2xl bg-cream p-3">
+          <p className="text-xs text-navy/60">বিচরণকাল (Flight time)</p>
+          <p className="text-lg font-bold">{fmt(T)} s</p>
+        </div>
+      </div>
+
+      {showCQ && (
+        <div className="mt-6 rounded-2xl border-2 border-dashed border-mustard bg-cream p-4 sm:p-5">
+          <p className="text-sm font-bold tracking-wide text-mustard-2">
+            সংযুক্ত CQ অনুশীলন — স্লাইডার বদলালেই প্রশ্ন ও সমাধান বদলে যাবে
+          </p>
+          <h4 className="mt-2 font-bold">উদ্দীপক</h4>
+          <p className="mt-1 leading-relaxed">
+            রাফি একটি ফুটবলকে ভূমির সঙ্গে <b>{angle}°</b> কোণে{" "}
+            <b>{speed} m/s</b> বেগে কিক করে। বলটির গতিপথের দিকে 30 m দূরে
+            একটি গোলপোস্ট আছে, যার ক্রসবারের উচ্চতা 2.44 m।
+          </p>
+          <p className="mt-3 leading-relaxed">
+            <b>গ.</b> বলটির সর্বোচ্চ উচ্চতা ও মোট বিচরণকাল নির্ণয় করো।{" "}
+            <b>ঘ.</b> বলটি গোলপোস্ট অতিক্রম করার সময় গোল হবে কি না —
+            গাণিতিকভাবে মতামত দাও।
+          </p>
+
+          <h4 className="mt-4 font-bold">সমাধান (লাইভ)</h4>
+          <div className="mt-1 space-y-2 leading-relaxed">
+            <p>
+              <b>গ.</b> H = (u sin θ)² / 2g = ({speed} × sin {angle}°)² / (2 ×
+              9.8) = <b>{fmt(cq.maxHeight)} m</b>; T = 2u sin θ / g ={" "}
+              <b>{fmt(cq.flightTime)} s</b>।
+            </p>
+            <p>
+              <b>ঘ.</b> গোলপোস্ট পর্যন্ত পৌঁছাতে সময় t = 30 / (u cos θ) ={" "}
+              <b>{fmt(cq.timeAtPost)} s</b>। ওই সময়ে বলের উচ্চতা y = u sin θ
+              × t − ½gt² = <b>{fmt(cq.heightAtPost)} m</b>।
+            </p>
+            <p
+              className={`rounded-xl p-3 font-semibold ${
+                cq.isGoal
+                  ? "bg-green-100 text-green-900"
+                  : "bg-red-100 text-red-900"
+              }`}
+            >
+              {cq.isGoal
+                ? `রায়: বলের উচ্চতা ${fmt(cq.heightAtPost)} m, যা ক্রসবার 2.44 m-এর নিচে — গোল হবে।`
+                : cq.heightAtPost < 0
+                  ? "রায়: বলটি গোলপোস্টে পৌঁছানোর আগেই মাটিতে পড়ে যাবে — গোল হবে না।"
+                  : `রায়: বলের উচ্চতা ${fmt(cq.heightAtPost)} m, যা ক্রসবার 2.44 m-এর উপরে — বল পোস্টের উপর দিয়ে যাবে, গোল হবে না।`}
+            </p>
+            <p className="text-sm text-navy/70">
+              নিজে চেষ্টা করো: কোণ বা বেগ বদলে দেখো কখন রায় বদলে যায়। এভাবেই
+              উদ্দীপক → সূত্র → রায় — CQ-এর পুরো ধাপটা চোখের সামনে পরিষ্কার হয়।
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
