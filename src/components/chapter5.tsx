@@ -150,9 +150,18 @@ export function Mark({ children }: { children: ReactNode }) {
   );
 }
 
-export function Tip({ children }: { children: ReactNode }) {
+export function Tip({
+  id,
+  children,
+}: {
+  id?: string;
+  children: ReactNode;
+}) {
   return (
-    <p className="border-l-2 border-redpen px-3 py-1 text-base">
+    <p
+      id={id}
+      className={`border-l-2 border-redpen px-3 py-1 text-base ${id ? "scroll-mt-24" : ""}`}
+    >
       <span className="annot mr-1">✎ মনে রাখো →</span> {children}
     </p>
   );
@@ -169,16 +178,21 @@ export function Warn({ children }: { children: ReactNode }) {
 
 /** Formula-lab: the section's main formula taken apart symbol by symbol. */
 export function FormulaLab({
+  id,
   formula,
   rows,
   children,
 }: {
+  id?: string;
   formula: string;
   rows: { sym: string; meaning: string; effect: string }[];
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-md border border-ink bg-navy p-5 text-cream sm:p-6">
+    <div
+      id={id}
+      className={`rounded-md border border-ink bg-navy p-5 text-cream sm:p-6 ${id ? "scroll-mt-24" : ""}`}
+    >
       <p className="text-sm font-semibold text-mustard">সূত্রটা ভেঙে বোঝো</p>
       <p className="mt-2 text-center font-mono text-xl font-bold tracking-wide text-mustard sm:text-2xl">
         {formula}
@@ -789,6 +803,30 @@ export function PowerSim() {
   );
 }
 
+/**
+ * Red-pen margin link under a question part: the teacher's pointer to the
+ * exact note part (definition line, Formula Lab, example or simulation)
+ * the question comes from. One link per part — the primary source only.
+ */
+export function RefLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <p className="mt-1.5">
+      <Link
+        href={href}
+        className="annot text-base underline-offset-4 hover:underline"
+      >
+        → {children}
+      </Link>
+    </p>
+  );
+}
+
 /* ---------- CQ practice (linked numbers) ---------- */
 
 export function CqPractice() {
@@ -866,6 +904,10 @@ export function CqPractice() {
           খ. কুয়ার পানি তোলার হিসাবে গভীরতার অর্ধেক নেওয়া হয় কেন? ব্যাখ্যা
           করো।
         </p>
+        <RefLink href="#s7-pump">
+          নোট ৭-এর এই অংশে আছে: পাম্পের তিন ধাপ — ভারকেন্দ্র ওঠে গভীরতার
+          অর্ধেক
+        </RefLink>
         <Ans>
           পানির প্রতিটি স্তরকে সমান উচ্চতায় উঠতে হয় না — ওপরের স্তরের পানি
           সামান্য ওঠে, একদম তলার পানি ওঠে পুরো গভীরতা। সব স্তরের{" "}
@@ -877,6 +919,10 @@ export function CqPractice() {
         <p className="mt-3 font-semibold">
           গ. পাম্পটির কৃতকাজ ও ক্ষমতা নির্ণয় করো।
         </p>
+        <RefLink href="#lab-power">
+          নোট ৭-এর Formula Lab-এ: P = W/t — পাশের Power Simulation-এর পাম্প
+          মোডেও এই হিসাবটাই
+        </RefLink>
         <Ans>
           পানির ভর, m = ρπr²h = 1000 × π × (1 m)² × {depth} m ={" "}
           <b>{fmt(waterMass, 0)} kg</b>। পানির ভারকেন্দ্র ওঠে গভীরতার অর্ধেক, h′ ={" "}
@@ -894,6 +940,10 @@ export function CqPractice() {
           ঘ. ওই পাম্পের সঙ্গে আরও একটি 1 HP ক্ষমতার পাম্প যুক্ত করলে কত সময় সাশ্রয় হবে?
           গাণিতিক বিশ্লেষণসহ মতামত দাও।
         </p>
+        <RefLink href="#sim-power">
+          নোট ৭-এর পাশের Power Simulation-এ: ক্ষমতা বাড়ালে একই কাজে সময়
+          কমে — নিজে বদলে দেখো
+        </RefLink>
         <Ans>
           দুটি পাম্প একসঙ্গে চললে ক্ষমতা <b>যোগ</b> হয়: P<sub>মোট</sub> ={" "}
           {fmt(P1, 0)} + 746 = {fmt(P2, 0)} W। কাজ একই থাকায় নতুন সময় t′ = W/P
@@ -920,6 +970,9 @@ export function CqPractice() {
           খ. ব্লকটির পাদদেশের বেগ তলের দৈর্ঘ্যের ওপর নির্ভর করে না কেন?
           ব্যাখ্যা করো।
         </p>
+        <RefLink href="#s6-tip">
+          নোট ৬-এর ✎ টিপসে: পাদদেশের বেগ v = √(2gh) — লাগে শুধু উচ্চতা
+        </RefLink>
         <Ans>
           পাদদেশের বেগ আসে শক্তির নিত্যতা থেকে: ½mv² = mgh, অর্থাৎ v =
           √(2gh) — এখানে আছে শুধু <b>উল্লম্ব উচ্চতা</b> h। তল লম্বা হলে কোণ
@@ -930,6 +983,9 @@ export function CqPractice() {
         <p className="mt-3 font-semibold">
           গ. ব্লকটি তলের পাদদেশে কত বেগে পৌঁছাবে?
         </p>
+        <RefLink href="#lab-incline">
+          নোট ৬-এর Formula Lab-এ: h = s·sinα দিয়ে শীর্ষের উচ্চতা বের করা
+        </RefLink>
         <Ans>
           শীর্ষের উচ্চতা, h = L·sin30° = 10 × 0.5 = <b>{fmt(hTop)} m</b>। শক্তির
           নিত্যতা থেকে: ½mv² = mgh → v = √(2gh) = √(2 × 9.8 × {fmt(hTop)}) ={" "}
@@ -940,6 +996,9 @@ export function CqPractice() {
           ঘ. তলের ঠিক মাঝবিন্দুতে ব্লকটির মোট যান্ত্রিক শক্তি শীর্ষের মোট শক্তির সমান
           হবে কি না — গাণিতিক বিশ্লেষণের মাধ্যমে মতামত দাও।
         </p>
+        <RefLink href="#s5">
+          নোট ৫-এ: ঘ অংশের রেসিপি — দুই বিন্দুতে মোট শক্তি E মিলিয়ে দেখা
+        </RefLink>
         <Ans>
           শীর্ষে: E = mgh = <b>{fmt(eTop)} J</b> (KE = 0)। মাঝবিন্দুতে উচ্চতা{" "}
           {fmt(midH)} m, বেগ v = √(2g(h − h<sub>মাঝ</sub>)) = {fmt(vMid)} m/s;
@@ -967,6 +1026,9 @@ export function CqPractice() {
           খ. বস্তুটির ভূমিতে আঘাতের বেগ তার ভরের ওপর নির্ভর করে না কেন?
           ব্যাখ্যা করো।
         </p>
+        <RefLink href="#lab-pe">
+          নোট ৫-এর Formula Lab-এ: "পড়ার বেগে m কেটে যায়"
+        </RefLink>
         <Ans>
           শক্তির নিত্যতা থেকে ½mv² = mgH — সমীকরণের <b>দুই পাশেই</b> m আছে,
           তাই m কেটে গিয়ে থাকে v = √(2gH)। ভারী বস্তুর বিভব শক্তিও বেশি,
@@ -975,6 +1037,10 @@ export function CqPractice() {
           হালকা বস্তুতে তার প্রভাব বেশি পড়ে।)
         </Ans>
         <p className="mt-3 font-semibold">গ. বস্তুটি কত বেগে ভূমিতে আঘাত করবে?</p>
+        <RefLink href="#sim-energy">
+          নোট ৫-এর পাশের Energy Simulation-এ: y = 0 রাখলেই v = √(2gH) —
+          নিজে দেখো
+        </RefLink>
         <Ans>
           ½mv² = mgH → v = √(2 × 9.8 × 30) = <b>{fmt(vGround)} m/s</b>। ভর কেটে
           গেছে — ভূমিতে বেগ ভরের ওপর নির্ভর করে না।
@@ -983,6 +1049,9 @@ export function CqPractice() {
           ঘ. পতনের পথে কোন উচ্চতায় বস্তুটির গতিশক্তি বিভব শক্তির দ্বিগুণ হবে? মতামতসহ
           বিশ্লেষণ করো।
         </p>
+        <RefLink href="#s5-pattern">
+          নোট ৫-এর ✎ টিপসে: KE = n×PE হয় y = h/(n+1)-তে — এই প্যাটার্নটাই
+        </RefLink>
         <Ans>
           ধরি y উচ্চতায় KE = 2·PE। নিত্যতা থেকে: mgH = PE + KE = PE + 2PE = 3·mgy
           → y = H/3 = <b>{fmt(yStar)} m</b>। ওপরের Energy Simulation-এ H = 30
@@ -1130,54 +1199,78 @@ export function SanityCheck() {
 
 /* ---------- MCQ quick check ---------- */
 
-const MCQS: { q: string; options: string[]; answer: number; why: string }[] = [
+const MCQS: {
+  q: string;
+  options: string[];
+  answer: number;
+  why: string;
+  /** The exact note part this question tests — shown only after answering. */
+  ref: { href: string; label: string };
+}[] = [
   {
     q: "বল ও সরণের মধ্যবর্তী কোণ কত হলে কৃতকাজ সর্বোচ্চ হয়?",
     options: ["0°", "45°", "90°", "180°"],
     answer: 0,
     why: "W = Fs·cosθ; cosθ সবচেয়ে বড় (1) হয় θ = 0°-তে।",
+    ref: { href: "#lab-work", label: "নোট ১-এর Formula Lab: W = F·s·cosθ" },
   },
   {
     q: "20 N বল প্রয়োগে বস্তুর সরণ বলের সঙ্গে 60° কোণে 2 m হলে কৃতকাজ কত?",
     options: ["10 J", "20 J", "30 J", "40 J"],
     answer: 1,
     why: "W = 20 × 2 × cos60° = 40 × 0.5 = 20 J।",
+    ref: {
+      href: "#sim-work",
+      label: "নোট ১-এর পাশের Work Simulation-এ F, θ, s বসিয়ে দেখো",
+    },
   },
   {
     q: "একটি বস্তুর বেগ দ্বিগুণ করলে গতিশক্তি হবে —",
     options: ["দ্বিগুণ", "তিন গুণ", "চার গুণ", "অর্ধেক"],
     answer: 2,
     why: "KE = ½mv² — বেগের বর্গের সমানুপাতিক, তাই 2² = 4 গুণ।",
+    ref: { href: "#lab-ke", label: "নোট ৩-এর Formula Lab: K = ½mv²-এর v² অংশ" },
   },
   {
     q: "দুটি বস্তুর ভরবেগ সমান। কোনটির গতিশক্তি বেশি?",
     options: ["ভারীটির", "হালকাটির", "দুটোরই সমান", "বলা যায় না"],
     answer: 1,
     why: "K = P²/2m — P সমান হলে K, ভরের ব্যস্তানুপাতিক; হালকার KE বেশি।",
+    ref: {
+      href: "#s3-momentum",
+      label: "নোট ৩-এর এই অংশে: K = P²/2m — হালকাটার KE বেশি",
+    },
   },
   {
     q: "স্প্রিংয়ের প্রসারণ দ্বিগুণ করলে সঞ্চিত বিভব শক্তি বাড়ে —",
     options: ["100%", "200%", "300%", "400%"],
     answer: 2,
     why: "U = ½kx²; x দ্বিগুণ → U চার গুণ, অর্থাৎ বৃদ্ধি 300%। (বোর্ডের প্রিয় ফাঁদ!)",
+    ref: { href: "#lab-spring", label: "নোট ৪-এর Formula Lab: U = ½kx²-এর x² অংশ" },
   },
   {
     q: "h উচ্চতা থেকে পড়ন্ত বস্তুর ক্ষেত্রে ভূমি থেকে কত উচ্চতায় KE = PE হবে?",
     options: ["h/4", "h/3", "h/2", "2h/3"],
     answer: 2,
     why: "mgh = 2·mgy → y = h/2। (KE = 2PE হলে y = h/3 — দুটো গুলিয়ো না!)",
+    ref: { href: "#s5-pattern", label: "নোট ৫-এর ✎ টিপসে: KE = PE হয় y = h/2-তে" },
   },
   {
     q: "কোনটি অসংরক্ষণশীল বল?",
     options: ["অভিকর্ষ বল", "স্প্রিং বল", "তড়িৎ বল", "ঘর্ষণ বল"],
     answer: 3,
     why: "ঘর্ষণের কাজ পথের দৈর্ঘ্যের ওপর নির্ভর করে এবং বদ্ধ পথে শূন্য হয় না।",
+    ref: {
+      href: "#s8",
+      label: "নোট ৮-এর প্রথম অংশে: বদ্ধ পথে কাজের পরীক্ষা",
+    },
   },
   {
     q: "একটি মোটর 200 W ক্ষমতায় চলে এবং এর দক্ষতা 70%। প্রতি সেকেন্ডে কার্যকর কাজ কত?",
     options: ["70 J", "140 J", "200 J", "286 J"],
     answer: 1,
     why: "কার্যকর ক্ষমতা = η × মোট ক্ষমতা = 0.7 × 200 = 140 W = প্রতি সেকেন্ডে 140 J।",
+    ref: { href: "#lab-power", label: "নোট ৭-এর Formula Lab: η = কার্যকর ÷ মোট" },
   },
 ];
 
@@ -1266,7 +1359,13 @@ export function McqQuiz() {
                 className={`mt-3 border-l-4 px-3 py-2 text-sm ${p === mc.answer ? "border-l-mustard bg-mustard/10" : "border-l-redpen bg-redpen/5"}`}
               >
                 {p === mc.answer ? "✓ ঠিক হয়েছে! " : "✗ হয়নি। "}
-                {mc.why}
+                {mc.why}{" "}
+                <Link
+                  href={mc.ref.href}
+                  className="annot text-sm underline-offset-4 hover:underline"
+                >
+                  আবার দেখে নাও → {mc.ref.label}
+                </Link>
               </p>
             )}
           </div>

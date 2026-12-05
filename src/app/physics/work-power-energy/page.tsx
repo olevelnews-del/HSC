@@ -197,6 +197,7 @@ export default function WorkPowerEnergyPage() {
           </NotePanel>
           <div className="space-y-5">
             <FormulaLab
+              id="lab-work"
               formula="W = F · s · cosθ"
               rows={[
                 {
@@ -265,6 +266,7 @@ export default function WorkPowerEnergyPage() {
             </Warn>
           </NotePanel>
           <FormulaLab
+            id="lab-net-work"
             formula="W(net) = ΔK = ½mv² − ½mu²"
             rows={[
               {
@@ -320,7 +322,7 @@ export default function WorkPowerEnergyPage() {
               → KE <b>৯ গুণ</b>। গুলি একটা তক্তা ভেদ করতে পারলে, দ্বিগুণ বেগে সে ভেদ
               করবে ৪টা তক্তা।
             </p>
-            <p>
+            <p id="s3-momentum" className="scroll-mt-24">
               ভরবেগের সঙ্গে সম্পর্কটাও বোর্ডের প্রিয়: K = P²/2m। দুটো বস্তুর ভরবেগ সমান
               হলে <Mark>হালকাটার KE বেশি</Mark> — কারণ ভাগের নিচে m।
             </p>
@@ -334,6 +336,7 @@ export default function WorkPowerEnergyPage() {
             </Warn>
           </NotePanel>
           <FormulaLab
+            id="lab-ke"
             formula="K = ½ m v² = P² / 2m"
             rows={[
               {
@@ -400,6 +403,7 @@ export default function WorkPowerEnergyPage() {
           </NotePanel>
           <div className="space-y-5">
             <FormulaLab
+              id="lab-spring"
               formula="F = −kx · U = ½ k x²"
               rows={[
                 {
@@ -459,7 +463,7 @@ export default function WorkPowerEnergyPage() {
               CQ-এর ঘ অংশের রেসিপি: দুটো বিন্দুতে E হিসাব করো → সমান হলে "নিত্যতা
               মেনেছে", কম হলে "ঘর্ষণে শক্তি গেছে"।
             </p>
-            <Tip>
+            <Tip id="s5-pattern">
               মুখস্থ প্যাটার্ন: KE = PE হয় y = h/2-তে; KE = 2×PE হয় y = h/3-তে;
               সাধারণভাবে KE = n×PE হয় y = h/(n+1)-তে।
             </Tip>
@@ -470,6 +474,7 @@ export default function WorkPowerEnergyPage() {
           </NotePanel>
           <div className="space-y-5">
             <FormulaLab
+              id="lab-pe"
               formula="U = m g h · E = U + K = ধ্রুব"
               rows={[
                 {
@@ -522,7 +527,7 @@ export default function WorkPowerEnergyPage() {
               তল সমান ভাগে ভাগ করা থাকলে (AB = BC = CD…) প্রতিটা বিন্দুর উচ্চতা
               অনুপাতে ভাগ করে নাও — ঘ অংশে দুই বিন্দুর মোট শক্তি মেলালেই রায়।
             </p>
-            <Tip>
+            <Tip id="s6-tip">
               পাদদেশের বেগ বের করার সবচেয়ে ছোট রাস্তা: v = √(2gh) — তলের
               দৈর্ঘ্য-কোণ লাগেই না, শুধু h!
             </Tip>
@@ -532,6 +537,7 @@ export default function WorkPowerEnergyPage() {
             </Warn>
           </NotePanel>
           <FormulaLab
+            id="lab-incline"
             formula="W = m g s · sinα · a = g·sinα"
             rows={[
               {
@@ -574,7 +580,7 @@ export default function WorkPowerEnergyPage() {
               বেশি ক্ষমতাবান। <Mark>ক্ষমতা = কাজ ÷ সময়</Mark>। আর ধ্রুব বেগে চললে
               ক্ষমতার আরেক রূপ: P = F·v।
             </p>
-            <p>
+            <p id="s7-pump" className="scroll-mt-24">
               কুয়ার পাম্পের CQ-তে তিন ধাপ: (১) পানির ভর m = ρ × আয়তন, (২) ভারকেন্দ্র
               ওঠে <Mark>গভীরতার অর্ধেক</Mark>, (৩) P = mgh/t। দুটো পাম্প একসঙ্গে
               চললে ক্ষমতা যোগ হয়, সময় কমে।
@@ -595,6 +601,7 @@ export default function WorkPowerEnergyPage() {
           </NotePanel>
           <div className="space-y-5">
             <FormulaLab
+              id="lab-power"
               formula="P = W/t = F·v · η = (কার্যকর ÷ মোট) × 100%"
               rows={[
                 {
@@ -664,6 +671,7 @@ export default function WorkPowerEnergyPage() {
             </Tip>
           </NotePanel>
           <FormulaLab
+            id="lab-conservative"
             formula="∮ F·dr = 0 · W = τ·Δθ · K = ½ I ω²"
             rows={[
               {
