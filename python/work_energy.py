@@ -16,6 +16,8 @@ Equations:
     Work-energy theorem: W_net = KE_final - KE_initial
 """
 
+import math
+
 G = 9.8  # gravitational acceleration, m/s^2
 
 
@@ -172,6 +174,46 @@ def output_power_w(input_power: float, efficiency_pct: float) -> float:
 def required_input_power_w(useful_power: float, efficiency_pct: float) -> float:
     """Input power needed for a wanted useful power: P_in = P_out / eta."""
     return useful_power / (efficiency_pct / 100.0)
+
+
+def falling_body_state_v0(mass_kg: float, drop_height_m: float, height_m: float,
+                          v0_ms: float) -> dict:
+    """Thrown body (initial speed v0 at the drop height): energy still
+    conserved, so total = mgH + 1/2 m v0^2 and the speed at height y is
+    sqrt(v0^2 + 2g(H - y)). fall_time solves 1/2 g t^2 + v0 t = H - y —
+    the time-form of the same conservation law (note 5's time bridge)."""
+    fallen = max(drop_height_m - height_m, 0.0)
+    speed = math.sqrt(v0_ms * v0_ms + 2 * G * fallen)
+    pe = potential_energy_j(mass_kg, height_m)
+    ke = kinetic_energy_j(mass_kg, speed)
+    if G > 0:
+        fall_time = (-v0_ms + math.sqrt(v0_ms * v0_ms + 2 * G * fallen)) / G
+    else:
+        fall_time = 0.0
+    return {"speed": speed, "ke": ke, "pe": pe, "total": pe + ke,
+            "fall_time": fall_time}
+
+
+def spring_launch_speed_ms(spring_constant: float, extension_m: float,
+                           mass_kg: float) -> float:
+    """Speed at the equilibrium point when a stretched spring launches a
+    mass: 1/2 k x^2 = 1/2 m v^2, so v = x * sqrt(k / m) (CQ family D)."""
+    return extension_m * math.sqrt(spring_constant / mass_kg)
+
+
+def spring_period_s(mass_kg: float, spring_constant: float) -> float:
+    """Period of a spring-mass oscillator: T = 2 pi sqrt(m / k).
+    Note there is no g in it — the period does not change with place."""
+    return 2 * math.pi * math.sqrt(mass_kg / spring_constant)
+
+
+def mass_from_power_kg(power_w_val: float, efficiency_pct: float,
+                       time_s: float, height_m: float) -> float:
+    """Reverse pump problem: given a motor's rated power, efficiency, time
+    and lift height, the mass it can raise is m = eta * P * t / (g * h)
+    (bank F-118 family). Water: 1 kg ~ 1 litre."""
+    useful_work = output_power_w(power_w_val, efficiency_pct) * time_s
+    return useful_work / (G * height_m)
 
 
 def pump_power_w(mass_kg: float, height_m: float, time_s: float,

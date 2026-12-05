@@ -7,11 +7,7 @@ export const metadata: Metadata = { title: "পদার্থবিজ্ঞা
 const chapters1st = [
   { name: "ভৌত জগৎ ও পরিমাপ", live: false },
   { name: "ভেক্টর (Vector)", live: false },
-  {
-    name: "গতিবিদ্যা (Dynamics) — প্রাসের গতি",
-    live: true,
-    href: "/simulations",
-  },
+  { name: "গতিবিদ্যা (Dynamics)", live: false },
   { name: "নিউটনীয় বলবিদ্যা", live: false },
   {
     name: "কাজ, শক্তি ও ক্ষমতা (Work, Power & Energy)",
@@ -45,7 +41,7 @@ export default function PhysicsPage() {
         no="০১"
         label="পদার্থবিজ্ঞান"
         title="পদার্থবিজ্ঞান — অধ্যায়সমূহ"
-        sub="আমাদের লক্ষ্য প্রতিটি অধ্যায়ে একই অভিজ্ঞতা: পাঠ্যবইয়ের ধারণা, পাশাপাশি তার simulation, সংযুক্ত CQ প্রশ্ন ও ধাপে ধাপে সমাধান — সহজ ভাষায়, যাতে নিজে পড়েই শিখতে পারো। আপাতত অধ্যায় ৫-এর পূর্ণাঙ্গ ডেমো ও প্রাসের গতির সিমুলেশন লাইভ আছে।"
+        sub="আমাদের লক্ষ্য প্রতিটি অধ্যায়ে একই অভিজ্ঞতা: পাঠ্যবইয়ের ধারণা, পাশাপাশি তার simulation, সংযুক্ত CQ প্রশ্ন ও ধাপে ধাপে সমাধান — সহজ ভাষায়, যাতে নিজে পড়েই শিখতে পারো। আপাতত একটি মাত্র অধ্যায়ই পূর্ণাঙ্গ খোলা আছে — অধ্যায় ৫। (প্রাসের গতির সিমুলেশনটি হোম পেজের ডেমো — কোনো অধ্যায়ের অংশ নয়।)"
       />
 
       <h3 className="mt-12 font-display text-xl">পদার্থবিজ্ঞান ১ম পত্র</h3>
@@ -119,14 +115,22 @@ export default function PhysicsPage() {
       </div>
 
       <p className="mt-8 max-w-3xl text-navy/70">
-        ২য় পত্রের অধ্যায়গুলো পর্যায়ক্রমে যুক্ত হবে। আপাতত{" "}
+        ২য় পত্রের অধ্যায়গুলো পর্যায়ক্রমে যুক্ত হবে। হোম পেজের ডেমো
+        সিমুলেশনগুলো —{" "}
         <Link
-          href="/simulations"
+          href="/#projectile-sim"
           className="font-semibold text-mustard-deep underline underline-offset-4"
         >
-          প্রাসের গতির সিমুলেশন
+          প্রাসের গতি
         </Link>{" "}
-        দিয়ে শুরু করো।
+        আর{" "}
+        <Link
+          href="/#spring-sim"
+          className="font-semibold text-mustard-deep underline underline-offset-4"
+        >
+          স্প্রিং
+        </Link>{" "}
+        — দিয়ে শুরু করতে পারো।
       </p>
     </section>
   );

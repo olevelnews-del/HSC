@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { questionBank, bankGroups } from "@/lib/questionbank";
+import {
+  questionBank,
+  bankGroups,
+  bankTopics,
+  questionsByTopic,
+} from "@/lib/questionbank";
 import { bnDigits } from "@/lib/chapters";
+import BankCard from "@/components/BankCard";
 
 export const metadata: Metadata = {
   title: "প্রশ্ন ব্যাংক — কাজ, শক্তি ও ক্ষমতা — Kinetics",
   description:
-    "অধ্যায় ৫-এর সম্পূর্ণ প্রশ্ন ব্যাংক: বোর্ড CQ, বোর্ড ও ভর্তি MCQ, জ্ঞানমূলক ও অনুধাবনমূলক প্রশ্ন, গাণিতিক সমস্যা — প্রতিটির সঙ্গে নিজের ভাষায় সমাধান ও সংশ্লিষ্ট নোটের লিংক।",
+    "অধ্যায় ৫-এর সম্পূর্ণ প্রশ্ন ব্যাংক: বোর্ড CQ, বোর্ড ও ভর্তি MCQ, জ্ঞানমূলক ও অনুধাবনমূলক প্রশ্ন, গাণিতিক সমস্যা — প্রতিটির সঙ্গে নিজের ভাষায় সমাধান ও সংশ্লিষ্ট নোটের লিংক। টপিক ধরেও প্রশ্ন দেখা যায়।",
 };
 
 const CH = "/physics/work-power-energy";
@@ -27,26 +33,6 @@ const groupIds = [
   "bank-math-special",
   "bank-math-admission",
 ];
-const partLabels: [string, string][] = [
-  ["ka", "ক"],
-  ["kha", "খ"],
-  ["ga", "গ"],
-  ["gha", "ঘ"],
-];
-const optLabels = ["ক", "খ", "গ", "ঘ", "ঙ"];
-
-function RefLink({ href, label }: { href: string; label: string }) {
-  return (
-    <p className="mt-2">
-      <Link
-        href={`${CH}${href}`}
-        className="annot text-base underline-offset-4 hover:underline"
-      >
-        → সম্পর্কিত অংশ: {label}
-      </Link>
-    </p>
-  );
-}
 
 export default function QuestionBankPage() {
   const total = questionBank.length;
@@ -57,6 +43,11 @@ export default function QuestionBankPage() {
       items: questionBank.filter((q) => q.group === g.name),
     }))
     .filter((g) => g.items.length > 0);
+  const byTopic = bankTopics.map((t) => ({
+    topic: t,
+    items: questionsByTopic(questionBank, t.id),
+  }));
+  const topicTotal = byTopic.reduce((n, x) => n + x.items.length, 0);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
@@ -86,8 +77,36 @@ export default function QuestionBankPage() {
         </Link>
       </p>
 
-      {/* Index with real counts */}
+      {/* Index by topic — every question was analysed individually and
+          tagged with ALL topics it tests, so topic counts overlap. */}
       <nav className="mt-8 max-w-4xl border border-line bg-white px-5 py-4">
+        <p className="font-display text-lg">টপিক ধরে প্রশ্ন — কোন টপিকে কত প্রশ্ন</p>
+        <p className="mt-1 text-sm leading-relaxed text-navy/70">
+          প্রতিটি প্রশ্ন আলাদা করে পড়ে দেখা হয়েছে — প্রশ্নটা যেসব টপিক
+          পরীক্ষা করে, সবগুলোতেই সেটি ট্যাগ করা। তাই একটি প্রশ্ন দুটি টপিকের
+          হলে দুই জায়গাতেই দেখা যাবে; টপিকভিত্তিক যোগফল ({bnDigits(topicTotal)})
+          মোট প্রশ্নের ({bnDigits(total)}) চেয়ে বেশি হওয়াটাই স্বাভাবিক।
+        </p>
+        <div className="mt-2">
+          {byTopic.map(({ topic, items }) => (
+            <Link
+              key={topic.id}
+              href={`${CH}/questions/topic/${topic.id}`}
+              className="flex items-baseline justify-between gap-3 border-b border-line py-2 text-sm font-medium hover:text-mustard-deep"
+            >
+              <span>
+                নোট {bnDigits(topic.note)} · {topic.name}
+              </span>
+              <span className="mono shrink-0 text-navy/60">
+                {bnDigits(items.length)}টি →
+              </span>
+            </Link>
+          ))}
+        </div>
+      </nav>
+
+      {/* Index by group with real counts */}
+      <nav className="mt-6 max-w-4xl border border-line bg-white px-5 py-4">
         <p className="font-display text-lg">সূচি — কোন অংশে কত প্রশ্ন</p>
         <div className="mt-2">
           {byGroup.map((g) => (
@@ -125,85 +144,7 @@ export default function QuestionBankPage() {
 
           <div className="mt-6 space-y-5">
             {g.items.map((q, idx) => (
-              <article
-                key={q.id}
-                className="border border-line bg-white p-5 sm:p-6"
-              >
-                <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
-                  <span className="mono font-bold text-navy/50">
-                    {bnDigits(idx + 1)}.
-                  </span>
-                  <span className="font-semibold text-mustard-deep">
-                    {q.topic}
-                  </span>
-                  {q.provenance && (
-                    <span className="mono text-xs text-navy/60">
-                      [{q.provenance}]
-                    </span>
-                  )}
-                  {q.incomplete && (
-                    <span className="font-bold text-redpen">
-                      তথ্য অসম্পূর্ণ
-                    </span>
-                  )}
-                </p>
-
-                <p className="mt-2 leading-relaxed whitespace-pre-line">
-                  {q.type === "cq" && (
-                    <span className="font-bold">উদ্দীপক: </span>
-                  )}
-                  {q.question}
-                </p>
-
-                {q.type === "cq" && q.parts && (
-                  <div className="mt-2 space-y-1.5">
-                    {partLabels.map(([key, label]) =>
-                      q.parts?.[key as keyof typeof q.parts] ? (
-                        <p key={key} className="leading-relaxed">
-                          <b>{label}.</b>{" "}
-                          {q.parts[key as keyof typeof q.parts]}
-                        </p>
-                      ) : null,
-                    )}
-                  </div>
-                )}
-
-                {q.type === "mcq" && q.options && (
-                  <div className="mt-2 grid gap-1 sm:grid-cols-2">
-                    {q.options.map((o, oi) => (
-                      <p key={oi} className="leading-relaxed">
-                        <b>{optLabels[oi]}.</b> {o}
-                      </p>
-                    ))}
-                  </div>
-                )}
-
-                <RefLink href={q.related.href} label={q.related.label} />
-
-                <details className="mt-3 border-t border-dashed border-navy/15 pt-3">
-                  <summary className="cursor-pointer font-semibold text-mustard-deep hover:text-ink">
-                    উত্তর / সমাধান দেখো
-                  </summary>
-                  <div className="mt-2 border border-line border-l-4 border-l-mustard bg-cream-2 px-4 py-3 text-sm leading-relaxed">
-                    {q.type === "mcq" && (
-                      <p>
-                        <b>সঠিক উত্তর:</b> {q.answer}
-                      </p>
-                    )}
-                    {q.type === "math" && (
-                      <p>
-                        <b>উত্তর:</b> {q.answer}
-                      </p>
-                    )}
-                    {q.type === "short" && (
-                      <p className="whitespace-pre-line">{q.answer}</p>
-                    )}
-                    {q.solution && (
-                      <p className="mt-1 whitespace-pre-line">{q.solution}</p>
-                    )}
-                  </div>
-                </details>
-              </article>
+              <BankCard key={q.id} q={q} index={idx} />
             ))}
           </div>
         </div>

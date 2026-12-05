@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SpringOscillator from "@/components/SpringOscillator";
 import LivePanel from "@/components/LivePanel";
-import { chapters1stPaper, chapter5Contents, bnDigits } from "@/lib/chapters";
+import { bnDigits } from "@/lib/chapters";
+import { questionBank, questionsByTopic } from "@/lib/questionbank";
 import {
   NotePanel,
   FormulaLab,
@@ -51,6 +52,16 @@ function SectionGrid({ children }: { children: React.ReactNode }) {
   );
 }
 
+/* Per-topic question counts, computed from the bank itself (server-side):
+   the "প্রশ্ন দেখুন" button under each note shows the REAL number of
+   questions tagged with that note's topic — multi-tagged questions count
+   under each of their topics, exactly as on the topic pages. */
+const topicCount = (id: string) => questionsByTopic(questionBank, id).length;
+const topicLink = (id: string) => ({
+  href: `/physics/work-power-energy/questions/topic/${id}`,
+  label: `প্রশ্ন দেখুন — ${bnDigits(topicCount(id))}টি`,
+});
+
 export default function WorkPowerEnergyPage() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
@@ -73,96 +84,39 @@ export default function WorkPowerEnergyPage() {
       <p className="annot mt-4 text-lg">
         নোট ৭-এর পাম্পের হিসাবটা বোর্ডে বারবার এসেছে →
       </p>
-      <div className="mt-6 border border-line bg-white px-5 py-4">
-        <p className="text-sm font-semibold text-mustard-deep">
-          এই অধ্যায়ে পড়ার ধারাবাহিকতা
-        </p>
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold">
-          <span>বেসিক নোট</span>
-          <span className="text-redpen">→</span>
-          <span>Formula Lab</span>
-          <span className="text-redpen">→</span>
-          <span>সিমুলেশন</span>
-          <span className="text-redpen">→</span>
-          <span>CQ অনুশীলন</span>
-          <span className="text-redpen">→</span>
-          <span>MCQ যাচাই</span>
-        </p>
-        <p className="mt-1.5 text-sm leading-relaxed text-navy/70">
-          প্রতিটি অংশেই এই ক্রম — আগে ধারণা, তারপর সূত্র ভেঙে বোঝা, নিজে
-          বদলে দেখা, শেষে প্রশ্নে যাচাই।
-        </p>
-      </div>
-      {/* Chapter menu + live panel */}
+      {/* Book cover: this chapter's own contents, then straight into the
+          reading flow — notes in sequence, CQ, MCQ, and the question bank
+          as the chapter's last part. No other-chapter menu here: this page
+          is one chapter of the book, not a hub. */}
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-12">
         <nav className="border border-line bg-white px-5 py-4 lg:col-span-7">
-          <p className="font-display text-lg">পদার্থবিজ্ঞান ১ম পত্র — অধ্যায়সমূহ</p>
-          <p className="mt-1 text-sm leading-relaxed text-navy/70">
-            অধ্যায়গুলো একে একে একই ধাঁচে আসছে — নোট, পাশে সিমুলেশন, CQ ও MCQ।
-            আপাতত অধ্যায় ৫-ই পূর্ণাঙ্গ লাইভ।
-          </p>
-          <div className="mt-2">
-            {chapters1stPaper.map((c) =>
-              c.status === "live" ? (
-                <div
-                  key={c.no}
-                  className="border-b border-line border-l-4 border-l-mustard py-2.5 pl-3"
-                >
-                  <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
-                    <span className="mono text-navy/50">
-                      অধ্যায় {bnDigits(c.no)}
-                    </span>
-                    <span className="font-bold">{c.name}</span>
-                    <span className="font-semibold text-redpen">
-                      ← এই অধ্যায়ে আছো
-                    </span>
-                  </p>
-                  <p className="mt-0.5 pl-1 text-sm text-navy/65">
-                    {chapter5Contents}
-                  </p>
-                </div>
-              ) : (
-                <div
-                  key={c.no}
-                  className="flex items-baseline justify-between gap-3 border-b border-line py-2.5 text-sm"
-                >
-                  <span className="flex items-baseline gap-3">
-                    <span className="mono text-navy/50">
-                      অধ্যায় {bnDigits(c.no)}
-                    </span>
-                    <span className="font-medium">{c.name}</span>
-                  </span>
-                  <span className="shrink-0 font-medium text-navy/55">
-                    শীঘ্রই আসছে
-                  </span>
-                </div>
-              ),
-            )}
+          <div className="flex items-start justify-between gap-4">
+            <p className="font-display text-lg">সূচিপত্র</p>
+            <SpringOscillator />
           </div>
+          <div className="mt-2">
+            {toc.map((t) => (
+              <Link
+                key={t.href}
+                href={t.href}
+                className="flex items-baseline justify-between gap-3 border-b border-line py-2 text-sm font-medium hover:text-mustard-deep"
+              >
+                <span>{t.label}</span>
+                <span className="text-navy/40">→</span>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-navy/70">
+            পড়ার ক্রম প্রতিটি অংশেই এক: আগে নোটে ধারণা, তারপর Formula
+            Lab-এ সূত্র ভেঙে বোঝা, পাশের সিমুলেশনে নিজে বদলে দেখা, শেষে
+            প্রশ্নে যাচাই। প্রতিটি নোটের নিচে "প্রশ্ন দেখুন" বোতামে সেই
+            টপিকের সব প্রশ্ন পাবে।
+          </p>
         </nav>
         <div className="lg:col-span-5 lg:sticky lg:top-24">
           <LivePanel />
         </div>
       </div>
-
-      <nav className="mt-6 border border-line bg-white px-5 py-4">
-        <div className="flex items-start justify-between gap-4">
-          <p className="font-display text-lg">সূচিপত্র</p>
-          <SpringOscillator />
-        </div>
-        <div className="mt-2 grid sm:grid-cols-2 sm:gap-x-8">
-          {toc.map((t) => (
-            <Link
-              key={t.href}
-              href={t.href}
-              className="flex items-baseline justify-between gap-3 border-b border-line py-2 text-sm font-medium hover:text-mustard-deep"
-            >
-              <span>{t.label}</span>
-              <span className="text-navy/40">→</span>
-            </Link>
-          ))}
-        </div>
-      </nav>
 
       <div className="mt-10 space-y-12">
         {/* ---------------- S1 ---------------- */}
@@ -250,11 +204,10 @@ export default function WorkPowerEnergyPage() {
         </SectionGrid>
 
         <QuestionJump
-          lead="এই নোট থেকে ব্যাংকে ৬৭টি প্রশ্ন — কোণের চিহ্নের খেলা (৮টি MCQ), ডট প্রোডাক্ট (৮টি MCQ) আর একক-মাত্রার প্রশ্ন (১২টি MCQ) এখান থেকেই আসে।"
+          lead={`এই টপিকের ওপর ব্যাংকে ${bnDigits(topicCount("work"))}টি প্রশ্ন ট্যাগ করা — কোণের চিহ্নের খেলা, ডট প্রোডাক্ট আর একক-মাত্রার প্রশ্ন এখান থেকেই আসে।`}
           links={[
-            { href: "/physics/work-power-energy/questions#bank-mcq-board", label: "বোর্ড MCQ →" },
+            topicLink("work"),
             { href: "/physics/work-power-energy/questions#bank-ka", label: "জ্ঞানমূলক ভান্ডার →" },
-            { href: "/physics/work-power-energy/questions#bank-kha", label: "অনুধাবনমূলক ভান্ডার →" },
           ]}
         />
 
@@ -344,11 +297,10 @@ export default function WorkPowerEnergyPage() {
         </SectionGrid>
 
         <QuestionJump
-          lead="এই নোট থেকে ব্যাংকে ২২টি প্রশ্ন — থামা আর অনুপ্রবেশের গাণিতিকই (১১টি) এই উপপাদ্যের আসল পরীক্ষা, বেশিরভাগই ভর্তি পরীক্ষার।"
+          lead={`এই টপিকের ওপর ব্যাংকে ${bnDigits(topicCount("net-work"))}টি প্রশ্ন ট্যাগ করা — থামা আর অনুপ্রবেশের গাণিতিকই এই উপপাদ্যের আসল পরীক্ষা, বেশিরভাগই ভর্তি পরীক্ষার।`}
           links={[
+            topicLink("net-work"),
             { href: "/physics/work-power-energy/questions#bank-math-admission", label: "ভর্তি গাণিতিক →" },
-            { href: "/physics/work-power-energy/questions#bank-applied", label: "প্রয়োগ ও বিশ্লেষণধর্মী →" },
-            { href: "/physics/work-power-energy/questions#bank-mcq-board", label: "বোর্ড MCQ →" },
           ]}
         />
 
@@ -431,10 +383,9 @@ export default function WorkPowerEnergyPage() {
         </SectionGrid>
 
         <QuestionJump
-          lead="এই নোট থেকে ব্যাংকে ৬৩টি প্রশ্ন — স্কেলিংয়ের খেলা (১০টি MCQ) আর K = P²/2m সম্পর্ক (৭টি MCQ) বোর্ডের প্রিয়।"
+          lead={`এই টপিকের ওপর ব্যাংকে ${bnDigits(topicCount("kinetic"))}টি প্রশ্ন ট্যাগ করা — স্কেলিংয়ের খেলা আর K = P²/2m সম্পর্ক বোর্ডের প্রিয়।`}
           links={[
-            { href: "/physics/work-power-energy/questions#bank-mcq-board", label: "বোর্ড MCQ →" },
-            { href: "/physics/work-power-energy/questions#bank-math-general", label: "সাধারণ গাণিতিক →" },
+            topicLink("kinetic"),
             { href: "/physics/work-power-energy/questions#bank-kha", label: "অনুধাবনমূলক ভান্ডার →" },
           ]}
         />
@@ -522,11 +473,10 @@ export default function WorkPowerEnergyPage() {
         </SectionGrid>
 
         <QuestionJump
-          lead="এই নোট থেকে ব্যাংকে ৫৪টি প্রশ্ন — স্প্রিং পরিবারের ৭টি CQ আর স্প্রিং-থিমের ১২টি অনুধাবনমূলক প্রশ্ন এখান থেকে।"
+          lead={`এই টপিকের ওপর ব্যাংকে ${bnDigits(topicCount("spring"))}টি প্রশ্ন ট্যাগ করা — স্প্রিং পরিবারের CQ আর স্প্রিং-থিমের অনুধাবনমূলক প্রশ্ন এখান থেকে।`}
           links={[
+            topicLink("spring"),
             { href: "/physics/work-power-energy/questions#bank-cq", label: "সৃজনশীল CQ →" },
-            { href: "/physics/work-power-energy/questions#bank-mcq-board", label: "বোর্ড MCQ →" },
-            { href: "/physics/work-power-energy/questions#bank-kha", label: "অনুধাবনমূলক ভান্ডার →" },
           ]}
         />
 
@@ -622,11 +572,10 @@ export default function WorkPowerEnergyPage() {
         </SectionGrid>
 
         <QuestionJump
-          lead="এই নোট থেকে ব্যাংকে ৫৪টি প্রশ্ন — পড়ন্ত বস্তু পরিবারের ৭টি CQ আর PE↔KE অনুপাতের MCQ (৬টি) এখানকার প্যাটার্ন।"
+          lead={`এই টপিকের ওপর ব্যাংকে ${bnDigits(topicCount("potential"))}টি প্রশ্ন ট্যাগ করা — অধ্যায়ের সবচেয়ে বড় টপিক: পড়ন্ত বস্তুর CQ আর PE↔KE অনুপাতের প্রশ্ন এই প্যাটার্নে।`}
           links={[
-            { href: "/physics/work-power-energy/questions#bank-applied", label: "প্রয়োগ ও বিশ্লেষণধর্মী →" },
+            topicLink("potential"),
             { href: "#cq", label: "এই পেজের CQ অনুশীলন ৩ →" },
-            { href: "/physics/work-power-energy/questions#bank-mcq-board", label: "বোর্ড MCQ →" },
           ]}
         />
 
@@ -700,11 +649,10 @@ export default function WorkPowerEnergyPage() {
         </SectionGrid>
 
         <QuestionJump
-          lead="এই নোট থেকে ব্যাংকে ৩০টি প্রশ্ন — হেলানো তল পরিবারের ৮টি CQ-ই এই নোটের ওপর দাঁড়িয়ে।"
+          lead={`এই টপিকের ওপর ব্যাংকে ${bnDigits(topicCount("incline"))}টি প্রশ্ন ট্যাগ করা — হেলানো তল পরিবারের CQ-গুলো এই নোটের ওপর দাঁড়িয়ে।`}
           links={[
+            topicLink("incline"),
             { href: "#cq", label: "এই পেজের CQ অনুশীলন ২ →" },
-            { href: "/physics/work-power-energy/questions#bank-cq", label: "সৃজনশীল CQ →" },
-            { href: "/physics/work-power-energy/questions#bank-applied", label: "প্রয়োগ ও বিশ্লেষণধর্মী →" },
           ]}
         />
 
@@ -799,12 +747,11 @@ export default function WorkPowerEnergyPage() {
         </SectionGrid>
 
         <QuestionJump
-          lead="এই নোট থেকে ব্যাংকে ৭৮টি প্রশ্ন — অধ্যায়ের সবচেয়ে বড় পরিবার: পাম্প ও কুয়ার ১০টি CQ আর ক্ষমতার ২৫টি গাণিতিক সমস্যা।"
+          lead={`এই টপিকের ওপর ব্যাংকে ${bnDigits(topicCount("power"))}টি প্রশ্ন ট্যাগ করা — পাম্প ও কুয়ার CQ আর ক্ষমতার গাণিতিক সমস্যা এই টপিকের।`}
           links={[
+            topicLink("power"),
             { href: "#cq", label: "এই পেজের CQ অনুশীলন ১ →" },
-            { href: "/physics/work-power-energy/questions#bank-applied", label: "প্রয়োগ ও বিশ্লেষণধর্মী →" },
             { href: "/physics/work-power-energy/questions#bank-math-practice", label: "অনুশীলনী গাণিতিক →" },
-            { href: "/physics/work-power-energy/questions#bank-math-admission", label: "ভর্তি গাণিতিক →" },
           ]}
         />
 
@@ -891,11 +838,10 @@ export default function WorkPowerEnergyPage() {
           />
         </SectionGrid>
         <QuestionJump
-          lead="এই নোট থেকে ব্যাংকে ২৩টি প্রশ্ন — সংরক্ষণশীল বলের অনুধাবনমূলক প্রশ্ন আর লুপ/গড়ানোর বিশেষ গাণিতিক এখান থেকে।"
+          lead={`এই টপিকের ওপর ব্যাংকে ${bnDigits(topicCount("conservative"))}টি প্রশ্ন ট্যাগ করা — সংরক্ষণশীল বলের অনুধাবনমূলক প্রশ্ন আর লুপ/গড়ানোর বিশেষ গাণিতিক এখান থেকে।`}
           links={[
-            { href: "/physics/work-power-energy/questions#bank-kha", label: "অনুধাবনমূলক ভান্ডার →" },
+            topicLink("conservative"),
             { href: "/physics/work-power-energy/questions#bank-math-special", label: "বিশেষ গাণিতিক →" },
-            { href: "/physics/work-power-energy/questions#bank-cq", label: "সৃজনশীল CQ →" },
           ]}
         />
       </div>
@@ -944,26 +890,33 @@ export default function WorkPowerEnergyPage() {
         </div>
       </div>
 
+      {/* The chapter's last part — the question bank belongs to this
+          chapter, so the reading flow ends here, not at an exit. */}
       <div className="mt-12 rounded-md border border-ink bg-navy p-6 text-cream sm:p-8">
-        <h3 className="text-xl font-bold">
-          অধ্যায়টা শেষ — এবার নিজে যেকোনো প্রশ্ন ধরে দেখো
+        <p className="text-sm font-semibold text-mustard">
+          অধ্যায়ের শেষ অংশ · প্রশ্ন ব্যাংক
+        </p>
+        <h3 className="mt-2 text-xl font-bold">
+          অধ্যায়টা শেষ — এবার এই অধ্যায়েরই সব প্রশ্ন ধরে দেখো
         </h3>
         <p className="mt-2 max-w-2xl text-cream/85">
-          কোনো অংশে আটকালে সেই নোটে ফিরে যাও, সিমুলেশনে সংখ্যা বদলে দেখো — তারপর
-          আবার চেষ্টা করো।
+          বইয়ের {bnDigits(questionBank.length)}টি প্রশ্ন — CQ, MCQ, গাণিতিক —
+          সমাধানসহ ব্যাংকে সাজানো আছে, টপিক ধরেও দেখা যায়। কোনো প্রশ্নে
+          আটকালে সেই প্রশ্নের নিচের লাল লিংক ধরে ঠিক এই পেজের সেই নোটে ফিরে
+          এসো, সিমুলেশনে সংখ্যা বদলে দেখো — তারপর আবার চেষ্টা করো।
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
-            href="/physics"
+            href="/physics/work-power-energy/questions"
             className="rounded-md bg-mustard px-5 py-2.5 font-bold text-navy hover:bg-mustard-2"
           >
-            সব অধ্যায় দেখো
+            প্রশ্ন ব্যাংকে যাও — {bnDigits(questionBank.length)}টি প্রশ্ন
           </Link>
           <Link
-            href="/simulations"
+            href="/physics"
             className="rounded-md border border-cream/50 px-5 py-2.5 font-semibold hover:border-mustard hover:text-mustard"
           >
-            প্রাসের গতির সিমুলেশন
+            অন্য অধ্যায়গুলো
           </Link>
         </div>
       </div>

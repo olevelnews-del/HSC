@@ -16,10 +16,16 @@ import {
   springForceN,
   springPotentialEnergyJ,
   fallingBodyState,
+  fallingBodyStateV0,
   heightWhereKeIsMultipleOfPe,
   powerFromForceVelocityW,
   wattsToHp,
   pumpPowerW,
+  speedAfterWork,
+  springLaunchSpeedMs,
+  springPeriodS,
+  massFromPowerKg,
+  outputPowerW,
 } from "@/lib/physics";
 
 export const fmt = (n: number, d = 2) =>
@@ -444,6 +450,8 @@ export function WorkSim() {
   const [s, setS] = useState(5);
   const [frictionOn, setFrictionOn] = useState(true);
   const [fk, setFk] = useState(8);
+  const [m, setM] = useState(2);
+  const [u, setU] = useState(5);
   const loop = useSimLoopState(3000);
   const { phase } = loop;
 
@@ -451,6 +459,8 @@ export function WorkSim() {
     () => workWithFriction(F, theta, s, frictionOn ? fk : 0),
     [F, theta, s, frictionOn, fk],
   );
+  const wouldStop = u * u + (2 * res.netWork) / m < 0;
+  const vFinal = wouldStop ? 0 : speedAfterWork(m, u, res.netWork);
   const rad = (theta * Math.PI) / 180;
   // Constant net force → the block accelerates, so travel grows with t².
   const blockX = 60 + Math.min(s, 12) * 16 * phase * phase;
@@ -574,6 +584,8 @@ export function WorkSim() {
               setS(5);
               setFrictionOn(true);
               setFk(8);
+              setM(2);
+              setU(0);
               loop.seek(0);
             },
           },
@@ -584,6 +596,8 @@ export function WorkSim() {
               setTheta(60);
               setS(2);
               setFrictionOn(false);
+              setM(2);
+              setU(0);
               loop.seek(0);
             },
           },
@@ -614,6 +628,24 @@ export function WorkSim() {
           unit="m"
           onChange={setS}
         />
+        <Slider
+          label="ভর m"
+          value={m}
+          min={0.5}
+          max={20}
+          step={0.5}
+          unit="kg"
+          onChange={setM}
+        />
+        <Slider
+          label="আদি বেগ u"
+          value={u}
+          min={0}
+          max={20}
+          step={0.5}
+          unit="m/s"
+          onChange={setU}
+        />
         <div>
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input
@@ -638,11 +670,18 @@ export function WorkSim() {
           )}
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-3 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat label="প্রযুক্ত বলের কাজ" value={`${fmt(res.appliedWork)} J`} />
         <Stat label="ঘর্ষণের কাজ" value={`${fmt(res.frictionWork)} J`} />
         <Stat label="নিট কাজ = ΔKE" value={`${fmt(res.netWork)} J`} accent />
+        <Stat label="শেষ বেগ v" value={`${fmt(vFinal)} m/s`} />
       </div>
+      {wouldStop && (
+        <p className="mt-2 text-sm leading-relaxed text-navy/75">
+          এই ঘর্ষণে ব্লকটা s পৌঁছানোর আগেই থেমে যেত — থামার দূরত্ব = ½mu² ÷ নিট
+          বাধা (নিট বাধা মানে সরণের বিপরীতে কাজ করা মোট বল)।
+        </p>
+      )}
       <p className="mt-3 text-sm leading-relaxed text-navy/75">
         θ = 90° করে দেখো — কাজ <b>শূন্য</b>! θ 90° পেরোলেই কাজ ঋণাত্মক। আর ঘর্ষণের
         কাজ সবসময় ঋণাত্মক, কারণ ঘর্ষণ সবসময় গতির বিপরীতে। নিট কাজই বস্তুর গতিশক্তির
@@ -657,6 +696,7 @@ export function WorkSim() {
 export function SpringSim() {
   const [k, setK] = useState(200);
   const [xCm, setXCm] = useState(10);
+  const [m, setM] = useState(1);
   const loop = useSimLoopState(3600);
   // One pass = stretch from natural length to the slider's extension and
   // back; force/energy readouts follow the extension actually on screen.
@@ -739,6 +779,7 @@ export function SpringSim() {
             apply: () => {
               setK(50);
               setXCm(10);
+              setM(1);
               loop.seek(0);
             },
           },
@@ -747,6 +788,7 @@ export function SpringSim() {
             apply: () => {
               setK(300);
               setXCm(12);
+              setM(1);
               loop.seek(0);
             },
           },
@@ -770,14 +812,33 @@ export function SpringSim() {
           unit="cm"
           onChange={setXCm}
         />
+        <Slider
+          label="ব্লকের ভর m"
+          value={m}
+          min={0.1}
+          max={5}
+          step={0.1}
+          unit="kg"
+          onChange={setM}
+        />
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Stat label="টান বল F = kx" value={`${fmt(force)} N`} />
         <Stat label="সঞ্চিত শক্তি U = ½kx²" value={`${fmt(energy)} J`} accent />
+        <Stat
+          label="ছেড়ে দিলে সাম্যাবস্থানে বেগ v = x√(k/m) (সর্বোচ্চ প্রসারণ x-এ)"
+          value={`${fmt(springLaunchSpeedMs(k, xCm / 100, m))} m/s`}
+        />
+        <Stat
+          label="দোলনকাল T = 2π√(m/k)"
+          value={`${fmt(springPeriodS(m, k))} s`}
+        />
       </div>
       <p className="mt-3 text-sm leading-relaxed text-navy/75">
         x দ্বিগুণ করে দেখো — বল দ্বিগুণ হলেও শক্তি হয় <b>চার গুণ</b> (x²-এর জন্য)।
-        বোর্ডে এই স্কেলিংটাই বারবার আসে: সরণ দ্বিগুণ → কাজের বৃদ্ধি 300%।
+        বোর্ডে এই স্কেলিংটাই বারবার আসে: সরণ দ্বিগুণ → কাজের বৃদ্ধি 300%। আর
+        CQ-তে &quot;সাম্যাবস্থানে বেগ কত&quot; মানেই এই হিসাব: টানা স্প্রিং ছেড়ে
+        দিলে ½kx² পুরোটাই ½mv² হয়ে যায়, তাই v = x√(k/m)।
       </p>
     </SimShell>
   );
@@ -788,17 +849,28 @@ export function SpringSim() {
 export function EnergySim() {
   const [m, setM] = useState(2);
   const [H, setH] = useState(30);
-  // One pass lasts the real free-fall time √(2H/g); the height follows
-  // y = H − ½gt², i.e. y = H(1 − phase²) — the ball accelerates as it falls.
-  const fallMs = Math.min(4000, Math.max(1200, Math.sqrt((2 * H) / 9.8) * 1000));
+  const [v0, setV0] = useState(0);
+  const [n, setN] = useState(2);
+  // One pass lasts the real fall time (with v0, from fallingBodyStateV0 at
+  // y = 0); the height follows the real motion: distance fallen
+  // d(t) = v0·t + ½gt² with t = phase × fallTime_total, so yy = H − d.
+  // When v0 = 0 this reduces to y = H(1 − phase²) as before.
+  const fallTimeTotal = fallingBodyStateV0(m, H, 0, v0).fallTime;
+  const fallMs = Math.min(4000, Math.max(1200, fallTimeTotal * 1000));
   const loop = useSimLoopState(fallMs);
-  const yy = H * (1 - loop.phase * loop.phase);
-  const st = fallingBodyState(m, H, yy);
+  const tNow = loop.phase * fallTimeTotal;
+  const fallenNow = v0 * tNow + 0.5 * 9.8 * tNow * tNow;
+  const yy = Math.max(0, H - fallenNow);
+  const st =
+    v0 > 0 ? fallingBodyStateV0(m, H, yy, v0) : fallingBodyState(m, H, yy);
+  const timeToYy = fallingBodyStateV0(m, H, yy, v0).fallTime;
+  const groundSpeed = fallingBodyStateV0(m, H, 0, v0).speed;
   const total = Math.max(st.total, 0.0001);
   const kePct = (st.ke / total) * 100;
   const pePct = (st.pe / total) * 100;
   const ballCy = 18 + ((H - yy) / Math.max(H, 1)) * 150;
-  const yStar = heightWhereKeIsMultipleOfPe(H, 2);
+  const yStar = heightWhereKeIsMultipleOfPe(H, n);
+  const yStarCy = 18 + ((H - yStar) / Math.max(H, 1)) * 150;
 
   return (
     <SimShell id="sim-energy" title="পড়ন্ত বস্তু — শক্তি রূপ বদলায়, হারায় না" loop={loop}>
@@ -825,6 +897,22 @@ export function EnergySim() {
             strokeDasharray="3 3"
             opacity="0.5"
           />
+          {v0 === 0 && (
+            <>
+              <line
+                x1="8"
+                y1={yStarCy}
+                x2="102"
+                y2={yStarCy}
+                stroke="#C93A2E"
+                strokeWidth="1"
+                strokeDasharray="4 3"
+              />
+              <text x="48" y={yStarCy - 3} fontSize="9" fill="#C93A2E">
+                KE = {n}×PE
+              </text>
+            </>
+          )}
           <circle
             cx="30"
             cy={ballCy}
@@ -887,19 +975,35 @@ export function EnergySim() {
             label: "CQ ৩-এর মান: 30 m ছাদ থেকে পতন",
             apply: () => {
               setH(30);
+              setV0(0);
+              setN(2);
               loop.seek(0);
             },
           },
           {
-            label: "বোর্ড MCQ (আমের প্রশ্ন): H = 15 m — y = 5 m-এ PE = 2×KE",
+            label: "বোর্ড MCQ (আমের প্রশ্ন): H = 15 m — y = 5 m-এ KE = 2×PE",
             apply: () => {
               setH(15);
+              setV0(0);
+              setN(2);
               loop.seek(Math.sqrt(1 - 5 / 15));
             },
           },
         ]}
       />
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[1, 2, 3].map((nn) => (
+          <button
+            key={nn}
+            type="button"
+            onClick={() => setN(nn)}
+            className={`rounded-md px-4 py-1.5 text-sm font-bold ${n === nn ? "bg-navy text-cream" : "border border-line bg-cream-2"}`}
+          >
+            KE = {nn === 1 ? "PE" : `${nn}×PE`}
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Slider
           label="ভর m"
           value={m}
@@ -918,29 +1022,58 @@ export function EnergySim() {
           onChange={setH}
         />
         <Slider
+          label="আদি বেগ v₀"
+          value={v0}
+          min={0}
+          max={15}
+          step={0.5}
+          unit="m/s"
+          onChange={setV0}
+        />
+        <Slider
           label="বর্তমান উচ্চতা y"
           value={yy}
           min={0}
           max={H}
           unit="m"
-          onChange={(v) => loop.seek(Math.sqrt(1 - v / Math.max(H, 1)))}
+          onChange={(v) =>
+            loop.seek(
+              fallTimeTotal > 0
+                ? fallingBodyStateV0(m, H, v, v0).fallTime / fallTimeTotal
+                : 0,
+            )
+          }
         />
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Stat
-          label="এই মুহূর্তে বেগ v = √(2g(H−y))"
+          label={
+            v0 > 0
+              ? "এই মুহূর্তে বেগ v = √(v₀² + 2g(H−y))"
+              : "এই মুহূর্তে বেগ v = √(2g(H−y))"
+          }
           value={`${fmt(st.speed)} m/s`}
         />
         <Stat
-          label="যেখানে KE = 2 × PE"
-          value={`y = H/3 = ${fmt(yStar)} m`}
-          accent
+          label="এই উচ্চতায় পৌঁছাতে সময়"
+          value={`${fmt(timeToYy)} s`}
         />
+        {v0 === 0 ? (
+          <Stat
+            label={`যেখানে KE = ${n} × PE`}
+            value={`y = H/${n + 1} = ${fmt(yStar)} m`}
+            accent
+          />
+        ) : (
+          <Stat label="ভূমিতে বেগ" value={`${fmt(groundSpeed)} m/s`} accent />
+        )}
       </div>
       <p className="mt-3 text-sm leading-relaxed text-navy/75">
         y বদলালেও <b>মোট শক্তির বার একই থাকে</b> — এটাই শক্তির নিত্যতা। CQ-এর ঘ
-        অংশে ঠিক এই হিসাবটাই দুই বিন্দুতে করে দেখাতে হয়। নিজে যাচাই করো: y ={" "}
-        {fmt(yStar)} m-এ রাখলে KE ঠিক PE-এর দ্বিগুণ হয় কিনা।
+        অংশে ঠিক এই হিসাবটাই দুই বিন্দুতে করে দেখাতে হয়। নিজে যাচাই করো: v₀ = 0
+        রেখে y = {fmt(yStar)} m-এ রাখলে KE ঠিক PE-এর {fmt(n, 0)} গুণ হয় কিনা।
+        আদি বেগ v₀ দিলে বস্তুটা আগেই গতিশক্তি নিয়ে নামে, তাই KE = n×PE-এর
+        চিহ্নটা তখন আর খাটে না — তখন ভূমিতে বেগটাই দেখো।
       </p>
     </SimShell>
   );
@@ -950,10 +1083,15 @@ export function EnergySim() {
 
 export function PowerSim() {
   const [mode, setMode] = useState<"wt" | "fv">("wt");
+  const [pumpSub, setPumpSub] = useState<"forward" | "reverse">("forward");
   const [mass, setMass] = useState(1000);
   const [height, setHeight] = useState(100);
   const [time, setTime] = useState(60);
   const [eta, setEta] = useState(80);
+  const [revP, setRevP] = useState(2722);
+  const [revEta, setRevEta] = useState(60);
+  const [revTime, setRevTime] = useState(60);
+  const [revHeight, setRevHeight] = useState(10);
   const [force, setForce] = useState(2450);
   const [vel, setVel] = useState(0.5);
   // One pass (5 s of screen time) = the whole job in pump mode; in crane
@@ -963,6 +1101,12 @@ export function PowerSim() {
 
   const pump = pumpPowerW(mass, height, time, eta);
   const pFv = powerFromForceVelocityW(force, vel);
+  const revMass = massFromPowerKg(revP, revEta, revTime, revHeight);
+  const revWork = outputPowerW(revP, revEta) * revTime;
+  const isReverse = mode === "wt" && pumpSub === "reverse";
+  const animHeight = isReverse ? revHeight : height;
+  const animTime = isReverse ? revTime : time;
+  const animMass = isReverse ? revMass : mass;
 
   return (
     <SimShell id="sim-power" title="ক্ষমতা — একই কাজ, কম সময়ে মানে বেশি ক্ষমতা" loop={loop}>
@@ -972,6 +1116,7 @@ export function PowerSim() {
             label: "ব্যাংকের প্রশ্ন: 1200 kg পানি, 100 m, প্রতি মিনিটে",
             apply: () => {
               setMode("wt");
+              setPumpSub("forward");
               setMass(1200);
               setHeight(100);
               setTime(60);
@@ -983,10 +1128,23 @@ export function PowerSim() {
             label: "ব্যাংকের প্রশ্ন: 1000 kg, গড় উচ্চতা 10 m, η = 60%",
             apply: () => {
               setMode("wt");
+              setPumpSub("forward");
               setMass(1000);
               setHeight(10);
               setTime(60);
               setEta(60);
+              loop.seek(0);
+            },
+          },
+          {
+            label: "ব্যাংক F-118 উল্টো করে: 2722 W মোটর, η = 60%",
+            apply: () => {
+              setMode("wt");
+              setPumpSub("reverse");
+              setRevP(2722);
+              setRevEta(60);
+              setRevTime(60);
+              setRevHeight(10);
               loop.seek(0);
             },
           },
@@ -1017,6 +1175,22 @@ export function PowerSim() {
       </div>
       {mode === "wt" ? (
         <>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setPumpSub("forward")}
+              className={`rounded-md px-4 py-1.5 text-sm font-bold ${pumpSub === "forward" ? "bg-navy text-cream" : "border border-line bg-cream-2"}`}
+            >
+              ক্ষমতা বের করো
+            </button>
+            <button
+              type="button"
+              onClick={() => setPumpSub("reverse")}
+              className={`rounded-md px-4 py-1.5 text-sm font-bold ${pumpSub === "reverse" ? "bg-navy text-cream" : "border border-line bg-cream-2"}`}
+            >
+              উল্টো হিসাব: ভর বের করো
+            </button>
+          </div>
           <svg viewBox="0 0 340 120" className="mt-4 w-full rounded-md border border-line bg-cream-2">
             <line x1="8" y1="106" x2="332" y2="106" stroke="#17233B" strokeWidth="2" />
             {/* well with water */}
@@ -1037,65 +1211,124 @@ export function PowerSim() {
             </text>
           </svg>
           <p className="mt-2 font-mono text-sm">
-            সময় {fmt(time * q, 0)} s · পানি উঠেছে {fmt(height * q, 0)} m · কাজ
-            হয়েছে {fmt(potentialEnergyJ(mass, height) * q, 0)} J
+            সময় {fmt(animTime * q, 0)} s · পানি উঠেছে {fmt(animHeight * q, 0)} m ·
+            কাজ হয়েছে {fmt(potentialEnergyJ(animMass, animHeight) * q, 0)} J
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Slider
-              label="পানির ভর m"
-              value={mass}
-              min={100}
-              max={5000}
-              step={100}
-              unit="kg"
-              onChange={setMass}
-            />
-            <Slider
-              label="তোলার উচ্চতা h"
-              value={height}
-              min={5}
-              max={120}
-              unit="m"
-              onChange={setHeight}
-            />
-            <Slider
-              label="সময় t"
-              value={time}
-              min={10}
-              max={300}
-              step={5}
-              unit="s"
-              onChange={setTime}
-            />
-            <Slider
-              label="দক্ষতা η"
-              value={eta}
-              min={30}
-              max={100}
-              unit="%"
-              onChange={setEta}
-            />
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <Stat
-              label="দরকারি কাজ W = mgh"
-              value={`${fmt(potentialEnergyJ(mass, height), 0)} J`}
-            />
-            <Stat
-              label="কার্যকর ক্ষমতা"
-              value={`${fmt(pump.usefulPower, 0)} W`}
-            />
-            <Stat
-              label="মোটরের আসল ক্ষমতা"
-              value={`${fmt(pump.requiredPower, 0)} W ≈ ${fmt(pump.requiredHp)} HP`}
-              accent
-            />
-          </div>
-          <p className="mt-3 text-sm leading-relaxed text-navy/75">
-            দক্ষতা 100%-এর কম হলে মোটরকে <b>বেশি</b> ক্ষমতা খরচ করতে হয় — ভাগটা হয়
-            η দিয়ে। এখানে h হলো পানির ভারকেন্দ্র যতটা ওঠে; কুয়ার ক্ষেত্রে সেটা
-            গভীরতার অর্ধেক — CQ-এর সবচেয়ে বড় ফাঁদ!
-          </p>
+          {pumpSub === "forward" ? (
+            <>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <Slider
+                  label="পানির ভর m"
+                  value={mass}
+                  min={100}
+                  max={5000}
+                  step={100}
+                  unit="kg"
+                  onChange={setMass}
+                />
+                <Slider
+                  label="তোলার উচ্চতা h"
+                  value={height}
+                  min={5}
+                  max={120}
+                  unit="m"
+                  onChange={setHeight}
+                />
+                <Slider
+                  label="সময় t"
+                  value={time}
+                  min={10}
+                  max={300}
+                  step={5}
+                  unit="s"
+                  onChange={setTime}
+                />
+                <Slider
+                  label="দক্ষতা η"
+                  value={eta}
+                  min={30}
+                  max={100}
+                  unit="%"
+                  onChange={setEta}
+                />
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                <Stat
+                  label="দরকারি কাজ W = mgh"
+                  value={`${fmt(potentialEnergyJ(mass, height), 0)} J`}
+                />
+                <Stat
+                  label="কার্যকর ক্ষমতা"
+                  value={`${fmt(pump.usefulPower, 0)} W`}
+                />
+                <Stat
+                  label="মোটরের আসল ক্ষমতা"
+                  value={`${fmt(pump.requiredPower, 0)} W ≈ ${fmt(pump.requiredHp)} HP`}
+                  accent
+                />
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-navy/75">
+                দক্ষতা 100%-এর কম হলে মোটরকে <b>বেশি</b> ক্ষমতা খরচ করতে হয় —
+                ভাগটা হয় η দিয়ে। এখানে h হলো পানির ভারকেন্দ্র যতটা ওঠে; কুয়ার
+                ক্ষেত্রে সেটা গভীরতার অর্ধেক — CQ-এর সবচেয়ে বড় ফাঁদ!
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <Slider
+                  label="মোটরের ক্ষমতা P"
+                  value={revP}
+                  min={100}
+                  max={30000}
+                  step={100}
+                  unit="W"
+                  onChange={setRevP}
+                />
+                <Slider
+                  label="দক্ষতা η"
+                  value={revEta}
+                  min={30}
+                  max={100}
+                  unit="%"
+                  onChange={setRevEta}
+                />
+                <Slider
+                  label="সময় t"
+                  value={revTime}
+                  min={10}
+                  max={300}
+                  step={5}
+                  unit="s"
+                  onChange={setRevTime}
+                />
+                <Slider
+                  label="তোলার উচ্চতা h"
+                  value={revHeight}
+                  min={5}
+                  max={120}
+                  unit="m"
+                  onChange={setRevHeight}
+                />
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <Stat
+                  label="ওঠানো যাবে m = ηPt/(gh)"
+                  value={`${fmt(revMass, 0)} kg (≈ ${fmt(revMass, 0)} লিটার পানি)`}
+                  accent
+                />
+                <Stat
+                  label="কার্যকর কাজ"
+                  value={`${fmt(revWork, 0)} J`}
+                />
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-navy/75">
+                উল্টো প্রশ্নে ক্ষমতা দেওয়া থাকে, ভর বের করতে হয়: মোটরের কাজের
+                মাত্র η অংশই পানি তোলায় লাগে, তাই m = ηPt/(gh)। পানির ক্ষেত্রে
+                ভর যত kg, আয়তন তত লিটার (প্রায়)।
+              </p>
+            </>
+          )}
         </>
       ) : (
         <>
@@ -1144,9 +1377,13 @@ export function PowerSim() {
               onChange={setVel}
             />
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Stat label="ক্ষমতা P = Fv" value={`${fmt(pFv, 0)} W`} accent />
             <Stat label="অশ্বক্ষমতায়" value={`${fmt(wattsToHp(pFv))} HP`} />
+            <Stat
+              label="১ মিনিটে কাজ = P × 60"
+              value={`${fmt(pFv * 60, 0)} J`}
+            />
           </div>
           <p className="mt-3 text-sm leading-relaxed text-navy/75">
             ধ্রুব বেগে বোঝা উঠলে ত্বরণ নেই, তাই টান বল = ওজন (mg)। বইয়ের উদাহরণ:

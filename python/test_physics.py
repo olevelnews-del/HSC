@@ -20,12 +20,15 @@ from work_energy import (work_j, kinetic_energy_j, potential_energy_j,
                          work_dot_product_j, work_with_friction_j,
                          spring_force_n, spring_constant_from_load_npm,
                          work_on_incline_j, accel_on_incline_ms2,
-                         falling_body_state, height_where_ke_is_multiple_of_pe,
+                         falling_body_state, falling_body_state_v0,
+                         height_where_ke_is_multiple_of_pe,
                          ke_from_momentum_j, speed_after_work_ms,
                          rotational_work_j, torque_from_work_nm,
                          rotational_ke_j, rolling_ke_j,
                          power_from_force_velocity_w, watts_to_hp,
-                         output_power_w, required_input_power_w, pump_power_w)
+                         output_power_w, required_input_power_w, pump_power_w,
+                         spring_launch_speed_ms, spring_period_s,
+                         mass_from_power_kg)
 
 passed = 0
 
@@ -169,5 +172,29 @@ check("Preset PowerSim A-02 HP", pA02["required_hp"], 26.27, tol=0.02)
 pF118 = pump_power_w(1000, 10, 60, 60)
 check("Preset PowerSim F-118 required power", pF118["required_power"], 2722.22, tol=1.0)
 check("Preset PowerSim F-118 HP", pF118["required_hp"], 3.65, tol=0.02)
+
+# --- Sim readout additions (topic-matched readouts, WS3) ---
+# WorkSim theorem readout: final speed after net work (Ex 5.18 numbers)
+check("WorkSim v after work (2 kg, 5 m/s, net 11 J)",
+      speed_after_work_ms(2, 5, net_work_from_speed_change_j(2, 5, 6)), 6.0, tol=0.01)
+# SpringSim launch readout: bank CQ E-19 (k=1200, 100 N pull -> x=1/12 m, m=0.1 kg)
+check("SpringSim launch speed E-19 (k=1200, x=1/12, m=0.1)",
+      spring_launch_speed_ms(1200, 1 / 12, 0.1), 9.13, tol=0.01)
+# SpringSim period readout: ambient oscillator values m=0.5 kg, k=5 N/m
+check("SpringSim period (m=0.5, k=5)", spring_period_s(0.5, 5), 1.99, tol=0.01)
+check("SpringSim period (m=2, k=200)", spring_period_s(2, 200), 0.63, tol=0.01)
+# EnergySim thrown-body readout: v0=5 m/s from H=20 m, ground speed & total
+fbv = falling_body_state_v0(1, 20, 0, 5)
+check("EnergySim thrown ground speed (v0=5, H=20)", fbv["speed"], 20.42, tol=0.01)
+check("EnergySim thrown total E (v0=5, H=20)", fbv["total"], 208.5, tol=0.1)
+# EnergySim fall-time readout: free fall H=30 down to y=10 -> t = sqrt(2*20/g)
+check("EnergySim fall time (H=30, y=10, v0=0)",
+      falling_body_state_v0(1, 30, 10, 0)["fall_time"], 2.02, tol=0.01)
+# PowerSim reverse readout: F-118 inverted (2722.22 W motor, eta 60%, 60 s, 10 m)
+check("PowerSim reverse mass (P=2722.22, eta=60, t=60, h=10)",
+      mass_from_power_kg(2722.22, 60, 60, 10), 1000.0, tol=1.0)
+# PowerSim reverse readout: A-02 inverted (19600 W, eta 100%, 60 s, 100 m)
+check("PowerSim reverse mass (P=19600, eta=100, t=60, h=100)",
+      mass_from_power_kg(19600, 100, 60, 100), 1200.0, tol=1.0)
 
 print(f"\nAll {passed} checks passed.")

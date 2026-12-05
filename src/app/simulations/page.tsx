@@ -44,15 +44,29 @@ const chapter5Sims = [
   },
 ];
 
-/* The home projectile sim, listed under its own chapter (গতিবিদ্যা).
-   It lives on the home page's লাইভ সিমুলেশন section — the link lands there. */
-const projectileSim = {
-  name: "প্রাসের গতি — কোণ বদলালে পাল্লা বদলায়",
-  teaches:
-    "বল ছুড়ে দাও, কোণ আর বেগ বদলাও — পাল্লা, উচ্চতা, বিচরণকাল সঙ্গে সঙ্গে বদলায়; পাশের ফুটবল CQ-এর উত্তরও।",
-  formula: "R = u² · sin2θ / g",
-  href: "/#projectile-sim",
-};
+/* The two home-page demo sims. They belong to the HOME DEMO, not to any
+   chapter — listing the projectile under অধ্যায় ৩ made it look as if that
+   chapter were open too. Only Chapter 5 is an open chapter. */
+const homeDemoSims = [
+  {
+    no: "ক",
+    name: "প্রাসের গতি — কোণ বদলালে পাল্লা বদলায়",
+    teaches:
+      "বল ছুড়ে দাও, কোণ আর বেগ বদলাও — পাল্লা, উচ্চতা, বিচরণকাল সঙ্গে সঙ্গে বদলায়; পাশের ফুটবল CQ-এর উত্তরও।",
+    formula: "R = u² · sin2θ / g",
+    href: "/#projectile-sim",
+    note: "হোম পেজের হিরো অংশে",
+  },
+  {
+    no: "খ",
+    name: "স্প্রিং — টানলে কত শক্তি জমে",
+    teaches:
+      "স্প্রিং টেনে ছেড়ে দাও — k, টান আর ভর বদলে দেখো জমানো শক্তি, বল আর দোলনকাল কীভাবে বদলায়।",
+    formula: "U = ½ k x²",
+    href: "/#spring-sim",
+    note: "হোম পেজের লাইভ সিমুলেশন অংশে",
+  },
+];
 
 export default function SimulationsPage() {
   return (
@@ -61,12 +75,53 @@ export default function SimulationsPage() {
         no="০১"
         label="সিমুলেশন লাইব্রেরি"
         title="সিমুলেশন লাইব্রেরি — অধ্যায় ধরে সাজানো"
-        sub="ছাত্ররা যেভাবে পড়ে — অধ্যায় ধরে। যে অধ্যায়ের সিমুলেশন লাইভ আছে, সেখান থেকে সরাসরি সেই সিমুলেশনে পৌঁছে যাবে; বাকি অধ্যায়গুলো পর্যায়ক্রমে আসছে। স্লাইডার বদলালে সিমুলেশন, সংখ্যা, CQ প্রশ্ন আর সমাধান — সব একসঙ্গে বদলে যায়।"
+        sub="ছাত্ররা যেভাবে পড়ে — অধ্যায় ধরে। এখন পর্যন্ত একটি মাত্র অধ্যায়ই পূর্ণাঙ্গ খোলা আছে — অধ্যায় ৫; সেখান থেকে সরাসরি সেই অধ্যায়ের সিমুলেশনগুলোতে পৌঁছে যাবে। বাকি অধ্যায়গুলো পর্যায়ক্রমে আসছে। আর হোম পেজে দুটি ডেমো সিমুলেশন লাইভ আছে — সেগুলো কোনো অধ্যায়ের অংশ নয়, আলাদা করে নিচে দেওয়া হলো।"
       />
       <p className="annot mt-6 text-lg">
         অধ্যায় ৫-এর চারটে সিমুলেশনই এখন লাইভ — যেকোনো একটায় ক্লিক করলেই ঠিক
         সেই সিমুলেশনের কাছে পৌঁছে যাবে →
       </p>
+
+      {/* Home demo sims — NOT part of any chapter */}
+      <div className="mt-8 max-w-4xl border-t-2 border-ink">
+        <div className="border-b border-line py-5">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className="mono shrink-0 text-sm text-navy/50">ডেমো</span>
+            <h3 className="flex-1 font-display text-lg">হোম ডেমো</h3>
+            <span className="shrink-0 text-sm font-medium text-navy/65">
+              হোম পেজে লাইভ
+            </span>
+          </div>
+          <div className="mt-3 border-t border-line">
+            {homeDemoSims.map((s) => (
+              <div
+                key={s.href}
+                className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-4 pl-4 sm:pl-8"
+              >
+                <span className="mono shrink-0 text-sm text-navy/50">
+                  {s.no}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h4 className="font-bold">{s.name}</h4>
+                  <p className="mt-0.5 text-sm leading-relaxed text-navy/70">
+                    {s.teaches}{" "}
+                    <span className="text-navy/50">({s.note})</span>
+                  </p>
+                  <p className="mono mt-1 text-sm text-mustard-deep">
+                    {s.formula}
+                  </p>
+                </div>
+                <Link
+                  href={s.href}
+                  className="shrink-0 font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
+                >
+                  সিমুলেশনটি চালাও →
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* Contents-style index, organised by chapter */}
       <div className="mt-8 max-w-4xl border-t-2 border-ink">
@@ -122,37 +177,6 @@ export default function SimulationsPage() {
               </div>
             )}
 
-            {c.no === 3 && (
-              <div className="mt-3 border-t border-line">
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-4 pl-4 sm:pl-8">
-                  <span className="mono shrink-0 text-sm text-navy/50">
-                    ৩.১
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-bold">{projectileSim.name}</h4>
-                    <p className="mt-0.5 text-sm leading-relaxed text-navy/70">
-                      {projectileSim.teaches}{" "}
-                      <span className="text-navy/50">
-                        (হোম পেজের লাইভ সিমুলেশন অংশে)
-                      </span>
-                    </p>
-                    <p className="mono mt-1 text-sm text-mustard-deep">
-                      {projectileSim.formula}
-                    </p>
-                  </div>
-                  <Link
-                    href={projectileSim.href}
-                    className="shrink-0 font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
-                  >
-                    সিমুলেশনটি চালাও →
-                  </Link>
-                </div>
-                <p className="py-3 pl-4 text-sm text-navy/65 sm:pl-8">
-                  এই অধ্যায়ের পূর্ণাঙ্গ পেজ শীঘ্রই আসছে — আপাতত প্রাসের গতির
-                  সিমুলেশনটি লাইভ আছে।
-                </p>
-              </div>
-            )}
           </div>
         ))}
       </div>

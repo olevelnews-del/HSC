@@ -129,6 +129,46 @@ export function fallingBodyState(
   return { speed, ke, pe, total: pe + ke };
 }
 
+export interface FallingBodyV0 extends FallingBody {
+  fallTime: number;
+}
+
+/** Thrown body (initial speed v0 at the drop height): total energy is
+ *  mgH + ½mv₀²; speed at height y is √(v₀² + 2g(H−y)); fall time solves
+ *  ½gt² + v₀t = H−y. Mirror of python falling_body_state_v0. */
+export function fallingBodyStateV0(
+  massKg: number,
+  dropHeightM: number,
+  heightM: number,
+  v0Ms: number,
+): FallingBodyV0 {
+  const fallen = Math.max(dropHeightM - heightM, 0);
+  const speed = Math.sqrt(v0Ms * v0Ms + 2 * G * fallen);
+  const pe = potentialEnergyJ(massKg, heightM);
+  const ke = kineticEnergyJ(massKg, speed);
+  const fallTime =
+    (-v0Ms + Math.sqrt(v0Ms * v0Ms + 2 * G * fallen)) / G;
+  return { speed, ke, pe, total: pe + ke, fallTime };
+}
+
+/** Speed at equilibrium when a stretched spring launches a mass:
+ *  ½kx² = ½mv² → v = x·√(k/m). Mirror of spring_launch_speed_ms. */
+export const springLaunchSpeedMs = (k: number, xM: number, massKg: number) =>
+  xM * Math.sqrt(k / massKg);
+
+/** Spring–mass period T = 2π√(m/k) — no g in it. Mirror of spring_period_s. */
+export const springPeriodS = (massKg: number, k: number) =>
+  2 * Math.PI * Math.sqrt(massKg / k);
+
+/** Reverse pump problem: mass a motor can raise, m = η·P·t/(g·h).
+ *  Mirror of mass_from_power_kg. */
+export const massFromPowerKg = (
+  powerWatts: number,
+  efficiencyPct: number,
+  timeS: number,
+  heightM: number,
+) => (outputPowerW(powerWatts, efficiencyPct) * timeS) / (G * heightM);
+
 /** Height at which KE = n × PE in free fall: y = H / (n + 1). */
 export const heightWhereKeIsMultipleOfPe = (dropHeightM: number, n: number) =>
   dropHeightM / (n + 1);

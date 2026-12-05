@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProjectileSim from "@/components/ProjectileSim";
+import HomeSpringSim from "@/components/HomeSpringSim";
 import HeroCanvas from "@/components/HeroCanvas";
 import {
   SectionTitle,
@@ -14,7 +15,7 @@ export default function Home() {
   return (
     <>
       {/* HERO — ink, asymmetric: text left, the live simulation fills the right */}
-      <section className="relative bg-navy text-cream">
+      <section id="projectile-sim" className="relative scroll-mt-24 bg-navy text-cream">
         <HeroCanvas />
         <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:py-16 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
@@ -66,19 +67,25 @@ export default function Home() {
         </div>
       </section>
 
-      {/* LIVE SIMULATION + LINKED CQ */}
-      <section id="projectile-sim" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16">
+      {/* SECOND LIVE DEMO — spring (a different sim from the hero's projectile) */}
+      <section id="spring-sim" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16">
         <SectionTitle
           no="০১"
           label="লাইভ সিমুলেশন"
-          title="একটা পরীক্ষা করে দেখবে?"
-          sub="একটি বলকে ৩০° কোণে ছুড়ে দাও। এবার ৪৫° করো। দেখো, বলের গতিপথ কীভাবে বদলে যায়। শুধু দেখে যেয়ো না — নিজে কোণ বদলাও, বেগ বদলাও। কী হচ্ছে বোঝার চেষ্টা করো।"
+          title="এবার স্প্রিং টেনে দেখো"
+          sub="ওপরে বল ছোড়া হলো। এবার আরেকরকম ঘটনা — একটা স্প্রিংকে টেনে ছেড়ে দাও। দেখো, কতটা শক্তি জমে, ছাড়লে ব্লকটা কত জোরে ছুটে যায়। শুধু দেখে যেয়ো না — নিজে k বদলাও, টান বদলাও, ভর বদলাও।"
         />
         <div className="mt-8 max-w-4xl">
-          <ProjectileSim showCQ />
+          <HomeSpringSim />
         </div>
         <p className="annot mt-4 text-lg">
-          স্লাইডার বদলালে CQ-এর উত্তরও বদলায় — এটাই আসল খেলা →
+          এই স্প্রিংয়ের পুরো হিসাবটাই অধ্যায় ৫-এর নোট ৪-এ — CQ-সহ পুরো অধ্যায়{" "}
+          <Link
+            href="/physics/work-power-energy#s4"
+            className="underline underline-offset-4 hover:text-ink"
+          >
+            এখানে →
+          </Link>
         </p>
       </section>
 
