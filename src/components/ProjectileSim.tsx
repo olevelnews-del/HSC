@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   projectileRange,
   projectileMaxHeight,
@@ -11,6 +17,81 @@ import {
 
 const POST_X = 30;
 const POST_H = 2.44;
+
+/* Playback for the flying ball: চালাও / থামাও / আবার শুরু.
+   Same model as the chapter sims — one rAF loop that only accumulates
+   time. `phase` (0..1 of one flight) advances while playing and wraps to
+   0 on landing, so the ball flies again and again until paused. Pause
+   stops the accumulation (ball frozen mid-air); Play resumes from the
+   same phase; Restart zeroes it and plays. No advance while the tab is
+   hidden or the sim is off-screen; under prefers-reduced-motion Play
+   shows the landed frame statically instead of animating. No autoplay. */
+function useFlightLoop(durationMs: number) {
+  const [playing, setPlaying] = useState(false);
+  const [phase, setPhase] = useState(0);
+  const phaseRef = useRef(0);
+  const visibleRef = useRef(true);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  const setPhaseBoth = useCallback((p: number) => {
+    phaseRef.current = p;
+    setPhase(p);
+  }, []);
+
+  const isReduced = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        visibleRef.current = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    let raf = 0;
+    let last: number | null = null;
+    const tick = (now: number) => {
+      if (last === null) last = now;
+      const dt = Math.min(now - last, 50);
+      last = now;
+      if (!document.hidden && visibleRef.current && dt > 0) {
+        let p = phaseRef.current + dt / durationMs;
+        if (p >= 1) p %= 1;
+        phaseRef.current = p;
+        setPhase(p);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, durationMs]);
+
+  const play = useCallback(() => {
+    if (isReduced()) {
+      setPhaseBoth(1);
+      return;
+    }
+    setPlaying(true);
+  }, [setPhaseBoth]);
+
+  const pause = useCallback(() => setPlaying(false), []);
+
+  const restart = useCallback(() => {
+    setPhaseBoth(0);
+    if (!isReduced()) setPlaying(true);
+  }, [setPhaseBoth]);
+
+  return { playing, phase, play, pause, restart, rootRef };
+}
 
 export default function ProjectileSim({
   showCQ = false,
@@ -28,6 +109,15 @@ export default function ProjectileSim({
   const H = projectileMaxHeight(speed, angle);
   const T = projectileFlightTime(speed, angle);
   const cq = useMemo(() => footballCQ(speed, angle), [speed, angle]);
+
+  // The flying ball: one pass lasts (a clamped version of) the real flight
+  // time, and the ball's clock is phase × T, so it follows the true
+  // trajectory — fastest at launch/landing, hanging at the top.
+  const loop = useFlightLoop(Math.min(6000, Math.max(1500, T * 1000)));
+  const radA = (angle * Math.PI) / 180;
+  const tAnim = loop.phase * T;
+  const ballX = speed * Math.cos(radA) * tAnim;
+  const ballY = Math.max(heightAtX(speed, angle, ballX), 0);
 
   // SVG plot geometry
   const W = 640;
@@ -60,7 +150,10 @@ export default function ProjectileSim({
   const fmt = (n: number) => n.toFixed(2);
 
   return (
-    <div className="rounded-3xl bg-white p-4 border border-line sm:p-6">
+    <div
+      ref={loop.rootRef}
+      className="rounded-3xl bg-white p-4 border border-line sm:p-6"
+    >
       <div className="flex flex-wrap items-baseline gap-x-3">
         <h3 className="text-xl font-bold">প্রাসের গতি (Projectile Motion)</h3>
         <span className="text-sm text-navy/60">
@@ -93,6 +186,15 @@ export default function ProjectileSim({
         />
         {/* launch point */}
         <circle cx={sx(0)} cy={sy(0)} r="5" fill="#17233B" />
+        {/* the flying ball (red pen), driven by the playback loop */}
+        <circle
+          cx={sx(ballX)}
+          cy={sy(ballY)}
+          r="6"
+          fill="#C93A2E"
+          stroke="#17233B"
+          strokeWidth="1"
+        />
         {/* max height marker */}
         <circle cx={sx(R / 2)} cy={sy(H)} r="4" fill="#17233B" opacity="0.55" />
         <text
@@ -154,6 +256,40 @@ export default function ProjectileSim({
           </g>
         )}
       </svg>
+
+      {/* Playback controls — the ball flies in a loop until paused */}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={loop.play}
+          disabled={loop.playing}
+          className="rounded-md bg-navy px-4 py-1.5 text-sm font-bold text-cream hover:bg-navy-2 disabled:cursor-default disabled:opacity-40"
+        >
+          চালাও
+        </button>
+        <button
+          type="button"
+          onClick={loop.pause}
+          disabled={!loop.playing}
+          className="rounded-md border border-line bg-cream-2 px-4 py-1.5 text-sm font-bold hover:bg-mustard/40 disabled:cursor-default disabled:opacity-40"
+        >
+          থামাও
+        </button>
+        <button
+          type="button"
+          onClick={loop.restart}
+          className="rounded-md border border-line bg-cream-2 px-4 py-1.5 text-sm font-bold hover:bg-mustard/40"
+        >
+          আবার শুরু
+        </button>
+        <span className="text-xs font-semibold text-navy/50" aria-live="polite">
+          {loop.playing
+            ? "বল উড়ছে — মাটিতে পড়লেই আবার উড়বে"
+            : loop.phase > 0
+              ? "থেমে আছে — চালাও চাপলে ঠিক এখান থেকেই আবার উড়বে"
+              : "চালাও চাপলে বলটা বারবার উড়তে থাকবে"}
+        </span>
+      </div>
 
       {/* Controls */}
       <div className="mt-4 grid gap-4 sm:grid-cols-2">

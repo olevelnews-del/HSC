@@ -158,6 +158,17 @@ export default function SimulationsPage() {
       </div>
 
       <p className="mt-10 max-w-3xl leading-relaxed text-navy/75">
+        অধ্যায় ৫-এর সব প্রশ্ন একসঙ্গে অনুশীলন করতে চাইলে{" "}
+        <Link
+          href={`${CH5}/questions`}
+          className="font-semibold text-mustard-deep underline underline-offset-4"
+        >
+          প্রশ্ন ব্যাংক — বোর্ড CQ, MCQ ও গাণিতিক সমস্যা
+        </Link>{" "}
+        দেখো — প্রতিটি প্রশ্নের সঙ্গে সংশ্লিষ্ট সিমুলেশন/নোটের লিংক দেওয়া
+        আছে।
+      </p>
+      <p className="mt-4 max-w-3xl leading-relaxed text-navy/75">
         সিমুলেশনগুলো নোটের পাশাপাশি বসানো — পড়তে পড়তেই নিজে বদলে দেখা যায়।
         অধ্যায় ৫ দিয়ে শুরু করো:{" "}
         <Link

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import {
   workWithFriction,
@@ -214,24 +221,155 @@ export function FormulaLab({
   );
 }
 
+/* ---------- shared simulation playback: চালাও / থামাও / আবার শুরু ----------
+   One rAF loop per sim: each sim owns a useSimLoopState and hands it to its
+   SimShell, which renders the three buttons. The loop only ACCUMULATES
+   time: `phase` (0..1, position inside one pass) advances while playing
+   and wraps back to 0 at the end, so a playing sim repeats forever. Pause
+   simply stops the accumulation — the scene is a pure function of
+   (sliders, phase), so it freezes exactly where it was and Play resumes
+   from that same phase. Restart zeroes the phase and plays. The loop does
+   not advance while the tab is hidden or the sim is off-screen, and under
+   prefers-reduced-motion it never runs (Play then just shows the
+   completed frame statically; sliders still scrub the scene). Nothing
+   autoplays: every sim opens on its starting frame. */
+
+type SimLoop = {
+  playing: boolean;
+  phase: number;
+  play: () => void;
+  pause: () => void;
+  restart: () => void;
+  seek: (p: number) => void;
+  rootRef: { current: HTMLDivElement | null };
+};
+
+function useSimLoopState(durationMs: number): SimLoop {
+  const [playing, setPlaying] = useState(false);
+  const [phase, setPhase] = useState(0);
+  const phaseRef = useRef(0);
+  const visibleRef = useRef(true);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  const setPhaseBoth = useCallback((p: number) => {
+    phaseRef.current = p;
+    setPhase(p);
+  }, []);
+
+  const isReduced = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Track on-screen visibility so an off-screen sim does not advance.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        visibleRef.current = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    let raf = 0;
+    let last: number | null = null;
+    const tick = (now: number) => {
+      if (last === null) last = now;
+      const dt = Math.min(now - last, 50); // clamp: no leap after a hidden tab
+      last = now;
+      if (!document.hidden && visibleRef.current && dt > 0) {
+        let p = phaseRef.current + dt / durationMs;
+        if (p >= 1) p %= 1; // loop: a finished pass starts over by itself
+        phaseRef.current = p;
+        setPhase(p);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, durationMs]);
+
+  const play = useCallback(() => {
+    if (isReduced()) {
+      setPhaseBoth(1); // static completed frame instead of motion
+      return;
+    }
+    setPlaying(true);
+  }, [setPhaseBoth]);
+
+  const pause = useCallback(() => setPlaying(false), []);
+
+  const restart = useCallback(() => {
+    setPhaseBoth(0);
+    if (!isReduced()) setPlaying(true);
+  }, [setPhaseBoth]);
+
+  const seek = useCallback(
+    (p: number) => setPhaseBoth(Math.min(1, Math.max(0, p))),
+    [setPhaseBoth],
+  );
+
+  return { playing, phase, play, pause, restart, seek, rootRef };
+}
+
 function SimShell({
   id,
   title,
+  loop,
   children,
 }: {
   id: string;
   title: string;
+  loop: SimLoop;
   children: ReactNode;
 }) {
   return (
     <div
       id={id}
+      ref={loop.rootRef}
       className="scroll-mt-24 rounded-md border border-line bg-white p-5 sm:p-6"
     >
       <p className="text-sm font-semibold text-mustard-deep">
         সিমুলেশন · নিজে বদলে দেখো
       </p>
       <h4 className="mt-1 text-lg font-bold">{title}</h4>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={loop.play}
+          disabled={loop.playing}
+          className="rounded-md bg-navy px-4 py-1.5 text-sm font-bold text-cream hover:bg-navy-2 disabled:cursor-default disabled:opacity-40"
+        >
+          চালাও
+        </button>
+        <button
+          type="button"
+          onClick={loop.pause}
+          disabled={!loop.playing}
+          className="rounded-md border border-line bg-cream-2 px-4 py-1.5 text-sm font-bold hover:bg-mustard/40 disabled:cursor-default disabled:opacity-40"
+        >
+          থামাও
+        </button>
+        <button
+          type="button"
+          onClick={loop.restart}
+          className="rounded-md border border-line bg-cream-2 px-4 py-1.5 text-sm font-bold hover:bg-mustard/40"
+        >
+          আবার শুরু
+        </button>
+        <span className="text-xs font-semibold text-navy/50" aria-live="polite">
+          {loop.playing
+            ? "চলছে — শেষ হলে নিজে নিজে আবার শুরু হবে"
+            : loop.phase > 0
+              ? "থেমে আছে — চালাও চাপলে ঠিক এখান থেকেই আবার চলবে"
+              : "চালাও চাপলে অ্যানিমেশনটা লুপ আকারে চলতে থাকবে"}
+        </span>
+      </div>
       <div className="mt-3">{children}</div>
     </div>
   );
@@ -245,17 +383,20 @@ export function WorkSim() {
   const [s, setS] = useState(5);
   const [frictionOn, setFrictionOn] = useState(true);
   const [fk, setFk] = useState(8);
+  const loop = useSimLoopState(3000);
+  const { phase } = loop;
 
   const res = useMemo(
     () => workWithFriction(F, theta, s, frictionOn ? fk : 0),
     [F, theta, s, frictionOn, fk],
   );
   const rad = (theta * Math.PI) / 180;
-  const blockX = 60 + Math.min(s, 12) * 16;
+  // Constant net force → the block accelerates, so travel grows with t².
+  const blockX = 60 + Math.min(s, 12) * 16 * phase * phase;
   const arrowLen = 30 + F * 0.9;
 
   return (
-    <SimShell id="sim-work" title="কোণে টানা ব্লক — কাজ কত হবে?">
+    <SimShell id="sim-work" title="কোণে টানা ব্লক — কাজ কত হবে?" loop={loop}>
       <svg viewBox="0 0 340 130" className="w-full rounded-md border border-line bg-cream-2">
         <line
           x1="10"
@@ -430,14 +571,18 @@ export function WorkSim() {
 export function SpringSim() {
   const [k, setK] = useState(200);
   const [xCm, setXCm] = useState(10);
-  const x = xCm / 100;
+  const loop = useSimLoopState(3600);
+  // One pass = stretch from natural length to the slider's extension and
+  // back; force/energy readouts follow the extension actually on screen.
+  const extCm = xCm * Math.sin(Math.PI * loop.phase);
+  const x = extCm / 100;
   const force = springForceN(k, x);
   const energy = springPotentialEnergyJ(k, x);
   const coils = 9;
-  const springW = 90 + xCm * 4.2;
+  const springW = 90 + extCm * 4.2;
 
   return (
-    <SimShell id="sim-spring" title="স্প্রিং টানলে কত শক্তি জমে?">
+    <SimShell id="sim-spring" title="স্প্রিং টানলে কত শক্তি জমে?" loop={loop}>
       <svg viewBox="0 0 340 110" className="w-full rounded-md border border-line bg-cream-2">
         <rect x="8" y="20" width="8" height="70" fill="#17233B" />
         {Array.from({ length: coils }).map((_, i) => {
@@ -486,7 +631,7 @@ export function SpringSim() {
           F
         </text>
         <text x="20" y="102" fontSize="11" fill="#17233B">
-          x = {xCm} cm প্রসারণ
+          x = {fmt(extCm, 1)} cm প্রসারণ
         </text>
         <defs>
           <marker
@@ -512,7 +657,7 @@ export function SpringSim() {
           onChange={setK}
         />
         <Slider
-          label="প্রসারণ x"
+          label="সর্বোচ্চ প্রসারণ x"
           value={xCm}
           min={0}
           max={30}
@@ -537,8 +682,11 @@ export function SpringSim() {
 export function EnergySim() {
   const [m, setM] = useState(2);
   const [H, setH] = useState(30);
-  const [y, setY] = useState(10);
-  const yy = Math.min(y, H);
+  // One pass lasts the real free-fall time √(2H/g); the height follows
+  // y = H − ½gt², i.e. y = H(1 − phase²) — the ball accelerates as it falls.
+  const fallMs = Math.min(4000, Math.max(1200, Math.sqrt((2 * H) / 9.8) * 1000));
+  const loop = useSimLoopState(fallMs);
+  const yy = H * (1 - loop.phase * loop.phase);
   const st = fallingBodyState(m, H, yy);
   const total = Math.max(st.total, 0.0001);
   const kePct = (st.ke / total) * 100;
@@ -547,7 +695,7 @@ export function EnergySim() {
   const yStar = heightWhereKeIsMultipleOfPe(H, 2);
 
   return (
-    <SimShell id="sim-energy" title="পড়ন্ত বস্তু — শক্তি রূপ বদলায়, হারায় না">
+    <SimShell id="sim-energy" title="পড়ন্ত বস্তু — শক্তি রূপ বদলায়, হারায় না" loop={loop}>
       <div className="flex gap-3">
         <svg
           viewBox="0 0 110 190"
@@ -643,10 +791,7 @@ export function EnergySim() {
           min={10}
           max={50}
           unit="m"
-          onChange={(v) => {
-            setH(v);
-            if (y > v) setY(v);
-          }}
+          onChange={setH}
         />
         <Slider
           label="বর্তমান উচ্চতা y"
@@ -654,7 +799,7 @@ export function EnergySim() {
           min={0}
           max={H}
           unit="m"
-          onChange={setY}
+          onChange={(v) => loop.seek(Math.sqrt(1 - v / Math.max(H, 1)))}
         />
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
@@ -687,12 +832,16 @@ export function PowerSim() {
   const [eta, setEta] = useState(80);
   const [force, setForce] = useState(2450);
   const [vel, setVel] = useState(0.5);
+  // One pass (5 s of screen time) = the whole job in pump mode; in crane
+  // mode it stands for 5 s of steady lifting at the slider's velocity.
+  const loop = useSimLoopState(5000);
+  const q = loop.phase;
 
   const pump = pumpPowerW(mass, height, time, eta);
   const pFv = powerFromForceVelocityW(force, vel);
 
   return (
-    <SimShell id="sim-power" title="ক্ষমতা — একই কাজ, কম সময়ে মানে বেশি ক্ষমতা">
+    <SimShell id="sim-power" title="ক্ষমতা — একই কাজ, কম সময়ে মানে বেশি ক্ষমতা" loop={loop}>
       <div className="flex gap-2">
         <button
           onClick={() => setMode("wt")}
@@ -709,6 +858,29 @@ export function PowerSim() {
       </div>
       {mode === "wt" ? (
         <>
+          <svg viewBox="0 0 340 120" className="mt-4 w-full rounded-md border border-line bg-cream-2">
+            <line x1="8" y1="106" x2="332" y2="106" stroke="#17233B" strokeWidth="2" />
+            {/* well with water */}
+            <rect x="18" y="66" width="56" height="40" fill="#FFFCF6" stroke="#17233B" strokeWidth="1.5" />
+            <rect x="20" y="80" width="52" height="24" fill="#22304F" />
+            {/* pipe up and across to the tank */}
+            <path d="M46 80 V16 H244" fill="none" stroke="#17233B" strokeWidth="2" />
+            {/* water parcel travelling up the pipe */}
+            <rect x="41" y={74 - q * 56} width="10" height="10" fill="#E3A008" stroke="#17233B" strokeWidth="1" />
+            {/* overhead tank filling with pumped water */}
+            <rect x="244" y="12" width="82" height="46" fill="#FFFCF6" stroke="#17233B" strokeWidth="1.5" />
+            <rect x="246" y={56 - q * 42} width="78" height={q * 42} fill="#22304F" />
+            <text x="285" y="76" fontSize="11" fill="#17233B" textAnchor="middle">
+              ট্যাংক
+            </text>
+            <text x="46" y="118" fontSize="11" fill="#17233B" textAnchor="middle">
+              কুয়া
+            </text>
+          </svg>
+          <p className="mt-2 font-mono text-sm">
+            সময় {fmt(time * q, 0)} s · পানি উঠেছে {fmt(height * q, 0)} m · কাজ
+            হয়েছে {fmt(potentialEnergyJ(mass, height) * q, 0)} J
+          </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Slider
               label="পানির ভর m"
@@ -768,6 +940,31 @@ export function PowerSim() {
         </>
       ) : (
         <>
+          <svg viewBox="0 0 340 120" className="mt-4 w-full rounded-md border border-line bg-cream-2">
+            <line x1="8" y1="106" x2="332" y2="106" stroke="#17233B" strokeWidth="2" />
+            {/* tower + jib */}
+            <rect x="14" y="12" width="8" height="94" fill="#17233B" />
+            <rect x="14" y="12" width="196" height="6" fill="#17233B" />
+            {/* cable shortening as the load rises at constant v */}
+            <line x1="182" y1="18" x2="182" y2={82 - q * 54} stroke="#17233B" strokeWidth="1.5" />
+            <rect
+              x="164"
+              y={82 - q * 54}
+              width="36"
+              height="24"
+              rx="3"
+              fill="#E3A008"
+              stroke="#17233B"
+              strokeWidth="1.5"
+            />
+            <text x="182" y="118" fontSize="11" fill="#17233B" textAnchor="middle">
+              বোঝা উঠছে ধ্রুব বেগে
+            </text>
+          </svg>
+          <p className="mt-2 font-mono text-sm">
+            সময় {fmt(5 * q, 1)} s · বোঝা উঠেছে {fmt(vel * 5 * q)} m · ক্ষমতা
+            সারাক্ষণই {fmt(pFv, 0)} W
+          </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Slider
               label="বল F (যেমন বোঝার ওজন mg)"

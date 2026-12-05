@@ -130,4 +130,23 @@ check("CQ-1 pump work (depth 12 m)", cq1_w, 2216708.0, tol=5.0)
 check("CQ-1 pump power (24 min)", cq1_w / 1440, 1539.38, tol=0.5)
 check("Falling-body guard (y > H)", falling_body_state(1, 10, 15)["speed"], 0.0, tol=0.001)
 
+# --- Question bank spot checks (Chapter 5 bank CQ/math answers, recomputed) ---
+check("Bank A-02 motor power (1200 kg, 100 m, 60 s)",
+      power_w(potential_energy_j(1200, 100), 60), 19600.0, tol=1.0)
+fb3 = falling_body_state(18, 50, 20)  # Bank B-02: 18 kg bag from 50 m, at y=20 m
+check("Bank B-02 PE at y=20 m", fb3["pe"], 3528.0, tol=0.5)
+check("Bank B-02 KE at y=20 m", fb3["ke"], 5292.0, tol=0.5)
+cqB4_mass = 1000 * math.pi * 1 * 10  # Bank B-04: well dia 2 m, depth 10 m
+check("Bank B-04 well work (centre of mass h=5 m)",
+      potential_energy_j(cqB4_mass, 5), 1539380.0, tol=5.0)
+check("Bank B-05 cube stack fall speed (2.5 m)",
+      falling_body_state(1, 2.5, 0)["speed"], 7.0, tol=0.01)
+check("Bank G-01 pendulum speed (dh=0.2 m)",
+      falling_body_state(1, 0.2, 0)["speed"], 1.98, tol=0.01)
+check("Bank G-04 pendulum max speed (l=1.5 m, 45 deg)",
+      falling_body_state(1, 1.5 * (1 - math.cos(math.radians(45))), 0)["speed"],
+      2.934, tol=0.01)
+check("Bank E-41 nut PE gain (45 g, 10 mm)",
+      potential_energy_j(0.045, 0.01), 0.00441, tol=0.00001)
+
 print(f"\nAll {passed} checks passed.")

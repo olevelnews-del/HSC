@@ -38,6 +38,10 @@ const toc = [
   { href: "#cq-time-plan", label: "পরীক্ষার হলের সময়-পরিকল্পনা" },
   { href: "#sanity-check", label: "উত্তর যাচাই (Sanity Check)" },
   { href: "#mcq", label: "MCQ কুইক-চেক" },
+  {
+    href: "/physics/work-power-energy/questions",
+    label: "প্রশ্ন ব্যাংক — অধ্যায়ের সব প্রশ্ন",
+  },
 ];
 
 function SectionGrid({ children }: { children: React.ReactNode }) {
@@ -712,7 +716,14 @@ export default function WorkPowerEnergyPage() {
           অংশের প্রশ্ন ও নমুনা উত্তরসহ, কারণ বোর্ডে অনেকেই ঠিক এই অংশেই আটকে
           যায়। প্রথমটিতে স্লাইডার বদলালে গ/ঘ-এর উত্তরও সঙ্গে সঙ্গে বদলে যাবে,
           ঠিক Kinetics-এর "linked magic"-এর মতো। প্রতিটি CQ-এর নিচে কোন
-          বোর্ডে এই ধাঁচের প্রশ্ন এসেছে, তাও দেওয়া আছে।
+          বোর্ডে এই ধাঁচের প্রশ্ন এসেছে, তাও দেওয়া আছে। আর এই অধ্যায়ের{" "}
+          <Link
+            href="/physics/work-power-energy/questions"
+            className="font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
+          >
+            সম্পূর্ণ প্রশ্ন ব্যাংকে
+          </Link>{" "}
+          বইয়ের সব CQ, MCQ আর গাণিতিক সমস্যা সমাধানসহ সাজানো আছে।
         </p>
         <div className="mt-6 space-y-6">
           <CqTimePlan />
