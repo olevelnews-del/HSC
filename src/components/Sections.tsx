@@ -54,6 +54,35 @@ export const fears = [
 
 const bnDigits = ["১", "২", "৩", "৪", "৫", "৬", "৭", "৮"];
 
+/**
+ * Three more pains students name in their own words (Facebook research,
+ * 2026-12-05), each paired with the Kinetics answer that already exists
+ * on the site — nothing promised that isn't built.
+ */
+export const moreFears = [
+  {
+    fear: "প্রশ্নে ভুল বা অসম্পূর্ণ তথ্য থাকলে মনে হয় দোষটা আমারই — হিসাব মিলছে না দেখে নিজেকেই সন্দেহ হয়।",
+    answer:
+      "Kinetics-এর উত্তর: অধ্যায়ে শেখানো ‘উত্তর যাচাই (Sanity Check)’ — চিহ্ন, একক আর সীমা মিলিয়ে দেখলেই বোঝা যায় উত্তরটা অসম্ভব কিনা। অসম্ভব হলে আগে উদ্দীপকের তথ্যটা যাচাই করো।",
+    href: "/physics/work-power-energy#sanity-check",
+    link: "অধ্যায়ে যাচাইয়ের ধাপটা দেখো",
+  },
+  {
+    fear: "জানা প্রশ্নও পরীক্ষার হলে সময়ের অভাবে শেষ করা যায় না।",
+    answer:
+      "Kinetics-এর উত্তর: CQ-এর জন্য প্রায় ৩০ মিনিটের সময়-পরিকল্পনা (ক/খ/গ/ঘ ভাগসহ) আর টাইমার দিয়ে MCQ অনুশীলন — দুটোই অধ্যায় পেজে আছে।",
+    href: "/physics/work-power-energy#cq-time-plan",
+    link: "সময়-পরিকল্পনাটা দেখো",
+  },
+  {
+    fear: "গ-এর হিসাবটা পারলেও খ (অনুধাবন)-তে গিয়ে আটকে যাই — ‘কেন’টা লিখতে পারি না।",
+    answer:
+      "Kinetics-এর উত্তর: প্রতিটি CQ অনুশীলনীতেই খ-এর প্রশ্ন ও সহজ ভাষায় নমুনা উত্তর দেওয়া — ‘কেন’ লেখার ধাঁচটা ধরে ধরে দেখানো হয়েছে।",
+    href: "/physics/work-power-energy#cq",
+    link: "খ-সহ CQ অনুশীলন দেখো",
+  },
+];
+
 /** The exam fears as numbered prose rows separated by rules — no cards. */
 export function FearsList() {
   return (
@@ -67,6 +96,28 @@ export function FearsList() {
             ০{bnDigits[i]}
           </span>
           <p className="text-lg font-medium leading-relaxed">{f}</p>
+        </div>
+      ))}
+      {moreFears.map((f, i) => (
+        <div
+          key={f.fear}
+          className="flex items-baseline gap-4 border-b border-line py-4 sm:gap-6"
+        >
+          <span className="mono shrink-0 text-lg text-redpen">
+            ০{bnDigits[fears.length + i]}
+          </span>
+          <div>
+            <p className="text-lg font-medium leading-relaxed">{f.fear}</p>
+            <p className="mt-1.5 max-w-3xl leading-relaxed text-navy/75">
+              {f.answer}{" "}
+              <Link
+                href={f.href}
+                className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
+              >
+                {f.link} →
+              </Link>
+            </p>
+          </div>
         </div>
       ))}
     </div>
@@ -214,6 +265,14 @@ export const faqs = [
   {
     q: "এটা কি কোচিং বা বইয়ের বিকল্প?",
     a: "না। তোমার বইয়ের পড়া ও ক্লাসের সঙ্গে বিষয়গুলো আরও ভালোভাবে বোঝার জন্য এটি ব্যবহার করতে পারো।",
+  },
+  {
+    q: "ডেমো দেখতে কি লগইন লাগবে?",
+    a: "না। ডেমো সবার জন্য খোলা — লগইন ছাড়াই সিমুলেশন ও পূর্ণাঙ্গ অধ্যায় ডেমো চালানো যায়।",
+  },
+  {
+    q: "এখানে পড়লেই কি বোর্ডে ‘কমন’ প্রশ্ন পাবো?",
+    a: "Kinetics ‘কমন’ আসার কোনো গ্যারান্টি দেয় না। আমরা শেখাই উদ্দীপক ডিকোড করা আর উত্তর যাচাই করা — যাতে প্রশ্ন নতুন, কঠিন বা ত্রুটিপূর্ণ হলেও নিজে চেষ্টা করে সামলানো যায়।",
   },
   {
     q: "সব বিষয় কি এখনই পাওয়া যাচ্ছে?",

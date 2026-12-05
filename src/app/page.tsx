@@ -131,6 +131,11 @@ export default function Home() {
             মনে রাখো: <span className="mono text-mustard">প্রতিটি CQ = ১০ নম্বর</span> —
             ক, খ, গ, ঘ মিলিয়ে। উদ্দীপকটা বোঝা মানেই অর্ধেক কাজ এগিয়ে যাওয়া।
           </p>
+          <p className="annot mt-5 text-lg">
+            Kinetics ‘কমন’ আসার গ্যারান্টি বিক্রি করে না — আমরা শেখাই উদ্দীপক
+            ডিকোড আর উত্তর যাচাই, যাতে নতুন বা কঠিন প্রশ্ন এলেও নিজে সামলাতে
+            পারো →
+          </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/simulations"
@@ -183,7 +188,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 py-16">
         <SectionTitle no="০৭" label="জিজ্ঞাসা" title="সাধারণ জিজ্ঞাসা" />
         <div className="mt-2 max-w-4xl">
-          <FaqRows items={faqs.slice(0, 3)} />
+          <FaqRows items={faqs.slice(0, 4)} />
         </div>
         <p className="mt-6">
           <Link

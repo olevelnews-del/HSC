@@ -11,7 +11,7 @@ export default function DemoPage() {
         no="০১"
         label="ফ্রি ডেমো · ৳০"
         title="ফ্রি ডেমো — নিজে চালিয়ে দেখো"
-        sub="মেম্বারশিপ ছাড়াই Kinetics কীভাবে কাজ করে, তা নিজে পরীক্ষা করে দেখো।"
+        sub="মেম্বারশিপ ছাড়াই Kinetics কীভাবে কাজ করে, তা নিজে পরীক্ষা করে দেখো। ডেমো দেখতে লগইন লাগবে না — সবার জন্য খোলা।"
       />
       <div className="mt-10 grid gap-6 lg:grid-cols-12">
         <div className="border border-line bg-white p-6 lg:col-span-5">

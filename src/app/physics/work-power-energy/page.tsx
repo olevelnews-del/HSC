@@ -12,6 +12,8 @@ import {
   EnergySim,
   PowerSim,
   CqPractice,
+  CqTimePlan,
+  SanityCheck,
   McqQuiz,
 } from "@/components/chapter5";
 
@@ -31,6 +33,8 @@ const toc = [
   { href: "#s7", label: "৭ · ক্ষমতা ও দক্ষতা" },
   { href: "#s8", label: "৮ · সংরক্ষণশীল বল + বাকিরা" },
   { href: "#cq", label: "CQ অনুশীলন" },
+  { href: "#cq-time-plan", label: "পরীক্ষার হলের সময়-পরিকল্পনা" },
+  { href: "#sanity-check", label: "উত্তর যাচাই (Sanity Check)" },
   { href: "#mcq", label: "MCQ কুইক-চেক" },
 ];
 
@@ -62,6 +66,26 @@ export default function WorkPowerEnergyPage() {
       <p className="annot mt-4 text-lg">
         নোট ৭-এর পাম্পের হিসাবটা বোর্ডে বারবার এসেছে →
       </p>
+      <div className="mt-6 border border-line bg-white px-5 py-4">
+        <p className="text-sm font-semibold text-mustard-deep">
+          এই অধ্যায়ে পড়ার ধারাবাহিকতা
+        </p>
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold">
+          <span>বেসিক নোট</span>
+          <span className="text-redpen">→</span>
+          <span>Formula Lab</span>
+          <span className="text-redpen">→</span>
+          <span>সিমুলেশন</span>
+          <span className="text-redpen">→</span>
+          <span>CQ অনুশীলন</span>
+          <span className="text-redpen">→</span>
+          <span>MCQ যাচাই</span>
+        </p>
+        <p className="mt-1.5 text-sm leading-relaxed text-navy/70">
+          প্রতিটি অংশেই এই ক্রম — আগে ধারণা, তারপর সূত্র ভেঙে বোঝা, নিজে
+          বদলে দেখা, শেষে প্রশ্নে যাচাই।
+        </p>
+      </div>
       <nav className="mt-6 border border-line bg-white px-5 py-4">
         <div className="flex items-start justify-between gap-4">
           <p className="font-display text-lg">সূচিপত্র</p>
@@ -622,10 +646,15 @@ export default function WorkPowerEnergyPage() {
         <p className="mt-2 max-w-3xl leading-relaxed text-navy/80">
           বোর্ড CQ-এর গঠন সবসময় একই: <b>ক</b> = সংজ্ঞা, <b>খ</b> = ব্যাখ্যা,{" "}
           <b>গ</b> = এক-সূত্রের হিসাব, <b>ঘ</b> = দুই অবস্থার তুলনা করে রায়। নিচের
-          তিনটি CQ তিনটি প্রধান প্যাটার্নে তৈরি — প্রথমটিতে স্লাইডার বদলালে গ/ঘ-এর
-          উত্তরও সঙ্গে সঙ্গে বদলে যাবে, ঠিক Kinetics-এর "linked magic"-এর মতো।
+          তিনটি CQ তিনটি প্রধান প্যাটার্নে তৈরি — প্রতিটিতে <b>খ</b> (অনুধাবন)
+          অংশের প্রশ্ন ও নমুনা উত্তরসহ, কারণ বোর্ডে অনেকেই ঠিক এই অংশেই আটকে
+          যায়। প্রথমটিতে স্লাইডার বদলালে গ/ঘ-এর উত্তরও সঙ্গে সঙ্গে বদলে যাবে,
+          ঠিক Kinetics-এর "linked magic"-এর মতো। প্রতিটি CQ-এর নিচে কোন
+          বোর্ডে এই ধাঁচের প্রশ্ন এসেছে, তাও দেওয়া আছে।
         </p>
-        <div className="mt-6">
+        <div className="mt-6 space-y-6">
+          <CqTimePlan />
+          <SanityCheck />
           <CqPractice />
         </div>
       </div>
@@ -638,7 +667,8 @@ export default function WorkPowerEnergyPage() {
         <p className="mt-2 max-w-3xl leading-relaxed text-navy/80">
           ৮টি প্রশ্ন, প্রতিটিই বোর্ডে বারবার আসা ধাঁচে তৈরি। উত্তর বেছে নিলেই সঙ্গে
           সঙ্গে কারণসহ ফিডব্যাক পাবে — প্রথম উত্তরটাই চূড়ান্ত, তাই ভেবেচিন্তে বেছে
-          নাও।
+          নাও। চাইলে ওপরের টাইমারটা চালিয়ে বোর্ডের গতিতে (২৫ MCQ = ২৫ মিনিট)
+          অনুশীলন করতে পারো।
         </p>
         <div className="mt-6">
           <McqQuiz />

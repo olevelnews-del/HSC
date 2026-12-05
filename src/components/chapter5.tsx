@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   workWithFriction,
@@ -834,6 +834,11 @@ export function CqPractice() {
         <p className="text-sm font-bold text-redpen">
           CQ ১ · প্যাটার্ন: পাম্প ও কুয়া (ক্ষমতা + দক্ষতা পরিবার)
         </p>
+        <p className="mono mt-1 text-xs text-navy/60">
+          এই ধাঁচের প্রশ্ন বোর্ডে এসেছে — দিনাজপুর বোর্ড ২০১৯ (কুয়া + দুই
+          পাম্প), রাজশাহী বোর্ড ২০১৯ (দুই পাম্প), ঢাকা বোর্ড ২০২০ (কুয়া-পাম্প
+          তুলনা)
+        </p>
         <p className="mt-2 leading-relaxed">
           <b>উদ্দীপক:</b> একটি পানিপূর্ণ কুয়ার গভীরতা <b>{depth} m</b> ও ব্যাস 2 m।
           একটি পাম্প <b>{mins} মিনিটে</b> কুয়াটিকে পানিশূন্য করতে পারে। (পানির ঘনত্ব
@@ -857,6 +862,18 @@ export function CqPractice() {
             onChange={setMins}
           />
         </div>
+        <p className="mt-3 font-semibold">
+          খ. কুয়ার পানি তোলার হিসাবে গভীরতার অর্ধেক নেওয়া হয় কেন? ব্যাখ্যা
+          করো।
+        </p>
+        <Ans>
+          পানির প্রতিটি স্তরকে সমান উচ্চতায় উঠতে হয় না — ওপরের স্তরের পানি
+          সামান্য ওঠে, একদম তলার পানি ওঠে পুরো গভীরতা। সব স্তরের{" "}
+          <b>গড়</b> উত্থানটাই হলো পানির ভারকেন্দ্রের উত্থান, আর সেটা ঠিক
+          গভীরতার <b>অর্ধেক</b>। কাজ যেহেতু ভারকেন্দ্রের উত্থান দিয়েই হিসাব
+          হয়, তাই W = mg × (গভীরতা/২) — পুরো গভীরতা বসালে উত্তর দ্বিগুণ হয়ে
+          যাবে।
+        </Ans>
         <p className="mt-3 font-semibold">
           গ. পাম্পটির কৃতকাজ ও ক্ষমতা নির্ণয় করো।
         </p>
@@ -891,10 +908,25 @@ export function CqPractice() {
         <p className="text-sm font-bold text-redpen">
           CQ ২ · প্যাটার্ন: হেলানো তল + নিত্যতার রায় (সবচেয়ে ঘন ঘন আসা CQ)
         </p>
+        <p className="mono mt-1 text-xs text-navy/60">
+          এই ধাঁচের প্রশ্ন বোর্ডে এসেছে — কুমিল্লা বোর্ড ২০১৫ ও চট্টগ্রাম বোর্ড
+          ২০২১ (দুই বিন্দুতে মোট শক্তির রায়), কুমিল্লা বোর্ড ২০১৯ (হেলানো তল)
+        </p>
         <p className="mt-2 leading-relaxed">
           <b>উদ্দীপক:</b> 0.5 kg ভরের একটি ব্লক ঘর্ষণহীন একটি হেলানো তলের শীর্ষ থেকে
           ছেড়ে দেওয়া হলো। তলটি অনুভূমিকের সঙ্গে 30° কোণে আনত এবং এর দৈর্ঘ্য 10 m।
         </p>
+        <p className="mt-3 font-semibold">
+          খ. ব্লকটির পাদদেশের বেগ তলের দৈর্ঘ্যের ওপর নির্ভর করে না কেন?
+          ব্যাখ্যা করো।
+        </p>
+        <Ans>
+          পাদদেশের বেগ আসে শক্তির নিত্যতা থেকে: ½mv² = mgh, অর্থাৎ v =
+          √(2gh) — এখানে আছে শুধু <b>উল্লম্ব উচ্চতা</b> h। তল লম্বা হলে কোণ
+          ছোট হয়, কিন্তু h একই থাকলে নামতে নামতে পাওয়া গতিশক্তিও একই।
+          দৈর্ঘ্য শুধু <i>কতক্ষণে</i> পৌঁছাবে (সময়) সেটা বদলায়, শেষ বেগ
+          বদলায় না।
+        </Ans>
         <p className="mt-3 font-semibold">
           গ. ব্লকটি তলের পাদদেশে কত বেগে পৌঁছাবে?
         </p>
@@ -924,9 +956,24 @@ export function CqPractice() {
         <p className="text-sm font-bold text-redpen">
           CQ ৩ · প্যাটার্ন: পড়ন্ত বস্তু (Energy Sim-এর সঙ্গে মিলিয়ে দেখো)
         </p>
+        <p className="mono mt-1 text-xs text-navy/60">
+          এই ধাঁচের প্রশ্ন বোর্ডে এসেছে — সিলেট বোর্ড ২০১৯ (ভবন থেকে পড়ন্ত
+          বস্তু), ঢাকা·দিনাজপুর·সিলেট·যশোর বোর্ড ২০১৮ (ছাদ থেকে ফেলা বল)
+        </p>
         <p className="mt-2 leading-relaxed">
           <b>উদ্দীপক:</b> একটি বস্তুকে 30 m উঁচু ছাদ থেকে বিনা বাধায় পড়তে দেওয়া হলো।
         </p>
+        <p className="mt-3 font-semibold">
+          খ. বস্তুটির ভূমিতে আঘাতের বেগ তার ভরের ওপর নির্ভর করে না কেন?
+          ব্যাখ্যা করো।
+        </p>
+        <Ans>
+          শক্তির নিত্যতা থেকে ½mv² = mgH — সমীকরণের <b>দুই পাশেই</b> m আছে,
+          তাই m কেটে গিয়ে থাকে v = √(2gH)। ভারী বস্তুর বিভব শক্তিও বেশি,
+          গতিশক্তির চাহিদাও ঠিক একই অনুপাতে বেশি — দুটো মিলে বেগে ভরের কোনো
+          ভূমিকা থাকে না। (এটা বাধাহীন পতনের ক্ষেত্রে; বায়ুর বাধা থাকলে
+          হালকা বস্তুতে তার প্রভাব বেশি পড়ে।)
+        </Ans>
         <p className="mt-3 font-semibold">গ. বস্তুটি কত বেগে ভূমিতে আঘাত করবে?</p>
         <Ans>
           ½mv² = mgH → v = √(2 × 9.8 × 30) = <b>{fmt(vGround)} m/s</b>। ভর কেটে
@@ -943,6 +990,140 @@ export function CqPractice() {
           দ্বিগুণ লম্বা হবে।
         </Ans>
       </div>
+    </div>
+  );
+}
+
+/* ---------- Exam-hall CQ time plan ---------- */
+
+export function CqTimePlan() {
+  const rows = [
+    {
+      part: "শুরুতে",
+      what: "উদ্দীপক পড়া ও ডিকোড — কী দেওয়া আছে, কী বের করতে হবে, ছবি/একক খেয়াল করা",
+      mins: "৩ মিনিট",
+    },
+    {
+      part: "ক · জ্ঞানমূলক (১ নম্বর)",
+      what: "সংজ্ঞাটা সরাসরি লিখে ফেলো — এখানে সময় বাঁচাও",
+      mins: "২ মিনিট",
+    },
+    {
+      part: "খ · অনুধাবন (২ নম্বর)",
+      what: "কারণটা দুই-তিন লাইনে: কোন সূত্র/নীতি থেকে, কেন এমন হয়",
+      mins: "৫ মিনিট",
+    },
+    {
+      part: "গ · প্রয়োগ (৩ নম্বর)",
+      what: "একটাই সূত্র — সংখ্যা বসানো, একক মেলানো, ধাপে ধাপে হিসাব",
+      mins: "৮ মিনিট",
+    },
+    {
+      part: "ঘ · উচ্চতর দক্ষতা (৪ নম্বর)",
+      what: "গ-এর সূত্রটাই দুই অবস্থায় ব্যবহার করে তুলনা ও রায়",
+      mins: "১০ মিনিট",
+    },
+    {
+      part: "শেষে",
+      what: "উত্তর যাচাই (Sanity Check) — চিহ্ন, একক, সীমা মিলিয়ে দেখা",
+      mins: "২ মিনিট",
+    },
+  ];
+  return (
+    <div id="cq-time-plan" className="scroll-mt-24 border border-line bg-white p-5 sm:p-6">
+      <p className="text-sm font-semibold text-mustard-deep">
+        পরীক্ষার হলের পরিকল্পনা
+      </p>
+      <h3 className="mt-1 text-xl font-bold">
+        একটা CQ = প্রায় ৩০ মিনিট — সময়টা ভাগ করে নাও
+      </h3>
+      <p className="mt-2 max-w-3xl leading-relaxed text-navy/80">
+        CQ খাতায় মোট সময় <b>২ ঘণ্টা ৩০ মিনিট</b>, ৮টি প্রশ্ন থেকে উত্তর দিতে
+        হয় <b>৫টি</b> — গড়ে প্রতি CQ-তে পড়ে প্রায় <b>৩০ মিনিট</b>। জানা
+        প্রশ্নও সময়ের অভাবে অর্ধেক থেকে যায় — এই ভাগটা অনুশীলনের সময় থেকে
+        মেনে চললে হলেও ছন্দটা থেকে যাবে।
+      </p>
+      <div className="mt-4 border-t border-line">
+        {rows.map((r) => (
+          <div
+            key={r.part}
+            className="grid gap-1 border-b border-line py-3 sm:grid-cols-12 sm:items-baseline"
+          >
+            <p className="font-semibold sm:col-span-4">{r.part}</p>
+            <p className="leading-relaxed text-navy/75 sm:col-span-6">
+              {r.what}
+            </p>
+            <p className="mono font-bold text-mustard-deep sm:col-span-2 sm:text-right">
+              {r.mins}
+            </p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-sm leading-relaxed text-navy/70">
+        একটা CQ-তে ৩০ মিনিট পেরিয়ে গেলে খাতায় চিহ্ন দিয়ে পরের প্রশ্নে যাও —
+        সময় পেলে ফিরে আসা যাবে।{" "}
+        <b>
+          মনে রাখো: এই ভাগটা কোনো অফিসিয়াল নিয়ম নয় — অনুশীলনের জন্য সাজানো
+          একটি পরিকল্পনা।
+        </b>
+      </p>
+    </div>
+  );
+}
+
+/* ---------- Sanity check (answer verification) ---------- */
+
+export function SanityCheck() {
+  const checks = [
+    {
+      name: "চিহ্ন (Sign)",
+      text: "গতিশক্তি আর বিভব শক্তি কখনো ঋণাত্মক হতে পারে না। পড়ন্ত বস্তুর উচ্চতা ঋণাত্মক এলো মানে বলটা ওই বিন্দুর আগেই মাটিতে পড়ে গেছে — অথবা হিসাবটা সীমা ছাড়িয়ে গেছে। কাজ ঋণাত্মক হতেই পারে, কিন্তু কেন হলো সেটা বলতে পারতে হবে (ঘর্ষণ? অভিকর্ষ?)।",
+    },
+    {
+      name: "একক (Unit)",
+      text: "কাজ ও শক্তির একক Joule, ক্ষমতার Watt। উত্তর HP-তে চাইলে 746 দিয়ে ভাগ করেছ তো? cm-এ দেওয়া প্রসারণ m-এ, মিনিটে দেওয়া সময় সেকেন্ডে বদলেছ তো? এই অধ্যায়ের অর্ধেক ভুলই একক রূপান্তরে।",
+    },
+    {
+      name: "সীমা (Limit)",
+      text: "দক্ষতা η কখনো 100%-এর বেশি হতে পারে না। ঘর্ষণ না থাকলে মোট শক্তি E বাড়তেও পারে না, কমতেও না; ঘর্ষণ থাকলে E শুধু কমবে। KE কখনো মোট শক্তির চেয়ে বড় হতে পারে না। সীমা ভাঙলেই বুঝবে কোথাও গণ্ডগোল।",
+    },
+    {
+      name: "উদ্দীপক আবার পড়ো",
+      text: "উত্তরটা অস্বাভাবিক লাগলে নিজেকে দোষ দেওয়ার আগে উদ্দীপকের সংখ্যা, একক আর চিহ্নটা আরেকবার মিলিয়ে দেখো। প্রশ্নে ভুল বা অসম্পূর্ণ তথ্য থাকতেই পারে — প্রথম দক্ষতা হলো সেটা লক্ষ্য করা। হলে আটকে না থেকে যাচাইয়ের পর্যবেক্ষণটা লিখে এগিয়ে যাও।",
+    },
+  ];
+  return (
+    <div
+      id="sanity-check"
+      className="scroll-mt-24 border border-ink bg-navy p-5 text-cream sm:p-6"
+    >
+      <p className="text-sm font-semibold text-mustard">
+        উত্তর যাচাই · SANITY CHECK
+      </p>
+      <h3 className="mt-1 text-xl font-bold">
+        উত্তর বের হলেই শেষ নয় — ৩০ সেকেন্ডে যাচাই করে নাও
+      </h3>
+      <p className="mt-2 max-w-3xl leading-relaxed text-cream/85">
+        প্রতিটা হিসাবের পর এই তিনটা প্রশ্ন নিজেকে করো। অসম্ভব উত্তর চিনতে
+        পারাটাই সেই দক্ষতা, যা প্রশ্ন কঠিন — এমনকি ত্রুটিপূর্ণ — হলেও তোমাকে
+        বাঁচাবে।
+      </p>
+      <div className="mt-4 border-t border-cream/15">
+        {checks.map((c, i) => (
+          <div key={c.name} className="border-b border-cream/15 py-3">
+            <p className="font-semibold">
+              <span className="mono mr-2 text-mustard">
+                {["১", "২", "৩", "৪"][i]}
+              </span>
+              {c.name}
+            </p>
+            <p className="mt-1 leading-relaxed text-cream/80">{c.text}</p>
+          </div>
+        ))}
+      </div>
+      <p className="annot mt-4 text-lg">
+        অসম্ভব উত্তর মানেই তুমি দুর্বল নও — আগে তথ্যটা যাচাই করো →
+      </p>
     </div>
   );
 }
@@ -1005,8 +1186,50 @@ export function McqQuiz() {
   const score = MCQS.filter((mc, i) => picked[i] === mc.answer).length;
   const done = Object.keys(picked).length;
 
+  // Optional practice stopwatch (counts up). Board framing: 25 MCQ = 25 min.
+  const [seconds, setSeconds] = useState(0);
+  const [running, setRunning] = useState(false);
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [running]);
+  const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const ss = String(seconds % 60).padStart(2, "0");
+
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3 border border-line bg-white px-4 py-3">
+        <p className="text-sm leading-relaxed text-navy/80">
+          <b>সময়ের অনুশীলন (ঐচ্ছিক):</b> বোর্ডে ২৫টি MCQ-এর জন্য সময় ২৫
+          মিনিট — গড়ে প্রতি প্রশ্নে ১ মিনিট। চাইলে টাইমার চালিয়ে সেই গতিতে
+          নিজেকে যাচাই করো।
+        </p>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="mono border border-line bg-cream-2 px-3 py-1.5 text-lg font-bold">
+            {mm}:{ss}
+          </span>
+          <button
+            onClick={() => setRunning((r) => !r)}
+            className={`rounded-md px-4 py-1.5 text-sm font-bold ${
+              running
+                ? "border border-line bg-cream-2"
+                : "bg-navy text-cream hover:bg-navy-2"
+            }`}
+          >
+            {running ? "থামাও" : seconds > 0 ? "আবার চালাও" : "টাইমার শুরু করো"}
+          </button>
+          <button
+            onClick={() => {
+              setRunning(false);
+              setSeconds(0);
+            }}
+            className="rounded-md border border-line bg-cream-2 px-3 py-1.5 text-sm font-semibold"
+          >
+            রিসেট
+          </button>
+        </div>
+      </div>
       {MCQS.map((mc, i) => {
         const p = picked[i];
         return (
