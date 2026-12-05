@@ -41,7 +41,7 @@ export default function Home() {
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
-                href="/simulations"
+                href="/physics/work-power-energy"
                 className="rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
               >
                 সিমুলেশন চালিয়ে দেখো
@@ -53,7 +53,7 @@ export default function Home() {
                 বিষয়গুলো দেখো
               </Link>
               <Link
-                href="/demo"
+                href="/physics/work-power-energy"
                 className="rounded-md border border-cream/50 px-6 py-3 font-semibold hover:border-mustard hover:text-mustard"
               >
                 ফ্রি ডেমো
@@ -67,7 +67,7 @@ export default function Home() {
       </section>
 
       {/* LIVE SIMULATION + LINKED CQ */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
+      <section id="projectile-sim" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16">
         <SectionTitle
           no="০১"
           label="লাইভ সিমুলেশন"
@@ -138,7 +138,7 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/simulations"
+              href="/physics/work-power-energy#cq"
               className="rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
             >
               CQ ডেমো চালাও
@@ -211,7 +211,7 @@ export default function Home() {
             যাচ্ছ, সেখান থেকেই আবার শুরু করো।
           </p>
           <Link
-            href="/simulations"
+            href="/physics/work-power-energy"
             className="mt-6 inline-block rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
           >
             একটি সিমুলেশন চালিয়ে দেখো

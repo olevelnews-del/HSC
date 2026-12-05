@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SpringOscillator from "@/components/SpringOscillator";
+import LivePanel from "@/components/LivePanel";
+import { chapters1stPaper, chapter5Contents, bnDigits } from "@/lib/chapters";
 import {
   NotePanel,
   FormulaLab,
@@ -86,6 +88,58 @@ export default function WorkPowerEnergyPage() {
           বদলে দেখা, শেষে প্রশ্নে যাচাই।
         </p>
       </div>
+      {/* Chapter menu + live panel */}
+      <div className="mt-6 grid items-start gap-5 lg:grid-cols-12">
+        <nav className="border border-line bg-white px-5 py-4 lg:col-span-7">
+          <p className="font-display text-lg">পদার্থবিজ্ঞান ১ম পত্র — অধ্যায়সমূহ</p>
+          <p className="mt-1 text-sm leading-relaxed text-navy/70">
+            অধ্যায়গুলো একে একে একই ধাঁচে আসছে — নোট, পাশে সিমুলেশন, CQ ও MCQ।
+            আপাতত অধ্যায় ৫-ই পূর্ণাঙ্গ লাইভ।
+          </p>
+          <div className="mt-2">
+            {chapters1stPaper.map((c) =>
+              c.status === "live" ? (
+                <div
+                  key={c.no}
+                  className="border-b border-line border-l-4 border-l-mustard py-2.5 pl-3"
+                >
+                  <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
+                    <span className="mono text-navy/50">
+                      অধ্যায় {bnDigits(c.no)}
+                    </span>
+                    <span className="font-bold">{c.name}</span>
+                    <span className="font-semibold text-redpen">
+                      ← এই অধ্যায়ে আছো
+                    </span>
+                  </p>
+                  <p className="mt-0.5 pl-1 text-sm text-navy/65">
+                    {chapter5Contents}
+                  </p>
+                </div>
+              ) : (
+                <div
+                  key={c.no}
+                  className="flex items-baseline justify-between gap-3 border-b border-line py-2.5 text-sm"
+                >
+                  <span className="flex items-baseline gap-3">
+                    <span className="mono text-navy/50">
+                      অধ্যায় {bnDigits(c.no)}
+                    </span>
+                    <span className="font-medium">{c.name}</span>
+                  </span>
+                  <span className="shrink-0 font-medium text-navy/55">
+                    শীঘ্রই আসছে
+                  </span>
+                </div>
+              ),
+            )}
+          </div>
+        </nav>
+        <div className="lg:col-span-5 lg:sticky lg:top-24">
+          <LivePanel />
+        </div>
+      </div>
+
       <nav className="mt-6 border border-line bg-white px-5 py-4">
         <div className="flex items-start justify-between gap-4">
           <p className="font-display text-lg">সূচিপত্র</p>

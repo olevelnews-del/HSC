@@ -1,14 +1,58 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ProjectileSim from "@/components/ProjectileSim";
 import { SectionTitle } from "@/components/Sections";
+import { chapters1stPaper, bnDigits } from "@/lib/chapters";
 
-export const metadata: Metadata = { title: "সিমুলেশন — Kinetics" };
+export const metadata: Metadata = { title: "সিমুলেশন লাইব্রেরি — Kinetics" };
 
-const coming = [
-  { name: "ভেক্টর (Vector)", note: "উপাংশ ও লব্ধি — গ্রাফে নিজে বদলে দেখো" },
-  { name: "নিউটনীয় বলবিদ্যা", note: "বল, ত্বরণ ও ঘর্ষণ নিয়ে পরীক্ষা" },
+const CH5 = "/physics/work-power-energy";
+
+/* Chapter 5's real simulations — each entry lands on the sim's own anchor
+   on the chapter page (ids live in SimShell in components/chapter5.tsx). */
+const chapter5Sims = [
+  {
+    name: "কোণে টানা ব্লক — কাজ কত হবে?",
+    teaches:
+      "কোণে টানলে বলের কোন অংশটা কাজ করে, আর ঘর্ষণ থাকলে নিট কাজ কীভাবে বদলায়।",
+    formula: "W = F · s · cosθ",
+    href: `${CH5}#sim-work`,
+    note: "নোট ১–২-এর পাশে",
+  },
+  {
+    name: "স্প্রিং টানলে কত শক্তি জমে?",
+    teaches:
+      "স্প্রিং টানলে বা চাপলে কত শক্তি জমে — x দ্বিগুণ হলে শক্তি কেন চার গুণ হয়।",
+    formula: "U = ½ k x²",
+    href: `${CH5}#sim-spring`,
+    note: "নোট ৪-এর পাশে",
+  },
+  {
+    name: "পড়ন্ত বস্তু — শক্তি রূপ বদলায়, হারায় না",
+    teaches:
+      "পড়তে থাকা বস্তুর বিভব শক্তি কীভাবে গতিশক্তি হয় — মোট শক্তি সব উচ্চতায় একই থাকে।",
+    formula: "E = mgh + ½mv² = ধ্রুব",
+    href: `${CH5}#sim-energy`,
+    note: "নোট ৫-এর পাশে",
+  },
+  {
+    name: "ক্ষমতা — একই কাজ, কম সময়ে মানে বেশি ক্ষমতা",
+    teaches:
+      "পাম্প/ক্রেনের ক্ষমতা: একই কাজ কম সময়ে করলে ক্ষমতা কেন বাড়ে, দক্ষতা (η) কী বলে।",
+    formula: "P = W / t",
+    href: `${CH5}#sim-power`,
+    note: "নোট ৭-এর পাশে",
+  },
 ];
+
+/* The home projectile sim, listed under its own chapter (গতিবিদ্যা).
+   It lives on the home page's লাইভ সিমুলেশন section — the link lands there. */
+const projectileSim = {
+  name: "প্রাসের গতি — কোণ বদলালে পাল্লা বদলায়",
+  teaches:
+    "বল ছুড়ে দাও, কোণ আর বেগ বদলাও — পাল্লা, উচ্চতা, বিচরণকাল সঙ্গে সঙ্গে বদলায়; পাশের ফুটবল CQ-এর উত্তরও।",
+  formula: "R = u² · sin2θ / g",
+  href: "/#projectile-sim",
+};
 
 export default function SimulationsPage() {
   return (
@@ -16,44 +60,114 @@ export default function SimulationsPage() {
       <SectionTitle
         no="০১"
         label="সিমুলেশন লাইব্রেরি"
-        title="সিমুলেশন লাইব্রেরি"
-        sub="স্লাইডার বদলাও — সিমুলেশন, সংখ্যা, CQ প্রশ্ন আর তার সমাধান, সব একসঙ্গে বদলে যাবে। এটাই Kinetics-এর মূল পদ্ধতি। নিচের প্রাসের গতির সিমুলেশনটি এখনই চালিয়ে দেখো।"
+        title="সিমুলেশন লাইব্রেরি — অধ্যায় ধরে সাজানো"
+        sub="ছাত্ররা যেভাবে পড়ে — অধ্যায় ধরে। যে অধ্যায়ের সিমুলেশন লাইভ আছে, সেখান থেকে সরাসরি সেই সিমুলেশনে পৌঁছে যাবে; বাকি অধ্যায়গুলো পর্যায়ক্রমে আসছে। স্লাইডার বদলালে সিমুলেশন, সংখ্যা, CQ প্রশ্ন আর সমাধান — সব একসঙ্গে বদলে যায়।"
       />
-      <div className="mt-8 max-w-4xl">
-        <ProjectileSim showCQ defaultAngle={30} defaultSpeed={20} />
-      </div>
-      <p className="mt-4 max-w-4xl border-l-4 border-mustard bg-cream-2/70 p-4 text-sm leading-relaxed text-navy/80">
-        যাচাই করে দেখো: ৩০° কোণে 20 m/s বেগে ছুড়লে পাল্লা (Range) ≈ 35.35 m,
-        সর্বোচ্চ উচ্চতা ≈ 5.10 m, বিচরণকাল ≈ 2.04 s। আর ফুটবল CQ-তে বল গোলপোস্টের
-        কাছে 2.62 m উচ্চতায় থাকে — ক্রসবার 2.44 m-এর উপরে, তাই গোল হয় না।
+      <p className="annot mt-6 text-lg">
+        অধ্যায় ৫-এর চারটে সিমুলেশনই এখন লাইভ — যেকোনো একটায় ক্লিক করলেই ঠিক
+        সেই সিমুলেশনের কাছে পৌঁছে যাবে →
       </p>
 
-      <p className="mt-10 max-w-4xl leading-relaxed text-navy/80">
-        কাজ, শক্তি ও ক্ষমতার সিমুলেশনগুলো (কোণে টানা ব্লক, স্প্রিং, পড়ন্ত বস্তু,
-        পাম্প) ইতিমধ্যে লাইভ আছে{" "}
-        <Link
-          href="/physics/work-power-energy"
-          className="font-semibold text-mustard-deep underline underline-offset-4"
-        >
-          অধ্যায় ৫-এর ডেমো পেজে
-        </Link>
-        ।
-      </p>
+      {/* Contents-style index, organised by chapter */}
+      <div className="mt-8 max-w-4xl border-t-2 border-ink">
+        {chapters1stPaper.map((c) => (
+          <div key={c.no} className="border-b border-line py-5">
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span className="mono shrink-0 text-sm text-navy/50">
+                অধ্যায় {bnDigits(c.no)}
+              </span>
+              <h3 className="flex-1 font-display text-lg">{c.name}</h3>
+              {c.status === "live" ? (
+                <Link
+                  href={c.href!}
+                  className="shrink-0 font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
+                >
+                  পুরো অধ্যায়টি পড়ো →
+                </Link>
+              ) : (
+                <span className="shrink-0 text-sm font-medium text-navy/65">
+                  শীঘ্রই আসছে
+                </span>
+              )}
+            </div>
 
-      <h3 className="mt-14 font-display text-xl">আরও সিমুলেশন আসছে</h3>
-      <div className="mt-2 max-w-4xl border-t border-line">
-        {coming.map((c, i) => (
-          <div
-            key={c.name}
-            className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-4"
-          >
-            <span className="mono text-sm text-navy/50">০{["১", "২", "৩"][i]}</span>
-            <h4 className="font-bold">{c.name}</h4>
-            <p className="flex-1 text-sm leading-relaxed text-navy/70">{c.note}</p>
-            <span className="text-sm font-medium text-navy/65">শীঘ্রই আসছে</span>
+            {c.no === 5 && (
+              <div className="mt-3 border-t border-line">
+                {chapter5Sims.map((s, i) => (
+                  <div
+                    key={s.href}
+                    className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-4 pl-4 sm:pl-8"
+                  >
+                    <span className="mono shrink-0 text-sm text-navy/50">
+                      ৫.{bnDigits(i + 1)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-bold">{s.name}</h4>
+                      <p className="mt-0.5 text-sm leading-relaxed text-navy/70">
+                        {s.teaches}{" "}
+                        <span className="text-navy/50">({s.note})</span>
+                      </p>
+                      <p className="mono mt-1 text-sm text-mustard-deep">
+                        {s.formula}
+                      </p>
+                    </div>
+                    <Link
+                      href={s.href}
+                      className="shrink-0 font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
+                    >
+                      সিমুলেশনটি চালাও →
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {c.no === 3 && (
+              <div className="mt-3 border-t border-line">
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-4 pl-4 sm:pl-8">
+                  <span className="mono shrink-0 text-sm text-navy/50">
+                    ৩.১
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="font-bold">{projectileSim.name}</h4>
+                    <p className="mt-0.5 text-sm leading-relaxed text-navy/70">
+                      {projectileSim.teaches}{" "}
+                      <span className="text-navy/50">
+                        (হোম পেজের লাইভ সিমুলেশন অংশে)
+                      </span>
+                    </p>
+                    <p className="mono mt-1 text-sm text-mustard-deep">
+                      {projectileSim.formula}
+                    </p>
+                  </div>
+                  <Link
+                    href={projectileSim.href}
+                    className="shrink-0 font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
+                  >
+                    সিমুলেশনটি চালাও →
+                  </Link>
+                </div>
+                <p className="py-3 pl-4 text-sm text-navy/65 sm:pl-8">
+                  এই অধ্যায়ের পূর্ণাঙ্গ পেজ শীঘ্রই আসছে — আপাতত প্রাসের গতির
+                  সিমুলেশনটি লাইভ আছে।
+                </p>
+              </div>
+            )}
           </div>
         ))}
       </div>
+
+      <p className="mt-10 max-w-3xl leading-relaxed text-navy/75">
+        সিমুলেশনগুলো নোটের পাশাপাশি বসানো — পড়তে পড়তেই নিজে বদলে দেখা যায়।
+        অধ্যায় ৫ দিয়ে শুরু করো:{" "}
+        <Link
+          href={CH5}
+          className="font-semibold text-mustard-deep underline underline-offset-4"
+        >
+          কাজ, শক্তি ও ক্ষমতা — পূর্ণাঙ্গ অধ্যায়
+        </Link>
+        ।
+      </p>
     </section>
   );
 }
