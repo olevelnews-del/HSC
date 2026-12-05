@@ -152,19 +152,38 @@ h2 {
   }
 }
 
-/* Pendulum: ±13°, one-way swing = T/2 ≈ 1.0 s for a 1 m pendulum
-   (T = 2π√(L/g) ≈ 2.0 s); ease-in-out mirrors its sinusoidal motion. */
-.pendulum-rod {
-  transform-origin: 50% 0;
-  animation: pendulum-swing 1s ease-in-out infinite alternate;
+/* Spring–mass oscillator: SHM with T = 2π√(m/k) ≈ 2.0 s for
+   m = 0.5 kg, k = 5 N/m, so one-way travel = T/2 ≈ 1.0 s; ease-in-out
+   mirrors SHM (still at the extremes, fastest through the middle).
+   The coil scales non-uniformly from its fixed wall end (transform-box:
+   fill-box, origin at the coil's left edge) so its spacing compresses
+   and stretches; the mass translates by coil length × (scale − 1)
+   = 51 × (±0.3) = ±15.3 px to stay attached to the coil's free end. */
+.spring-coil {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: spring-stretch 1s ease-in-out infinite alternate;
 }
 
-@keyframes pendulum-swing {
+@keyframes spring-stretch {
   from {
-    transform: rotate(13deg);
+    transform: scaleX(0.7);
   }
   to {
-    transform: rotate(-13deg);
+    transform: scaleX(1.3);
+  }
+}
+
+.spring-mass {
+  animation: spring-move 1s ease-in-out infinite alternate;
+}
+
+@keyframes spring-move {
+  from {
+    transform: translateX(-15.3px);
+  }
+  to {
+    transform: translateX(15.3px);
   }
 }
 
@@ -173,9 +192,13 @@ h2 {
   .atom-electron {
     animation: none;
   }
-  .pendulum-rod {
+  .spring-coil {
     animation: none;
-    transform: rotate(8deg);
+    transform: scaleX(1.15);
+  }
+  .spring-mass {
+    animation: none;
+    transform: translateX(7.65px);
   }
 }
 

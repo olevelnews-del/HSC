@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Pendulum from "@/components/Pendulum";
+import SpringOscillator from "@/components/SpringOscillator";
 import {
   NotePanel,
   FormulaLab,
@@ -89,7 +89,7 @@ export default function WorkPowerEnergyPage() {
       <nav className="mt-6 border border-line bg-white px-5 py-4">
         <div className="flex items-start justify-between gap-4">
           <p className="font-display text-lg">সূচিপত্র</p>
-          <Pendulum />
+          <SpringOscillator />
         </div>
         <div className="mt-2 grid sm:grid-cols-2 sm:gap-x-8">
           {toc.map((t) => (
