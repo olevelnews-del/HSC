@@ -7,15 +7,26 @@ export const metadata: Metadata = { title: "পদার্থবিজ্ঞা
 const chapters1st = [
   { name: "ভৌত জগৎ ও পরিমাপ", live: false },
   { name: "ভেক্টর (Vector)", live: false },
-  { name: "গতিবিদ্যা (Dynamics) — প্রাসের গতি", live: true, href: "/simulations" },
+  {
+    name: "গতিবিদ্যা (Dynamics) — প্রাসের গতি",
+    live: true,
+    href: "/simulations",
+  },
   { name: "নিউটনীয় বলবিদ্যা", live: false },
-  { name: "কাজ, শক্তি ও ক্ষমতা (Work, Power & Energy)", live: true, href: "/physics/work-power-energy", demo: true },
+  {
+    name: "কাজ, শক্তি ও ক্ষমতা (Work, Power & Energy)",
+    live: true,
+    href: "/physics/work-power-energy",
+    demo: true,
+  },
   { name: "মহাকর্ষ ও অভিকর্ষ", live: false },
   { name: "পদার্থের গাঠনিক ধর্ম", live: false },
   { name: "পর্যায়বৃত্ত গতি", live: false },
-  { name: "তাপ ও গতিবিদ্যা", live: false },
+  { name: "তাপ ও গতিতত্ত্ব", live: false },
   { name: "স্থির তড়িৎ", live: false },
 ];
+
+const bnNum = ["১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯", "১০"];
 
 const workEnergyTopics = [
   "কাজ (Work) — ধ্রুব ও পরিবর্তনশীল বল দ্বারা কৃত কাজ",
@@ -31,32 +42,42 @@ export default function PhysicsPage() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-12">
       <SectionTitle
-        kicker="PHYSICS · পদার্থবিজ্ঞান"
+        no="০১"
+        label="পদার্থবিজ্ঞান"
         title="পদার্থবিজ্ঞান — অধ্যায়সমূহ"
-        sub="প্রতিটি অধ্যায়ে একই অভিজ্ঞতা: পাঠ্যবইয়ের ধারণা, পাশাপাশি তার simulation, সংযুক্ত CQ প্রশ্ন ও ধাপে ধাপে সমাধান — সহজ ভাষায়, যাতে নিজে পড়েই শিখতে পারো।"
+        sub="আমাদের লক্ষ্য প্রতিটি অধ্যায়ে একই অভিজ্ঞতা: পাঠ্যবইয়ের ধারণা, পাশাপাশি তার simulation, সংযুক্ত CQ প্রশ্ন ও ধাপে ধাপে সমাধান — সহজ ভাষায়, যাতে নিজে পড়েই শিখতে পারো। আপাতত অধ্যায় ৫-এর পূর্ণাঙ্গ ডেমো ও প্রাসের গতির সিমুলেশন লাইভ আছে।"
       />
 
-      <h3 className="mt-10 text-xl font-bold">পদার্থবিজ্ঞান ১ম পত্র</h3>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {chapters1st.map((c) => (
+      <h3 className="mt-12 font-display text-xl">পদার্থবিজ্ঞান ১ম পত্র</h3>
+      <div className="mt-2 border-t-2 border-ink">
+        {chapters1st.map((c, i) => (
           <div
             key={c.name}
-            className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-navy/10"
+            className={`flex items-baseline gap-4 border-b border-line py-4 ${
+              c.demo ? "border-l-4 border-l-mustard pl-4" : ""
+            }`}
           >
-            <p className="font-medium">{c.name}</p>
+            <span className="mono shrink-0 text-sm text-navy/50">
+              অধ্যায় {bnNum[i]}
+            </span>
+            <p className="flex-1 font-medium">
+              {c.name}
+              {c.demo && (
+                <span className="mt-0.5 block text-sm font-normal text-navy/60">
+                  পূর্ণাঙ্গ ডেমো অধ্যায় ·{" "}
+                  <span className="mono">পৃষ্ঠা ৩৩৭–৪০৮</span>
+                </span>
+              )}
+            </p>
             {c.live ? (
               <Link
                 href={c.href!}
-                className="shrink-0 rounded-full bg-mustard px-3 py-1 text-sm font-bold text-navy"
+                className="shrink-0 font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
               >
-                সিমুলেশন চালাও
+                {c.demo ? "অধ্যায়টি খোলো →" : "সিমুলেশন চালাও →"}
               </Link>
-            ) : c.demo ? (
-              <span className="shrink-0 rounded-full bg-navy px-3 py-1 text-sm font-bold text-cream">
-                ডেমো অধ্যায়
-              </span>
             ) : (
-              <span className="shrink-0 rounded-full bg-cream-2 px-3 py-1 text-sm font-semibold text-navy/60">
+              <span className="shrink-0 text-sm font-medium text-navy/65">
                 আসছে
               </span>
             )}
@@ -64,38 +85,45 @@ export default function PhysicsPage() {
         ))}
       </div>
 
-      {/* Demo chapter structure — full notes/simulations arrive with the chapter PDF */}
-      <div className="mt-10 rounded-3xl bg-navy p-6 text-cream sm:p-8">
-        <p className="text-sm font-bold tracking-widest text-mustard">
-          DEMO CHAPTER
+      {/* Demo chapter panel — the page's one ink block */}
+      <div className="mt-12 border border-ink bg-navy p-6 text-cream sm:p-8">
+        <p className="text-sm font-semibold text-mustard">
+          ডেমো অধ্যায় · অধ্যায় ৫
         </p>
-        <h3 className="mt-2 text-2xl font-bold">
+        <h3 className="mt-2 font-display text-2xl leading-snug">
           কাজ, ক্ষমতা ও শক্তি (Work, Power & Energy) — পূর্ণাঙ্গ ডেমো এখন লাইভ
         </h3>
         <p className="mt-3 max-w-3xl leading-relaxed text-cream/85">
-          এই অধ্যায়টিই Kinetics-এর পূর্ণাঙ্গ ডেমো: অধ্যায়ের notes,
-          প্রতিটি ধারণার পাশে তার simulation, আর অধ্যায় শেষে CQ ও MCQ
-          অনুশীলন — যাতে অধ্যায় শেষ করে যেকোনো প্রশ্ন নিজে সমাধান করতে
-          পারো। অধ্যায়ের মূল বিষয়গুলো:
+          এই অধ্যায়টিই Kinetics-এর পূর্ণাঙ্গ ডেমো: অধ্যায়ের notes, প্রতিটি ধারণার পাশে
+          তার simulation, আর অধ্যায় শেষে CQ ও MCQ অনুশীলন — যাতে অধ্যায় শেষ করে
+          বোর্ড-ধাঁচের প্রশ্ন নিজে সমাধান করার আত্মবিশ্বাস ও পদ্ধতি দুটোই তৈরি হয়।
+          অধ্যায়ের মূল বিষয়গুলো:
         </p>
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          {workEnergyTopics.map((t) => (
-            <li key={t} className="rounded-xl bg-navy-2 px-4 py-2.5 text-sm">
-              {t}
+        <ul className="mt-5 grid sm:grid-cols-2 sm:gap-x-10">
+          {workEnergyTopics.map((t, i) => (
+            <li
+              key={t}
+              className="flex gap-3 border-t border-cream/15 py-2.5 text-sm"
+            >
+              <span className="mono text-mustard">০{bnNum[i]}</span>
+              <span>{t}</span>
             </li>
           ))}
         </ul>
         <Link
           href="/physics/work-power-energy"
-          className="mt-6 inline-block rounded-full bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-2"
+          className="mt-6 inline-block rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
         >
           ডেমো অধ্যায়টি খোলো
         </Link>
       </div>
 
-      <p className="mt-8 text-center text-navy/70">
+      <p className="mt-8 max-w-3xl text-navy/70">
         ২য় পত্রের অধ্যায়গুলো পর্যায়ক্রমে যুক্ত হবে। আপাতত{" "}
-        <Link href="/simulations" className="font-semibold text-mustard-2 underline">
+        <Link
+          href="/simulations"
+          className="font-semibold text-mustard-deep underline underline-offset-4"
+        >
           প্রাসের গতির সিমুলেশন
         </Link>{" "}
         দিয়ে শুরু করো।

@@ -60,7 +60,7 @@ export default function ProjectileSim({
   const fmt = (n: number) => n.toFixed(2);
 
   return (
-    <div className="rounded-3xl bg-white p-4 shadow-lg ring-1 ring-navy/10 sm:p-6">
+    <div className="rounded-3xl bg-white p-4 border border-line sm:p-6">
       <div className="flex flex-wrap items-baseline gap-x-3">
         <h3 className="text-xl font-bold">প্রাসের গতি (Projectile Motion)</h3>
         <span className="text-sm text-navy/60">
@@ -70,36 +70,86 @@ export default function ProjectileSim({
 
       <svg
         viewBox={`0 0 ${W} ${Hpx}`}
-        className="mt-3 w-full rounded-2xl bg-cream"
+        className="mt-3 w-full rounded-md border border-line bg-cream-2"
         role="img"
         aria-label="Projectile trajectory"
       >
         {/* ground */}
-        <line x1={padL} y1={sy(0)} x2={W - 12} y2={sy(0)} stroke="#0b1f3a" strokeWidth="2" />
+        <line
+          x1={padL}
+          y1={sy(0)}
+          x2={W - 12}
+          y2={sy(0)}
+          stroke="#17233B"
+          strokeWidth="2"
+        />
         {/* trajectory */}
-        <path d={path} fill="none" stroke="#d99a06" strokeWidth="3" strokeLinecap="round" />
+        <path
+          d={path}
+          fill="none"
+          stroke="#E3A008"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
         {/* launch point */}
-        <circle cx={sx(0)} cy={sy(0)} r="5" fill="#0b1f3a" />
+        <circle cx={sx(0)} cy={sy(0)} r="5" fill="#17233B" />
         {/* max height marker */}
-        <circle cx={sx(R / 2)} cy={sy(H)} r="4" fill="#0b1f3a" opacity="0.55" />
-        <text x={sx(R / 2)} y={sy(H) - 8} textAnchor="middle" fontSize="12" fill="#0b1f3a">
+        <circle cx={sx(R / 2)} cy={sy(H)} r="4" fill="#17233B" opacity="0.55" />
+        <text
+          x={sx(R / 2)}
+          y={sy(H) - 8}
+          textAnchor="middle"
+          fontSize="12"
+          fill="#17233B"
+        >
           H = {fmt(H)} m
         </text>
         {/* landing point */}
-        <circle cx={sx(R)} cy={sy(0)} r="5" fill="#d99a06" />
-        <text x={sx(R)} y={sy(0) + 20} textAnchor="middle" fontSize="12" fill="#0b1f3a">
+        <circle cx={sx(R)} cy={sy(0)} r="5" fill="#E3A008" />
+        <text
+          x={sx(R)}
+          y={sy(0) + 20}
+          textAnchor="middle"
+          fontSize="12"
+          fill="#17233B"
+        >
           R = {fmt(R)} m
         </text>
         {/* goal post (CQ) */}
         {showCQ && (
           <g>
-            <line x1={sx(POST_X)} y1={sy(0)} x2={sx(POST_X)} y2={sy(POST_H)} stroke="#0b1f3a" strokeWidth="3" />
-            <line x1={sx(POST_X)} y1={sy(POST_H)} x2={sx(POST_X) + 16} y2={sy(POST_H)} stroke="#0b1f3a" strokeWidth="3" />
-            <text x={sx(POST_X)} y={sy(0) + 20} textAnchor="middle" fontSize="12" fill="#0b1f3a">
+            <line
+              x1={sx(POST_X)}
+              y1={sy(0)}
+              x2={sx(POST_X)}
+              y2={sy(POST_H)}
+              stroke="#17233B"
+              strokeWidth="3"
+            />
+            <line
+              x1={sx(POST_X)}
+              y1={sy(POST_H)}
+              x2={sx(POST_X) + 16}
+              y2={sy(POST_H)}
+              stroke="#17233B"
+              strokeWidth="3"
+            />
+            <text
+              x={sx(POST_X)}
+              y={sy(0) + 20}
+              textAnchor="middle"
+              fontSize="12"
+              fill="#17233B"
+            >
               গোলপোস্ট 30 m
             </text>
             {ballAtPost && (
-              <circle cx={sx(ballAtPost.x)} cy={sy(ballAtPost.y)} r="6" fill="#c2410c" />
+              <circle
+                cx={sx(ballAtPost.x)}
+                cy={sy(ballAtPost.y)}
+                r="6"
+                fill="#C93A2E"
+              />
             )}
           </g>
         )}
@@ -109,20 +159,28 @@ export default function ProjectileSim({
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="text-sm font-semibold">
-            নিক্ষেপ কোণ (Angle): {angle}°
+            নিক্ষেপ কোণ (Angle): <span className="mono">{angle}°</span>
           </span>
           <input
-            type="range" min={10} max={80} step={1} value={angle}
+            type="range"
+            min={10}
+            max={80}
+            step={1}
+            value={angle}
             onChange={(e) => setAngle(Number(e.target.value))}
             className="mt-1 w-full"
           />
         </label>
         <label className="block">
           <span className="text-sm font-semibold">
-            প্রাথমিক বেগ (Initial speed): {speed} m/s
+            প্রাথমিক বেগ (Initial speed): <span className="mono">{speed} m/s</span>
           </span>
           <input
-            type="range" min={5} max={40} step={1} value={speed}
+            type="range"
+            min={5}
+            max={40}
+            step={1}
+            value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
             className="mt-1 w-full"
           />
@@ -133,10 +191,10 @@ export default function ProjectileSim({
           <button
             key={a}
             onClick={() => setAngle(a)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
+            className={`rounded-md px-4 py-1.5 text-sm font-semibold ${
               angle === a
                 ? "bg-navy text-cream"
-                : "bg-cream-2 text-navy hover:bg-mustard"
+                : "border border-line bg-cream-2 text-navy hover:bg-mustard"
             }`}
           >
             {a}°
@@ -144,37 +202,36 @@ export default function ProjectileSim({
         ))}
       </div>
 
-      {/* Live results */}
-      <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-        <div className="rounded-2xl bg-cream p-3">
+      {/* Live results — one ruled strip, numbers in mono */}
+      <div className="mt-4 grid grid-cols-3 divide-x divide-line border border-line bg-cream">
+        <div className="p-3">
           <p className="text-xs text-navy/60">পাল্লা (Range)</p>
-          <p className="text-lg font-bold">{fmt(R)} m</p>
+          <p className="mono text-lg font-semibold">{fmt(R)} m</p>
         </div>
-        <div className="rounded-2xl bg-cream p-3">
+        <div className="p-3">
           <p className="text-xs text-navy/60">সর্বোচ্চ উচ্চতা (Max height)</p>
-          <p className="text-lg font-bold">{fmt(H)} m</p>
+          <p className="mono text-lg font-semibold">{fmt(H)} m</p>
         </div>
-        <div className="rounded-2xl bg-cream p-3">
+        <div className="p-3">
           <p className="text-xs text-navy/60">বিচরণকাল (Flight time)</p>
-          <p className="text-lg font-bold">{fmt(T)} s</p>
+          <p className="mono text-lg font-semibold">{fmt(T)} s</p>
         </div>
       </div>
 
       {showCQ && (
-        <div className="mt-6 rounded-2xl border-2 border-dashed border-mustard bg-cream p-4 sm:p-5">
-          <p className="text-sm font-bold tracking-wide text-mustard-2">
+        <div className="mt-6 border border-line border-l-4 border-l-redpen bg-cream p-4 sm:p-5">
+          <p className="text-sm font-bold text-redpen">
             সংযুক্ত CQ অনুশীলন — স্লাইডার বদলালেই প্রশ্ন ও সমাধান বদলে যাবে
           </p>
           <h4 className="mt-2 font-bold">উদ্দীপক</h4>
           <p className="mt-1 leading-relaxed">
-            রাফি একটি ফুটবলকে ভূমির সঙ্গে <b>{angle}°</b> কোণে{" "}
-            <b>{speed} m/s</b> বেগে কিক করে। বলটির গতিপথের দিকে 30 m দূরে
-            একটি গোলপোস্ট আছে, যার ক্রসবারের উচ্চতা 2.44 m।
+            রাফি একটি ফুটবলকে ভূমির সঙ্গে <b>{angle}°</b> কোণে <b>{speed} m/s</b>{" "}
+            বেগে কিক করে। বলটির গতিপথের দিকে 30 m দূরে একটি গোলপোস্ট আছে, যার
+            ক্রসবারের উচ্চতা 2.44 m।
           </p>
           <p className="mt-3 leading-relaxed">
-            <b>গ.</b> বলটির সর্বোচ্চ উচ্চতা ও মোট বিচরণকাল নির্ণয় করো।{" "}
-            <b>ঘ.</b> বলটি গোলপোস্ট অতিক্রম করার সময় গোল হবে কি না —
-            গাণিতিকভাবে মতামত দাও।
+            <b>গ.</b> বলটির সর্বোচ্চ উচ্চতা ও মোট বিচরণকাল নির্ণয় করো। <b>ঘ.</b>{" "}
+            বলটি গোলপোস্ট অতিক্রম করার সময় গোল হবে কি না — গাণিতিকভাবে মতামত দাও।
           </p>
 
           <h4 className="mt-4 font-bold">সমাধান (লাইভ)</h4>
@@ -184,16 +241,22 @@ export default function ProjectileSim({
               9.8) = <b>{fmt(cq.maxHeight)} m</b>; T = 2u sin θ / g ={" "}
               <b>{fmt(cq.flightTime)} s</b>।
             </p>
-            <p>
-              <b>ঘ.</b> গোলপোস্ট পর্যন্ত পৌঁছাতে সময় t = 30 / (u cos θ) ={" "}
-              <b>{fmt(cq.timeAtPost)} s</b>। ওই সময়ে বলের উচ্চতা y = u sin θ
-              × t − ½gt² = <b>{fmt(cq.heightAtPost)} m</b>।
-            </p>
+            {cq.heightAtPost >= 0 ? (
+              <p>
+                <b>ঘ.</b> গোলপোস্ট পর্যন্ত পৌঁছাতে সময় t = 30 / (u cos θ) ={" "}
+                <b>{fmt(cq.timeAtPost)} s</b>। ওই সময়ে বলের উচ্চতা y = u sin θ × t
+                − ½gt² = <b>{fmt(cq.heightAtPost)} m</b>।
+              </p>
+            ) : (
+              <p>
+                <b>ঘ.</b> বলটির পাল্লা মাত্র <b>{fmt(cq.range)} m</b> — গোলপোস্ট
+                (30 m) পর্যন্ত পৌঁছানোর আগেই বল মাটিতে পড়ে যায়, তাই পোস্টের
+                কাছে বলের উচ্চতার হিসাবই আসে না।
+              </p>
+            )}
             <p
-              className={`rounded-xl p-3 font-semibold ${
-                cq.isGoal
-                  ? "bg-green-100 text-green-900"
-                  : "bg-red-100 text-red-900"
+              className={`border-l-4 bg-white px-3 py-2 font-semibold ${
+                cq.isGoal ? "border-l-mustard" : "border-l-redpen"
               }`}
             >
               {cq.isGoal

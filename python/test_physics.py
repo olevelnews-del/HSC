@@ -118,4 +118,16 @@ check("Ex 5.29 motor output (200 W, 70%)", output_power_w(200, 70), 140.0, tol=0
 check("Required input (140 W out, 70%)", required_input_power_w(140, 70), 200.0, tol=0.01)
 check("746 W in HP", watts_to_hp(746), 1.0, tol=0.001)
 
+# Audit additions: printed-number coverage for the chapter CQ practice and
+# guard parity with the TypeScript mirror (height above the drop point)
+fb2 = falling_body_state(0.5, 5, 0)  # CQ-2 incline: h_top = 5 m, m = 0.5 kg
+check("CQ-2 speed at foot of incline", fb2["speed"], 9.90, tol=0.01)
+check("CQ-2 total energy at top", fb2["total"], 24.50, tol=0.01)
+check("CQ-3 ground speed (H=30)", falling_body_state(1, 30, 0)["speed"], 24.25, tol=0.01)
+cq1_mass = 1000 * math.pi * 1 * 12
+cq1_w = potential_energy_j(cq1_mass, 6)
+check("CQ-1 pump work (depth 12 m)", cq1_w, 2216708.0, tol=5.0)
+check("CQ-1 pump power (24 min)", cq1_w / 1440, 1539.38, tol=0.5)
+check("Falling-body guard (y > H)", falling_body_state(1, 10, 15)["speed"], 0.0, tol=0.001)
+
 print(f"\nAll {passed} checks passed.")

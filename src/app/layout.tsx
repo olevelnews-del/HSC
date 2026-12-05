@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hind_Siliguri } from "next/font/google";
+import { Hind_Siliguri, Tiro_Bangla, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -7,6 +7,20 @@ import Footer from "@/components/Footer";
 const hindSiliguri = Hind_Siliguri({
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
+  variable: "--font-hind",
+});
+
+const tiroBangla = Tiro_Bangla({
+  subsets: ["bengali", "latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-tiro",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-plex",
 });
 
 export const metadata: Metadata = {
@@ -22,7 +36,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="bn">
-      <body className={`${hindSiliguri.className} flex min-h-screen flex-col`}>
+      <body
+        className={`${hindSiliguri.variable} ${tiroBangla.variable} ${plexMono.variable} flex min-h-screen flex-col`}
+      >
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

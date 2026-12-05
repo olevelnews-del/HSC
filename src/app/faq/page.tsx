@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SectionTitle, faqs } from "@/components/Sections";
+import { SectionTitle, FaqRows, faqs } from "@/components/Sections";
 
 export const metadata: Metadata = { title: "FAQ — Kinetics" };
 
@@ -15,7 +15,7 @@ const extra = [
   },
   {
     q: "CQ কীভাবে অনুশীলন করবো?",
-    a: "প্রতিটি CQ-এর উদ্দীপক সিমুলেশন আকারে দেওয়া থাকে। স্লাইডার বদলে সংখ্যা বদলাও — প্রশ্নের সমাধানও সঙ্গে সঙ্গে বদলে যাবে, যাতে যুক্তিটা নিজে বুঝতে পারো।",
+    a: "ডেমো অধ্যায় ও সিমুলেশন পেজের CQ গুলোর উদ্দীপক সিমুলেশন আকারে দেওয়া থাকে। স্লাইডার বদলে সংখ্যা বদলাও — প্রশ্নের সমাধানও সঙ্গে সঙ্গে বদলে যাবে, যাতে যুক্তিটা নিজে বুঝতে পারো।",
   },
 ];
 
@@ -24,19 +24,19 @@ export default function FaqPage() {
   return (
     <section className="mx-auto max-w-4xl px-4 py-12">
       <SectionTitle
+        no="০১"
+        label="জিজ্ঞাসা"
         title="সাধারণ জিজ্ঞাসা (FAQ)"
         sub="তোমার প্রশ্নের উত্তর এখানে না থাকলে যোগাযোগ পেজ থেকে আমাদের লিখো।"
       />
-      <div className="mt-8 space-y-3">
-        {all.map((f) => (
-          <div key={f.q} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
-            <h3 className="font-bold">{f.q}</h3>
-            <p className="mt-1 leading-relaxed text-navy/75">{f.a}</p>
-          </div>
-        ))}
+      <div className="mt-8">
+        <FaqRows items={all} />
       </div>
-      <p className="mt-8 text-center">
-        <Link href="/contact" className="font-semibold text-mustard-2 underline">
+      <p className="mt-8">
+        <Link
+          href="/contact"
+          className="font-semibold text-mustard-deep underline underline-offset-4"
+        >
           যোগাযোগ করো →
         </Link>
       </p>

@@ -109,7 +109,7 @@ def falling_body_state(mass_kg: float, drop_height_m: float, height_m: float) ->
     always m g H — the conservation law the CQ 'gha' verdict checks.
     """
     import math
-    fallen = drop_height_m - height_m
+    fallen = max(drop_height_m - height_m, 0.0)
     speed = math.sqrt(2 * G * fallen)
     pe = potential_energy_j(mass_kg, height_m)
     ke = kinetic_energy_j(mass_kg, speed)

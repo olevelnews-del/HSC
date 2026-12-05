@@ -14,77 +14,118 @@ const methods = [
   "ব্যাংক ট্রান্সফার (Bank Transfer)",
 ];
 
+const freeFeatures = [
+  "নির্বাচিত সিমুলেশন",
+  "CQ Decoding ডেমো",
+  "নিজে পরীক্ষা করে দেখার সুযোগ",
+];
+
+const memberFeatures = [
+  "বর্তমানে লাইভ: পদার্থবিজ্ঞান অধ্যায় ৫-এর পূর্ণাঙ্গ notes, Formula Lab ও সিমুলেশন",
+  "CQ অনুশীলন — উদ্দীপক, প্রশ্ন ও ধাপে ধাপে সমাধান",
+  "MCQ অনুশীলন",
+  "বোর্ড-প্যাটার্ন প্রশ্নের সমাধান ও অনুশীলন",
+  "নতুন অধ্যায় ও বিষয় যুক্ত হলে সেগুলোও এই একই মেম্বারশিপে পাওয়া যাবে",
+];
+
 export default function MembershipPage() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-12">
       <SectionTitle
-        kicker="MEMBERSHIP"
+        no="০১"
+        label="মেম্বারশিপ"
         title="এবার পুরো অধ্যায় ধরে অনুশীলন করো।"
         sub="একটা সিমুলেশন দিয়ে শুরু করো। ভালো লাগলে মেম্বারশিপ নাও।"
       />
 
-      <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2">
-        {/* Free Demo */}
-        <div className="flex flex-col rounded-3xl bg-white p-6 shadow ring-1 ring-navy/10">
-          <h3 className="text-lg font-bold">Free Demo</h3>
-          <p className="mt-2 text-3xl font-bold">৳০</p>
-          <ul className="mt-4 flex-1 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-navy/80">
-            <li>নির্বাচিত সিমুলেশন</li>
-            <li>CQ Decoding ডেমো</li>
-            <li>নিজে পরীক্ষা করে দেখার সুযোগ</li>
+      <div className="mt-10 grid gap-6 lg:grid-cols-12">
+        {/* Free Demo — the smaller, plain column */}
+        <div className="flex flex-col border border-line bg-white p-6 lg:col-span-4">
+          <h3 className="font-display text-xl">Free Demo</h3>
+          <p className="mono mt-3 text-3xl font-semibold">৳০</p>
+          <ul className="mt-5 flex-1">
+            {freeFeatures.map((f) => (
+              <li
+                key={f}
+                className="border-t border-line py-2.5 text-sm leading-relaxed text-navy/80"
+              >
+                {f}
+              </li>
+            ))}
           </ul>
           <Link
             href="/demo"
-            className="mt-5 rounded-full bg-cream-2 px-5 py-2.5 text-center font-bold hover:bg-mustard"
+            className="mt-6 border border-line bg-cream-2 px-5 py-2.5 text-center font-bold hover:bg-mustard"
           >
             ফ্রি ডেমো চালাও
           </Link>
         </div>
 
-        {/* Full access — one-time */}
-        <div className="relative flex flex-col rounded-3xl bg-navy p-6 text-cream shadow ring-2 ring-mustard">
-          <span className="absolute -top-3 left-6 rounded-full bg-mustard px-3 py-1 text-xs font-bold text-navy">
+        {/* Full access — one-time, the wide ink panel */}
+        <div className="flex flex-col border border-ink bg-navy text-cream lg:col-span-8">
+          <p className="bg-mustard px-6 py-2.5 text-sm font-bold text-navy">
             স্বাধীনতার মাস উপলক্ষে — পুরো ডিসেম্বর জুড়ে এই অফার
-          </span>
-          <h3 className="mt-2 text-lg font-bold">Kinetics মেম্বারশিপ</h3>
-          <p className="mt-2">
-            <span className="text-lg text-cream/60 line-through">৳১,২০০</span>{" "}
-            <span className="text-4xl font-bold text-mustard">৳১৯৯</span>{" "}
-            <span className="text-sm font-semibold">এককালীন পেমেন্ট</span>
           </p>
-          <ul className="mt-4 flex-1 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-cream/90">
-            <li>উপলব্ধ সব বিষয়ের সিমুলেশন</li>
-            <li>অধ্যায়ভিত্তিক notes ও কনটেন্ট</li>
-            <li>CQ অনুশীলন — উদ্দীপক, প্রশ্ন ও ধাপে ধাপে সমাধান</li>
-            <li>MCQ অনুশীলন</li>
-            <li>Board question-এর সমাধান</li>
-          </ul>
-          <Link
-            href="/login"
-            className="mt-5 rounded-full bg-mustard px-5 py-2.5 text-center font-bold text-navy hover:bg-mustard-2"
-          >
-            মেম্বারশিপ নাও
-          </Link>
+          <div className="flex flex-1 flex-col p-6 sm:p-8">
+            <h3 className="font-display text-xl">Kinetics মেম্বারশিপ</h3>
+            <p className="mt-3 flex flex-wrap items-baseline gap-x-4">
+              <span className="mono text-lg text-cream/60 line-through">
+                ৳১,২০০
+              </span>
+              <span className="mono text-4xl font-semibold text-mustard">
+                ৳১৯৯
+              </span>
+              <span className="text-sm font-semibold">
+                এককালীন পেমেন্ট — মাসে মাসে নয়
+              </span>
+            </p>
+            <ul className="mt-6 flex-1 sm:columns-2 sm:gap-10">
+              {memberFeatures.map((f) => (
+                <li
+                  key={f}
+                  className="border-t border-cream/15 py-2.5 text-sm leading-relaxed text-cream/90"
+                >
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <p className="annot mt-4 text-lg">
+              পুরো ডিসেম্বরই এই দামে পাওয়া যাবে →
+            </p>
+            <Link
+              href="/contact"
+              className="mt-4 rounded-md bg-mustard px-5 py-3 text-center font-bold text-navy hover:bg-mustard-deep hover:text-cream"
+            >
+              মেম্বারশিপ নিতে যোগাযোগ করো
+            </Link>
+            <p className="mt-3 text-sm leading-relaxed text-cream/70">
+              অনলাইন পেমেন্ট এখনো সক্রিয় হয়নি — আপাতত WhatsApp-এ যোগাযোগ করলেই
+              মেম্বারশিপ নেওয়া যাবে।
+            </p>
+          </div>
         </div>
       </div>
 
       {/* Payment methods */}
-      <div className="mx-auto mt-10 max-w-4xl rounded-3xl bg-white p-6 shadow ring-1 ring-navy/10">
-        <h3 className="text-center text-lg font-bold">পেমেন্টের মাধ্যম</h3>
-        <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+      <div className="mt-12 max-w-4xl">
+        <h3 className="font-display text-xl">পেমেন্টের মাধ্যম</h3>
+        <div className="mt-4 flex flex-wrap gap-2">
           {methods.map((m) => (
             <span
               key={m}
-              className="rounded-full border-2 border-navy/10 bg-cream px-4 py-2 text-sm font-bold"
+              className="border border-line bg-white px-4 py-2 text-sm font-bold"
             >
               {m}
             </span>
           ))}
         </div>
-        <p className="mt-4 text-center text-sm leading-relaxed text-navy/70">
-          অনলাইন পেমেন্টের বিস্তারিত (নম্বর ও নির্দেশনা) খুব শীঘ্রই এই পেজে
-          সক্রিয় করা হবে। ততদিন যেকোনো প্রশ্নে{" "}
-          <Link href="/contact" className="font-semibold text-mustard-2 underline">
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-navy/70">
+          অনলাইন পেমেন্টের বিস্তারিত (নম্বর ও নির্দেশনা) খুব শীঘ্রই এই পেজে সক্রিয় করা
+          হবে। ততদিন যেকোনো প্রশ্নে{" "}
+          <Link
+            href="/contact"
+            className="font-semibold text-mustard-deep underline underline-offset-4"
+          >
             যোগাযোগ করো
           </Link>
           ।

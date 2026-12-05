@@ -49,7 +49,7 @@ export function footballCQ(
   u: number,
   angleDeg: number,
   postDistance = 30,
-  postHeight = 2.44
+  postHeight = 2.44,
 ): FootballCQ {
   const y = heightAtX(u, angleDeg, postDistance);
   return {
@@ -95,15 +95,18 @@ export function workWithFriction(
   forceN: number,
   angleDeg: number,
   displacementM: number,
-  frictionN: number
+  frictionN: number,
 ): FrictionWork {
   const appliedWork = workJ(forceN, displacementM, angleDeg);
   const frictionWork = -frictionN * displacementM;
   return { appliedWork, frictionWork, netWork: appliedWork + frictionWork };
 }
 
-export const workOnInclineJ = (massKg: number, slopeLengthM: number, angleDeg: number) =>
-  massKg * G * slopeLengthM * Math.sin(rad(angleDeg));
+export const workOnInclineJ = (
+  massKg: number,
+  slopeLengthM: number,
+  angleDeg: number,
+) => massKg * G * slopeLengthM * Math.sin(rad(angleDeg));
 
 export const accelOnIncline = (angleDeg: number, massKg = 1, frictionN = 0) =>
   G * Math.sin(rad(angleDeg)) - frictionN / massKg;
@@ -118,7 +121,7 @@ export interface FallingBody {
 export function fallingBodyState(
   massKg: number,
   dropHeightM: number,
-  heightM: number
+  heightM: number,
 ): FallingBody {
   const speed = Math.sqrt(2 * G * Math.max(dropHeightM - heightM, 0));
   const pe = potentialEnergyJ(massKg, heightM);
@@ -133,8 +136,11 @@ export const heightWhereKeIsMultipleOfPe = (dropHeightM: number, n: number) =>
 export const keFromMomentumJ = (momentum: number, massKg: number) =>
   (momentum * momentum) / (2 * massKg);
 
-export const speedAfterWork = (massKg: number, vInitial: number, work: number) =>
-  Math.sqrt(vInitial * vInitial + (2 * work) / massKg);
+export const speedAfterWork = (
+  massKg: number,
+  vInitial: number,
+  work: number,
+) => Math.sqrt(vInitial * vInitial + (2 * work) / massKg);
 
 export const powerFromForceVelocityW = (forceN: number, velocityMs: number) =>
   forceN * velocityMs;
@@ -144,8 +150,10 @@ export const wattsToHp = (watts: number) => watts / 746;
 export const outputPowerW = (inputPower: number, efficiencyPct: number) =>
   (inputPower * efficiencyPct) / 100;
 
-export const requiredInputPowerW = (usefulPower: number, efficiencyPct: number) =>
-  usefulPower / (efficiencyPct / 100);
+export const requiredInputPowerW = (
+  usefulPower: number,
+  efficiencyPct: number,
+) => usefulPower / (efficiencyPct / 100);
 
 export interface PumpPower {
   usefulPower: number;
@@ -157,7 +165,7 @@ export function pumpPowerW(
   massKg: number,
   heightM: number,
   timeS: number,
-  efficiencyPct = 100
+  efficiencyPct = 100,
 ): PumpPower {
   const usefulPower = powerW(potentialEnergyJ(massKg, heightM), timeS);
   const requiredPower = requiredInputPowerW(usefulPower, efficiencyPct);

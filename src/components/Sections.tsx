@@ -1,25 +1,45 @@
 import Link from "next/link";
 
+/**
+ * Editorial section heading: a contents-style number + rule, left-aligned,
+ * serif title. `kicker` is accepted for older call sites but not rendered —
+ * decorative kickers are out (see DESIGN.md); pass `no`/`label` instead.
+ */
 export function SectionTitle({
-  kicker,
+  no,
+  label,
   title,
   sub,
+  dark,
 }: {
+  no?: string;
+  label?: string;
   kicker?: string;
   title: string;
   sub?: string;
+  dark?: boolean;
 }) {
   return (
-    <div className="mx-auto max-w-3xl text-center">
-      {kicker && (
-        <p className="text-sm font-bold tracking-widest text-mustard-2">
-          {kicker}
+    <div className="max-w-3xl">
+      {no && (
+        <p
+          className={`flex items-center gap-3 text-sm font-semibold ${
+            dark ? "text-mustard" : "text-mustard-deep"
+          }`}
+        >
+          <span className="mono">{no}</span>
+          <span className={`h-px w-10 ${dark ? "bg-mustard" : "bg-mustard"}`} />
+          {label && <span>{label}</span>}
         </p>
       )}
-      <h2 className="mt-2 text-2xl font-bold leading-snug sm:text-3xl">
-        {title}
-      </h2>
-      {sub && <p className="mt-3 leading-relaxed text-navy/75">{sub}</p>}
+      <h2 className="mt-3 text-2xl leading-snug sm:text-3xl">{title}</h2>
+      {sub && (
+        <p
+          className={`mt-3 leading-relaxed ${dark ? "text-cream/85" : "text-navy/75"}`}
+        >
+          {sub}
+        </p>
+      )}
     </div>
   );
 }
@@ -31,6 +51,27 @@ export const fears = [
   "দুটি অবস্থার তুলনা করতে বললে গুলিয়ে ফেলছ?",
   "CQ-এর ঘ নম্বর প্রশ্নে যুক্তি দিয়ে উত্তর দিতে সমস্যা হচ্ছে?",
 ];
+
+const bnDigits = ["১", "২", "৩", "৪", "৫", "৬", "৭", "৮"];
+
+/** The exam fears as numbered prose rows separated by rules — no cards. */
+export function FearsList() {
+  return (
+    <div className="mt-8 border-t border-line">
+      {fears.map((f, i) => (
+        <div
+          key={f}
+          className="flex items-baseline gap-4 border-b border-line py-4 sm:gap-6"
+        >
+          <span className="mono shrink-0 text-lg text-redpen">
+            ০{bnDigits[i]}
+          </span>
+          <p className="text-lg font-medium leading-relaxed">{f}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export const steps = [
   {
@@ -51,11 +92,49 @@ export const steps = [
   },
 ];
 
+/** The four steps as a numbered contents list, two columns on desktop. */
+export function StepsList({ dark }: { dark?: boolean }) {
+  return (
+    <div
+      className={`mt-8 grid gap-x-10 sm:grid-cols-2 ${
+        dark ? "text-cream" : ""
+      }`}
+    >
+      {steps.map((s, i) => (
+        <div
+          key={s.name}
+          className={`flex gap-4 border-t py-5 ${
+            dark ? "border-cream/20" : "border-line"
+          }`}
+        >
+          <span
+            className={`font-display text-3xl leading-none ${
+              dark ? "text-mustard" : "text-mustard-deep"
+            }`}
+          >
+            ০{bnDigits[i]}
+          </span>
+          <div>
+            <h3 className="text-lg font-bold">{s.name}।</h3>
+            <p
+              className={`mt-1 leading-relaxed ${
+                dark ? "text-cream/85" : "text-navy/75"
+              }`}
+            >
+              {s.text}
+            </p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export const subjects = [
   {
     name: "Physics",
     bn: "পদার্থবিজ্ঞান",
-    desc: "গতিবিদ্যা, ভেক্টর, বল, বিদ্যুৎ, চুম্বকত্বসহ বিভিন্ন অধ্যায়ের বিষয়গুলো সিমুলেশনে পরীক্ষা করে দেখো।",
+    desc: "আপাতত প্রাসের গতির সিমুলেশন ও অধ্যায় ৫ (কাজ, শক্তি ও ক্ষমতা)-এর পূর্ণাঙ্গ ডেমো লাইভ আছে। বাকি অধ্যায়ের সিমুলেশন পর্যায়ক্রমে আসছে।",
     live: true,
     href: "/physics",
   },
@@ -82,32 +161,41 @@ export const subjects = [
   },
 ];
 
+/** Subjects as a contents-page index: ruled rows, live subject first and fuller. */
 export function SubjectsGrid() {
   return (
-    <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {subjects.map((s) => (
+    <div className="mt-8 border-t-2 border-ink">
+      {subjects.map((s, i) => (
         <div
           key={s.name}
-          className="flex flex-col rounded-3xl bg-white p-5 shadow ring-1 ring-navy/10"
+          className={`grid gap-2 border-b border-line py-5 sm:grid-cols-12 sm:items-baseline ${
+            s.live ? "border-l-4 border-l-mustard pl-4" : ""
+          }`}
         >
-          <p className="text-sm font-semibold text-mustard-2">{s.name}</p>
-          <h3 className="mt-1 text-lg font-bold">{s.bn}</h3>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-navy/75">
-            {s.desc}
+          <p className="mono text-sm text-navy/50 sm:col-span-1">
+            ০{bnDigits[i]}
           </p>
-          <p className="mt-2 text-xs text-navy/50">১ম ও ২য় পত্র</p>
-          {s.live ? (
-            <Link
-              href={s.href}
-              className="mt-3 rounded-full bg-navy px-4 py-2 text-center text-sm font-semibold text-cream hover:bg-navy-2"
-            >
-              পদার্থবিজ্ঞানের সিমুলেশন দেখো
-            </Link>
-          ) : (
-            <span className="mt-3 rounded-full bg-cream-2 px-4 py-2 text-center text-sm font-semibold text-navy/60">
-              শীঘ্রই আসছে
-            </span>
-          )}
+          <div className="sm:col-span-4">
+            <h3 className="font-display text-xl leading-snug">{s.bn}</h3>
+            <p className="text-sm text-navy/55">
+              {s.name} · ১ম ও ২য় পত্র
+            </p>
+          </div>
+          <p className="leading-relaxed text-navy/75 sm:col-span-5">{s.desc}</p>
+          <p className="sm:col-span-2 sm:text-right">
+            {s.live ? (
+              <Link
+                href={s.href}
+                className="font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
+              >
+                সিমুলেশন দেখো →
+              </Link>
+            ) : (
+              <span className="text-sm font-medium text-navy/65">
+                শীঘ্রই আসছে
+              </span>
+            )}
+          </p>
         </div>
       ))}
     </div>
@@ -136,3 +224,17 @@ export const faqs = [
     a: "হ্যাঁ। নির্বাচিত ফ্রি ডেমো ব্যবহার করে দেখতে পারবে।",
   },
 ];
+
+/** FAQ entries as ruled prose rows — question in serif, answer below. */
+export function FaqRows({ items }: { items: { q: string; a: string }[] }) {
+  return (
+    <div className="border-t border-line">
+      {items.map((f) => (
+        <div key={f.q} className="border-b border-line py-5">
+          <h3 className="font-display text-lg leading-snug">{f.q}</h3>
+          <p className="mt-1.5 max-w-3xl leading-relaxed text-navy/75">{f.a}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
