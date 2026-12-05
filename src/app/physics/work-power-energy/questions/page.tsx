@@ -10,6 +10,23 @@ export const metadata: Metadata = {
 };
 
 const CH = "/physics/work-power-energy";
+/** Stable semantic anchors per bank group (index in bankGroups order).
+ *  The chapter notes' "এবার প্রশ্নে যাও" strips deep-link to these. */
+const groupIds = [
+  "bank-cq",
+  "bank-cq-integrated",
+  "bank-applied",
+  "bank-mcq-board",
+  "bank-mcq-general",
+  "bank-mcq-admission",
+  "bank-ka",
+  "bank-kha",
+  "bank-short",
+  "bank-math-practice",
+  "bank-math-general",
+  "bank-math-special",
+  "bank-math-admission",
+];
 const partLabels: [string, string][] = [
   ["ka", "ক"],
   ["kha", "খ"],
@@ -76,7 +93,7 @@ export default function QuestionBankPage() {
           {byGroup.map((g) => (
             <Link
               key={g.name}
-              href={`#bank-${g.gi}`}
+              href={`#${groupIds[g.gi]}`}
               className="flex items-baseline justify-between gap-3 border-b border-line py-2 text-sm font-medium hover:text-mustard-deep"
             >
               <span>{g.name}</span>
@@ -93,7 +110,9 @@ export default function QuestionBankPage() {
       </nav>
 
       {byGroup.map((g) => (
-        <div key={g.name} id={`bank-${g.gi}`} className="mt-14 scroll-mt-24">
+        <div key={g.name} id={groupIds[g.gi]} className="mt-14 scroll-mt-24">
+          {/* legacy positional anchor, kept so older #bank-N links still land */}
+          <span id={`bank-${g.gi}`} className="block h-0 scroll-mt-24" />
           <h2 className="text-2xl sm:text-3xl">
             {g.name}{" "}
             <span className="mono text-lg text-navy/50">

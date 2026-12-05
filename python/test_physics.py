@@ -149,4 +149,25 @@ check("Bank G-04 pendulum max speed (l=1.5 m, 45 deg)",
 check("Bank E-41 nut PE gain (45 g, 10 mm)",
       potential_energy_j(0.045, 0.01), 0.00441, tol=0.00001)
 
+# --- Simulation preset checks (slider setups taken from real questions) ---
+# WorkSim preset "বোর্ড ধাঁচের MCQ": 20 N at 60° over 2 m (bank B-09)
+check("Preset WorkSim W (20 N, 2 m, 60 deg)", work_j(20, 2, 60), 20.0, tol=0.01)
+# SpringSim preset "বোর্ড MCQ": 5 N stretches 10 cm -> k = 50 N/m (bank C-31)
+check("Preset SpringSim F (k=50, x=0.10 m)", spring_force_n(50, 0.10), 5.0, tol=0.01)
+check("Preset SpringSim U (k=50, x=0.10 m)", spring_potential_energy_j(50, 0.10), 0.25, tol=0.001)
+# SpringSim preset "বইয়ের উদাহরণ ৫.৯": k = 300 N/m at x = 12 cm
+check("Preset SpringSim F (k=300, x=0.12 m)", spring_force_n(300, 0.12), 36.0, tol=0.01)
+# EnergySim preset "বোর্ড MCQ (আমের প্রশ্ন)": H = 15 m, at y = 5 m PE = 2 x KE
+fbp = falling_body_state(2, 15, 5)
+check("Preset EnergySim PE at y=5 (H=15)", fbp["pe"], 98.0, tol=0.1)
+check("Preset EnergySim KE at y=5 (H=15)", fbp["ke"], 196.0, tol=0.1)
+# PowerSim preset "ব্যাংক A-02": 1200 kg of water, 100 m, per minute
+pA02 = pump_power_w(1200, 100, 60, 100)
+check("Preset PowerSim A-02 power", pA02["useful_power"], 19600.0, tol=1.0)
+check("Preset PowerSim A-02 HP", pA02["required_hp"], 26.27, tol=0.02)
+# PowerSim preset "ব্যাংক F-118": 1000 kg, avg height 10 m, eta = 60%
+pF118 = pump_power_w(1000, 10, 60, 60)
+check("Preset PowerSim F-118 required power", pF118["required_power"], 2722.22, tol=1.0)
+check("Preset PowerSim F-118 HP", pF118["required_hp"], 3.65, tol=0.02)
+
 print(f"\nAll {passed} checks passed.")

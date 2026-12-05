@@ -375,6 +375,67 @@ function SimShell({
   );
 }
 
+/* ---------- question presets + notes→questions jump strip ---------- */
+
+/**
+ * Preset buttons loaded with real question setups (bank items / book
+ * examples). Pressing one sets the sliders to that question's values and
+ * parks the animation at its starting frame — the student then presses
+ * চালাও to watch the question's own scene.
+ */
+function PresetRow({
+  items,
+}: {
+  items: { label: string; apply: () => void }[];
+}) {
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-2">
+      <span className="annot text-base">প্রশ্নের মান বসাও →</span>
+      {items.map((p) => (
+        <button
+          key={p.label}
+          type="button"
+          onClick={p.apply}
+          className="rounded-md border border-line bg-cream-2 px-3 py-1 text-xs font-bold hover:bg-mustard/40"
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * "এবার প্রশ্নে যাও" strip under each note: the reverse direction of the
+ * questions' সম্পর্কিত অংশ links. Names the patterns this note feeds,
+ * with real counts from the question bank.
+ */
+export function QuestionJump({
+  lead,
+  links,
+}: {
+  lead: string;
+  links: { href: string; label: string }[];
+}) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 border border-line bg-cream-2 px-5 py-3.5">
+      <p className="annot text-lg">এবার প্রশ্নে যাও →</p>
+      <p className="max-w-xl text-sm leading-relaxed text-navy/75">{lead}</p>
+      <div className="flex flex-wrap gap-2">
+        {links.map((l) => (
+          <Link
+            key={l.href + l.label}
+            href={l.href}
+            className="rounded-md border border-line bg-white px-3 py-1 text-sm font-semibold hover:bg-mustard/40"
+          >
+            {l.label}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ---------- 1) Work by an angled force (with friction toggle) ---------- */
 
 export function WorkSim() {
@@ -503,6 +564,31 @@ export function WorkSim() {
           </marker>
         </defs>
       </svg>
+      <PresetRow
+        items={[
+          {
+            label: "বইয়ের উদাহরণ ৫.৬: 40 N, 30°, 5 m, ঘর্ষণ 8 N",
+            apply: () => {
+              setF(40);
+              setTheta(30);
+              setS(5);
+              setFrictionOn(true);
+              setFk(8);
+              loop.seek(0);
+            },
+          },
+          {
+            label: "বোর্ড ধাঁচের MCQ: 20 N, 60°, 2 m",
+            apply: () => {
+              setF(20);
+              setTheta(60);
+              setS(2);
+              setFrictionOn(false);
+              loop.seek(0);
+            },
+          },
+        ]}
+      />
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Slider
           label="প্রযুক্ত বল F"
@@ -646,6 +732,26 @@ export function SpringSim() {
           </marker>
         </defs>
       </svg>
+      <PresetRow
+        items={[
+          {
+            label: "বোর্ড MCQ: 5 N টানে 10 cm (k বের করো)",
+            apply: () => {
+              setK(50);
+              setXCm(10);
+              loop.seek(0);
+            },
+          },
+          {
+            label: "বইয়ের উদাহরণ ৫.৯: k = 300 N/m, x = 12 cm",
+            apply: () => {
+              setK(300);
+              setXCm(12);
+              loop.seek(0);
+            },
+          },
+        ]}
+      />
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Slider
           label="স্প্রিং ধ্রুবক k"
@@ -775,6 +881,24 @@ export function EnergySim() {
           </div>
         </div>
       </div>
+      <PresetRow
+        items={[
+          {
+            label: "CQ ৩-এর মান: 30 m ছাদ থেকে পতন",
+            apply: () => {
+              setH(30);
+              loop.seek(0);
+            },
+          },
+          {
+            label: "বোর্ড MCQ (আমের প্রশ্ন): H = 15 m — y = 5 m-এ PE = 2×KE",
+            apply: () => {
+              setH(15);
+              loop.seek(Math.sqrt(1 - 5 / 15));
+            },
+          },
+        ]}
+      />
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <Slider
           label="ভর m"
@@ -842,7 +966,42 @@ export function PowerSim() {
 
   return (
     <SimShell id="sim-power" title="ক্ষমতা — একই কাজ, কম সময়ে মানে বেশি ক্ষমতা" loop={loop}>
-      <div className="flex gap-2">
+      <PresetRow
+        items={[
+          {
+            label: "ব্যাংকের প্রশ্ন: 1200 kg পানি, 100 m, প্রতি মিনিটে",
+            apply: () => {
+              setMode("wt");
+              setMass(1200);
+              setHeight(100);
+              setTime(60);
+              setEta(100);
+              loop.seek(0);
+            },
+          },
+          {
+            label: "ব্যাংকের প্রশ্ন: 1000 kg, গড় উচ্চতা 10 m, η = 60%",
+            apply: () => {
+              setMode("wt");
+              setMass(1000);
+              setHeight(10);
+              setTime(60);
+              setEta(60);
+              loop.seek(0);
+            },
+          },
+          {
+            label: "বইয়ের উদাহরণ ৫.২৫ (ক্রেন): 2450 N × 0.1 m/s",
+            apply: () => {
+              setMode("fv");
+              setForce(2450);
+              setVel(0.1);
+              loop.seek(0);
+            },
+          },
+        ]}
+      />
+      <div className="mt-4 flex gap-2">
         <button
           onClick={() => setMode("wt")}
           className={`rounded-md px-4 py-1.5 text-sm font-bold ${mode === "wt" ? "bg-navy text-cream" : "border border-line bg-cream-2"}`}
