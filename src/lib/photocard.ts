@@ -1,7 +1,7 @@
 /**
  * Photo cards — the ONLY downloadable/shareable artefacts on the site
  * (founder's rule: notes/PDFs are never downloadable). Cards are drawn on
- * a canvas in the guidebook style — flat paper, ink rules, red-pen margin —
+ * a canvas in the science-lab style — light-blue paper, ink rules, blue accent bar —
  * with Kinetics branding and ONLY facts the caller passes in (chapter
  * name, real counts, the student's own test score). No fabricated stats.
  */
@@ -13,11 +13,11 @@ export type PhotoCardSpec = {
   studentName?: string;
 };
 
-const PAPER = "#F7F3EA";
-const CARD = "#FFFCF6";
+const PAPER = "#F4F8FE";
+const CARD = "#FFFFFF";
 const INK = "#17233B";
-const LINE = "#E3DCC8";
-const MUSTARD = "#E3A008";
+const LINE = "#D9E6F5";
+const MUSTARD = "#2563EB";
 const REDPEN = "#C93A2E";
 
 export async function makePhotoCard(spec: PhotoCardSpec): Promise<Blob> {
@@ -34,7 +34,7 @@ export async function makePhotoCard(spec: PhotoCardSpec): Promise<Blob> {
     /* fall back to whatever fonts are already loaded */
   }
 
-  // Paper ground + card sheet with the khata red margin line.
+  // Paper ground + card sheet with the lab-blue margin bar.
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = CARD;
@@ -45,17 +45,17 @@ export async function makePhotoCard(spec: PhotoCardSpec): Promise<Blob> {
   ctx.strokeStyle = LINE;
   ctx.lineWidth = 1;
   ctx.strokeRect(48, 48, W - 96, H - 96);
-  ctx.fillStyle = REDPEN;
+  ctx.fillStyle = MUSTARD;
   ctx.fillRect(108, 36, 3, H - 72);
 
   const x = 148;
   // Wordmark + tagline.
   ctx.fillStyle = INK;
-  ctx.font = "64px 'Tiro Bangla', serif";
+  ctx.font = "700 64px 'Hind Siliguri', sans-serif";
   ctx.fillText("Kinetics", x, 138);
   ctx.fillStyle = REDPEN;
   ctx.fillRect(x + 4, 156, 218, 5);
-  ctx.fillStyle = "#8A5E06";
+  ctx.fillStyle = "#1D4ED8";
   ctx.font = "600 26px 'Hind Siliguri', sans-serif";
   ctx.fillText("Learn with fun", x, 196);
 
@@ -76,7 +76,7 @@ export async function makePhotoCard(spec: PhotoCardSpec): Promise<Blob> {
   // Student name, handwritten-style in the margin colour.
   if (spec.studentName) {
     ctx.fillStyle = REDPEN;
-    ctx.font = "italic 34px 'Tiro Bangla', serif";
+    ctx.font = "italic 34px 'Hind Siliguri', sans-serif";
     ctx.fillText(`— ${spec.studentName}`, x, y + 14);
   }
 

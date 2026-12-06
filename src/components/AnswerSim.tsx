@@ -69,7 +69,7 @@ function usePhase(running: boolean, durationMs = 2600) {
 
 const INK = "#17233B";
 const RED = "#C93A2E";
-const MUSTARD = "#E3A008";
+const MUSTARD = "#2563EB";
 
 function Scene({
   kind,

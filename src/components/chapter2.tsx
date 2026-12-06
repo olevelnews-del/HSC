@@ -100,7 +100,7 @@ export function ResultantSim() {
         {/* parallelogram: A (bottom), B shifted to A's tip, B (left), R (diagonal) */}
         <polygon
           points={`${px(0)},${py(0)} ${px(tipAx)},${py(tipAy)} ${px(sumX)},${py(sumY)} ${px(tipBx)},${py(tipBy)}`}
-          fill="#E3A008"
+          fill="#2563EB"
           opacity="0.14"
         />
         {/* vector A */}
@@ -125,7 +125,7 @@ export function ResultantSim() {
           θ = {fmt(theta, 0)}°
         </text>
         {/* walking dot */}
-        <circle cx={px(dotX)} cy={py(dotY)} r="6" fill="#E3A008" stroke="#17233B" strokeWidth="1.5" />
+        <circle cx={px(dotX)} cy={py(dotY)} r="6" fill="#2563EB" stroke="#17233B" strokeWidth="1.5" />
       </svg>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat label="লব্ধি R" value={`${fmt(res.magnitude)} একক`} accent />
@@ -230,8 +230,8 @@ export function VectorRiverSim() {
         <circle cx={landX} cy={bankTop} r="4.5" fill="none" stroke="#C93A2E" strokeWidth="2" />
         <text x={landX + 8} y={bankTop + 4} fontSize="11" fill="#C93A2E" fontWeight="700">পৌঁছানোর বিন্দু</text>
         <line x1={startX} y1={bankBot} x2={startX} y2={bankTop} stroke="#17233B" strokeWidth="1" strokeDasharray="2 5" opacity="0.4" />
-        <line x1={boatX} y1={boatY} x2={ax} y2={ay} stroke="#8A5E06" strokeWidth="2.5" />
-        <circle cx={boatX} cy={boatY} r="8" fill="#E3A008" stroke="#17233B" strokeWidth="1.5" />
+        <line x1={boatX} y1={boatY} x2={ax} y2={ay} stroke="#1D4ED8" strokeWidth="2.5" />
+        <circle cx={boatX} cy={boatY} r="8" fill="#2563EB" stroke="#17233B" strokeWidth="1.5" />
       </svg>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat label="পার হওয়ার সময়" value={`${fmt(res.crossingTimeS, 1)} s`} />
@@ -361,7 +361,7 @@ export function RainSim() {
         {/* ground */}
         <line x1={0} y1={groundY} x2={640} y2={groundY} stroke="#17233B" strokeWidth="2" />
         {/* person: head + body + legs (simple khata-style figure) */}
-        <circle cx={px0} cy={groundY - 96} r="10" fill="#E3A008" stroke="#17233B" strokeWidth="1.5" />
+        <circle cx={px0} cy={groundY - 96} r="10" fill="#2563EB" stroke="#17233B" strokeWidth="1.5" />
         <line x1={px0} y1={groundY - 86} x2={px0} y2={groundY - 44} stroke="#17233B" strokeWidth="3" />
         <line x1={px0} y1={groundY - 44} x2={px0 - 14} y2={groundY} stroke="#17233B" strokeWidth="3" />
         <line x1={px0} y1={groundY - 44} x2={px0 + 16} y2={groundY} stroke="#17233B" strokeWidth="3" />

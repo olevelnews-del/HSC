@@ -326,7 +326,7 @@ export default function HomeSpringSim() {
           width={blockSide}
           height={blockSide}
           rx="3"
-          fill="#E3A008"
+          fill="#2563EB"
           stroke="#17233B"
           strokeWidth="1.5"
         />

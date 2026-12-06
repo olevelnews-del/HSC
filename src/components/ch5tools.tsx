@@ -197,7 +197,7 @@ export function ChapterGate({ children }: { children: ReactNode }) {
       {children}
       {state !== "open" && (
         <div className="fixed inset-0 z-40 overflow-y-auto bg-paper px-4 py-10">
-          <div className="mx-auto max-w-xl border border-line bg-white p-6 shadow-[5px_5px_0_0_#E3DCC8]">
+          <div className="mx-auto max-w-xl border border-line bg-white p-6 shadow-[5px_5px_0_0_#D9E6F5]">
             {state === "loading" ? (
               <p className="text-navy/60">এক মুহূর্ত…</p>
             ) : (

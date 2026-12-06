@@ -4,17 +4,21 @@
    on <html> before first paint (localStorage → prefers-color-scheme). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens — see DESIGN.md. One direction: printed guidebook / khata. */
+/* Design tokens — see DESIGN.md. One direction: the science lab —
+   bright light-blue ground, white panels, one science-blue accent.
+   (Promoted site-wide 2026-12-06 from the home page's lab theme;
+   token names are historical — `mustard` is now the science blue,
+   `cream`/`paper` the lab ground — so utilities re-skin unchanged.) */
 @theme {
   /* Flat palette */
-  --color-paper: #f7f3ea;
-  --color-paper-deep: #efe8d8;
-  --color-card: #fffcf6;
+  --color-paper: #f4f8fe;
+  --color-paper-deep: #e1edfb;
+  --color-card: #ffffff;
   --color-ink: #17233b;
   --color-ink-2: #22304f;
-  --color-line: #e3dcc8;
-  --color-mustard: #e3a008;
-  --color-mustard-deep: #8a5e06;
+  --color-line: #d9e6f5;
+  --color-mustard: #2563eb;
+  --color-mustard-deep: #1d4ed8;
   --color-redpen: #c93a2e;
 
   --font-mono: var(--font-plex), "IBM Plex Mono", monospace;
@@ -22,10 +26,10 @@
   /* Legacy token names, remapped onto the same flat palette */
   --color-navy: #17233b;
   --color-navy-2: #22304f;
-  --color-cream: #f7f3ea;
-  --color-cream-2: #efe8d8;
-  --color-mustard-2: #8a5e06;
-  --color-white: #fffcf6;
+  --color-cream: #f4f8fe;
+  --color-cream-2: #eaf2fd;
+  --color-mustard-2: #1d4ed8;
+  --color-white: #ffffff;
 
   /* Type scale, ratio ≈ 1.25 — the only sizes on the site */
   --text-xs: 0.6875rem; /* 11 */
@@ -62,19 +66,20 @@ body {
   line-height: 1.65;
 }
 
-/* Printed-book headlines: serif, from the type scale */
+/* Lab headlines: Hind Siliguri bold, from the type scale */
 h1,
 h2 {
-  font-family: var(--font-tiro), "Tiro Bangla", serif;
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-family: var(--font-hind), "Hind Siliguri", "Noto Sans Bengali",
+    sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 /* Student's own marks inside chapter notes (Chapter 5 reading tools):
-   mustard highlight + the teacher-style red underline, applied by the
+   blue highlighter + the teacher-style red underline, applied by the
    student and persisted on-device. */
 .hl-user {
-  background: rgba(227, 160, 8, 0.5);
+  background: rgba(37, 99, 235, 0.28);
   border-radius: 2px;
   padding: 0 1px;
   color: inherit;
@@ -86,9 +91,11 @@ h2 {
   text-underline-offset: 3px;
 }
 
-/* Serif display face (wordmark, annotations) */
+/* Display face (wordmark, section labels) */
 .font-display {
-  font-family: var(--font-tiro), "Tiro Bangla", serif;
+  font-family: var(--font-hind), "Hind Siliguri", "Noto Sans Bengali",
+    sans-serif;
+  font-weight: 700;
 }
 
 /* Functional mono: formulas, numbers, marks, prices */
@@ -96,9 +103,11 @@ h2 {
   font-family: var(--font-plex), "IBM Plex Mono", monospace;
 }
 
-/* Teacher's margin note: red pen, serif italic, a touch of rotation */
+/* Teacher's margin note: red pen, italic, a touch of rotation.
+   Red is functional here — it always means a teacher's mark. */
 .annot {
-  font-family: var(--font-tiro), "Tiro Bangla", serif;
+  font-family: var(--font-hind), "Hind Siliguri", "Noto Sans Bengali",
+    sans-serif;
   font-style: italic;
   color: var(--color-redpen);
   display: inline-block;
@@ -222,38 +231,11 @@ h2 {
   }
 }
 
-/* ================= Home page "science lab" theme (HOME ONLY) =======
-   The founder asked for the home page alone to be rebuilt in the
-   bright lab style of the studied simulation sites (PhET / Concord):
-   white ground, one clear blue accent, sans-led type, sim visuals as
-   the imagery. Everything here is scoped under `.lab-home`, the
-   wrapper the home page renders — inner pages keep the guidebook
-   system untouched. The trick is local redefinition of the same
-   design tokens: every token-based utility (and the shared sim
-   components dropped into the hero) re-skins inside the wrapper,
-   and only there. */
-.lab-home {
-  --color-paper: #f4f8fe;
-  --color-paper-deep: #e1edfb;
-  --color-card: #ffffff;
-  --color-white: #ffffff;
-  --color-line: #d9e6f5;
-  --color-cream-2: #eaf2fd;
-  --color-mustard: #2563eb;
-  --color-mustard-deep: #1d4ed8;
-
-  background: #f4f8fe;
-  color: #102a43;
-}
-
-/* Sans-led headlines on home (the serif stays on inner pages) */
-.lab-home h1,
-.lab-home h2 {
-  font-family: var(--font-hind), "Hind Siliguri", "Noto Sans Bengali",
-    sans-serif;
-  font-weight: 700;
-  letter-spacing: 0;
-}
+/* ================= Science-lab components ==========================
+   Born on the home page (2026-12-06) and promoted site-wide the same
+   day by the founder's decision: these flat lab surfaces are now the
+   one component language everywhere. The lab palette itself lives in
+   the base @theme tokens above — no scoped overrides remain. */
 
 /* Small blue section label, PhET-browse style */
 .lab-label {
@@ -330,91 +312,92 @@ input[type="range"] {
   color: var(--color-ink);
 }
 
-/* ================= Dark mode (additive — light theme untouched) ======
+/* ================= Dark mode — the dark lab ========================
    Mechanism: the same @theme tokens are redefined under `html.dark`.
    Every utility that reads a token (bg-paper, text-ink, border-line,
    bg-white, bg-navy…) flips with it. These rules are unlayered, so they
-   win over the `@layer theme` defaults Tailwind emits. Colour map is
-   documented in DESIGN.md ("Dark mode" table).
+   win over the `@layer theme` defaults Tailwind emits. Colour map and
+   measured contrast ratios are documented in DESIGN.md ("Dark mode").
 
-   Three tokens keep their light value on purpose:
-   - cream (#F7F3EA): it is the light text colour on navy surfaces,
+   Two tokens keep their light value on purpose:
+   - cream (#F4F8FE): it is the light text colour on navy surfaces,
      and navy surfaces stay dark in both modes.
-   - mustard (#E3A008) and the progress blue (#2563EB): brand/functional
-     colours the founder asked to keep identical. */
+   - the progress blue (#2563EB is now the accent token itself): its
+     track stays cream in both modes so the fill keeps ≥5:1. */
 html.dark {
   color-scheme: dark;
 
-  --color-paper: #141c2e;
-  --color-paper-deep: #0c1220;
-  --color-card: #1b2740;
-  --color-ink: #f3efe3;
-  --color-ink-2: #3a4e7a;
-  --color-line: #2e3a55;
-  /* mustard-deep is mostly *text* on paper (82 uses) — on dark paper the
-     deep tone fails contrast, so it rises to full mustard (7.5:1). Its
-     one background role (hover:bg-mustard-deep under cream text) is
-     pinned back to the deep tone by the rule below. */
-  --color-mustard-deep: #e3a008;
-  /* Plan value #E8604F measured 4.41:1 on the dark card — one step
-     brighter so red-pen annotations clear 4.5:1 in both modes. */
+  --color-paper: #0a1628;
+  --color-paper-deep: #060f1e;
+  --color-card: #122540;
+  --color-ink: #eaf2fd;
+  --color-ink-2: #1b3560;
+  --color-line: #274a73;
+  /* The accent token is mostly *text and small marks* on dark grounds,
+     so it rises to blue-400 (#60A5FA: 7.1:1 on dark paper, 6.1:1 on
+     the dark card). Its background roles pair it with dark ink text,
+     pinned by the hover rules below. */
+  --color-mustard: #60a5fa;
+  --color-mustard-deep: #93c5fd;
+  /* Red pen brightened so teacher's marks clear 4.5:1 in both modes:
+     6.3:1 on dark paper, 5.4:1 on the dark card. */
   --color-redpen: #ee7462;
 
   /* Legacy aliases */
-  --color-navy: #26355a;
-  --color-navy-2: #31456f;
-  --color-cream-2: #0c1220;
-  --color-mustard-2: #e3a008;
-  --color-white: #1b2740;
+  --color-navy: #16294a;
+  --color-navy-2: #1e3a66;
+  --color-cream-2: #060f1e;
+  --color-mustard-2: #93c5fd;
+  --color-white: #122540;
 }
 
 /* `text-navy` is the legacy muted-text role (ink at an opacity). The
    navy token itself must stay a mid-dark blue for bg-navy surfaces,
-   so in dark mode the text role is re-based on cream instead. */
+   so in dark mode the text role is re-based on the lab text tint. */
 html.dark .text-navy {
-  color: #f3efe3;
+  color: #eaf2fd;
 }
 html.dark .text-navy\/40 {
-  color: color-mix(in oklab, #f3efe3 40%, transparent);
+  color: color-mix(in oklab, #eaf2fd 40%, transparent);
 }
 html.dark .text-navy\/50 {
-  color: color-mix(in oklab, #f3efe3 50%, transparent);
+  color: color-mix(in oklab, #eaf2fd 50%, transparent);
 }
 html.dark .text-navy\/55 {
-  color: color-mix(in oklab, #f3efe3 55%, transparent);
+  color: color-mix(in oklab, #eaf2fd 55%, transparent);
 }
 html.dark .text-navy\/60 {
-  color: color-mix(in oklab, #f3efe3 60%, transparent);
+  color: color-mix(in oklab, #eaf2fd 60%, transparent);
 }
 html.dark .text-navy\/65 {
-  color: color-mix(in oklab, #f3efe3 65%, transparent);
+  color: color-mix(in oklab, #eaf2fd 65%, transparent);
 }
 html.dark .text-navy\/70 {
-  color: color-mix(in oklab, #f3efe3 70%, transparent);
+  color: color-mix(in oklab, #eaf2fd 70%, transparent);
 }
 html.dark .text-navy\/75 {
-  color: color-mix(in oklab, #f3efe3 75%, transparent);
+  color: color-mix(in oklab, #eaf2fd 75%, transparent);
 }
 html.dark .text-navy\/80 {
-  color: color-mix(in oklab, #f3efe3 80%, transparent);
+  color: color-mix(in oklab, #eaf2fd 80%, transparent);
 }
 html.dark .text-navy\/85 {
-  color: color-mix(in oklab, #f3efe3 85%, transparent);
+  color: color-mix(in oklab, #eaf2fd 85%, transparent);
 }
 
 /* text-white is a text role (one disabled button); --color-white itself
    flips to the dark card tone because bg-white is a surface role. */
 html.dark .text-white {
-  color: #f3efe3;
+  color: #eaf2fd;
 }
 
-/* Hover pairings that put light text on mustard: keep the ink-dark
-   text / deep-mustard ground they were designed with. */
+/* Hover pairings that put light text on the accent: keep the ink-dark
+   text / deep-accent ground they were designed with. */
 html.dark .hover\:bg-mustard:hover {
   color: #17233b;
 }
 html.dark .hover\:bg-mustard-deep:hover {
-  background-color: #8a5e06;
+  background-color: #1d4ed8;
 }
 
 /* bg-cream as a *surface* (sim readout strips, small buttons): the
@@ -423,7 +406,7 @@ html.dark .hover\:bg-mustard-deep:hover {
    progress track's `dark:bg-cream` is a different class token and
    still gets real cream — the founder's white-line track.) */
 html.dark .bg-cream {
-  background-color: #1b2740;
+  background-color: #122540;
 }
 
 /* Form fields: several use bg-cream, whose token must stay light (it is
@@ -432,11 +415,11 @@ html.dark .bg-cream {
 html.dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 html.dark textarea,
 html.dark select {
-  background-color: #1b2740;
-  color: #f3efe3;
+  background-color: #122540;
+  color: #eaf2fd;
 }
 html.dark ::placeholder {
-  color: #8b94a7;
+  color: #8fa8c4;
   opacity: 1;
 }
 
@@ -444,9 +427,9 @@ html.dark ::selection {
   color: #17233b;
 }
 
-/* The khata note cards' paper-stack offset shadow, in the dark line tone */
-html.dark [class*="shadow-[5px_5px_0_0_#E3DCC8]"] {
-  box-shadow: 5px 5px 0 0 #2e3a55;
+/* The note cards' paper-stack offset shadow, in the dark line tone */
+html.dark [class*="shadow-[5px_5px_0_0_#D9E6F5]"] {
+  box-shadow: 5px 5px 0 0 #274a73;
 }
 
 /* Hand-drawn red underline + the student's own red underline, brightened */
@@ -461,20 +444,21 @@ html.dark .ul-user {
    A CSS fill/stroke beats a presentation attribute, so each scene
    colour is remapped here, one rule per role — the scenes themselves
    (chapter sims, AnswerSim, home sims) need no edits and flip the
-   moment the class lands. Chalk-on-board mapping:
-   ink drawing/text → cream, secondary blue → slate blue,
-   paper surfaces → card, recessed beds → line tone, red pen → bright. */
+   moment the class lands. Lab-at-night mapping:
+   ink drawing/text → lab text tint, secondary blue → slate blue,
+   white surfaces → dark card, recessed beds → dark line tone,
+   accent blue → bright blue, red pen → bright red. */
 html.dark svg [fill="#17233B" i] {
-  fill: #f3efe3;
+  fill: #eaf2fd;
 }
 html.dark svg [stroke="#17233B" i] {
-  stroke: #f3efe3;
+  stroke: #eaf2fd;
 }
 html.dark svg [fill="#22304F" i] {
-  fill: #6e87b8;
+  fill: #7fa6d9;
 }
 html.dark svg [stroke="#22304F" i] {
-  stroke: #6e87b8;
+  stroke: #7fa6d9;
 }
 html.dark svg [fill="#C93A2E" i] {
   fill: #ee7462;
@@ -482,23 +466,35 @@ html.dark svg [fill="#C93A2E" i] {
 html.dark svg [stroke="#C93A2E" i] {
   stroke: #ee7462;
 }
-html.dark svg [stroke="#8A5E06" i] {
-  stroke: #e3a008;
+html.dark svg [fill="#2563EB" i] {
+  fill: #60a5fa;
 }
-html.dark svg [fill="#8A5E06" i] {
-  fill: #e3a008;
+html.dark svg [stroke="#2563EB" i] {
+  stroke: #60a5fa;
 }
-html.dark svg [fill="#FFFCF6" i] {
-  fill: #1b2740;
+html.dark svg [fill="#1D4ED8" i] {
+  fill: #93c5fd;
 }
-html.dark svg [stroke="#FFFCF6" i] {
-  stroke: #1b2740;
+html.dark svg [stroke="#1D4ED8" i] {
+  stroke: #93c5fd;
 }
-html.dark svg [fill="#EFE8D8" i] {
-  fill: #2e3a55;
+html.dark svg [fill="#FFFFFF" i] {
+  fill: #122540;
 }
-html.dark svg [fill="#E3DCC8" i] {
-  fill: #2e3a55;
+html.dark svg [stroke="#FFFFFF" i] {
+  stroke: #122540;
 }
-/* Mustard #E3A008, wood #B08968 and water #7FB3D5 are identical in both
-   modes, so they need no rule. */
+html.dark svg [fill="#F4F8FE" i] {
+  fill: #eaf2fd;
+}
+html.dark svg [stroke="#F4F8FE" i] {
+  stroke: #eaf2fd;
+}
+html.dark svg [fill="#EAF2FD" i] {
+  fill: #274a73;
+}
+html.dark svg [fill="#D9E6F5" i] {
+  fill: #274a73;
+}
+/* Physical scene colours — wood #B08968, water #7FB3D5 and the like —
+   are identical in both modes, so they need no rule. */

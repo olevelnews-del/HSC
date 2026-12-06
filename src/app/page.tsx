@@ -24,8 +24,9 @@ import {
  *  - SciSim: the sim-page anatomy shown as a 4-step strip; a real
  *    question layer on the page; misconceptions in the student's voice.
  *  - Physics Aviary: predict before you run.
- * The lab look is scoped to this page via `.lab-home` in globals.css;
- * inner pages keep the guidebook system. Hard rules hold: no
+ * The lab look began on this page and is now the site-wide system
+ * (base tokens in globals.css, founder's decision 2026-12-06).
+ * Hard rules hold: no
  * "প্রিমিয়াম" word, exactly one pricing element, no invented counts,
  * no testimonials, no result guarantees.
  */
@@ -250,7 +251,7 @@ const homeFaqs = [faqs[0], faqs[1], faqs[3], faqs[4]];
 
 export default function Home() {
   return (
-    <div className="lab-home">
+    <div>
       {/* 1 — HERO = THE SIM ITSELF (PhET pattern). Short descriptive
           headline, one line of sub-copy, then the live spring sim with
           its prediction prompt, usable immediately. */}

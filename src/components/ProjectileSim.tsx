@@ -181,7 +181,7 @@ export default function ProjectileSim({
         <path
           d={path}
           fill="none"
-          stroke="#E3A008"
+          stroke="#2563EB"
           strokeWidth="3"
           strokeLinecap="round"
         />
@@ -208,7 +208,7 @@ export default function ProjectileSim({
           H = {fmt(H)} m
         </text>
         {/* landing point */}
-        <circle cx={sx(R)} cy={sy(0)} r="5" fill="#E3A008" />
+        <circle cx={sx(R)} cy={sy(0)} r="5" fill="#2563EB" />
         <text
           x={sx(R)}
           y={sy(0) + 20}

@@ -14,7 +14,7 @@ export default function AtomMark() {
           cy="15"
           rx="13"
           ry="5"
-          stroke="#E3A008"
+          stroke="#2563EB"
           strokeOpacity="0.85"
         />
         <ellipse
@@ -32,10 +32,10 @@ export default function AtomMark() {
           rx="13"
           ry="5"
           transform="rotate(120 15 15)"
-          stroke="#F7F3EA"
+          stroke="#F4F8FE"
           strokeOpacity="0.5"
         />
-        <circle cx="15" cy="15" r="2.6" fill="#E3A008" />
+        <circle cx="15" cy="15" r="2.6" fill="#2563EB" />
       </svg>
       <span className="atom-electron atom-electron-1" />
       <span className="atom-electron atom-electron-2" />

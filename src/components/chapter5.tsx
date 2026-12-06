@@ -149,7 +149,7 @@ export function SubstLine({
   );
 }
 
-/** Handwritten-note style panel: paper card, ruled lines, marker highlight. */
+/** Note panel: white card, faint ruled lines, blue margin rule. */
 export function NotePanel({
   id,
   step,
@@ -170,10 +170,10 @@ export function NotePanel({
   return (
     <div
       id={id}
-      className="scroll-mt-24 rounded-md border border-line bg-white p-5 pl-12 shadow-[5px_5px_0_0_#E3DCC8] sm:p-6 sm:pl-14"
+      className="scroll-mt-24 rounded-md border border-line bg-white p-5 pl-12 shadow-[5px_5px_0_0_#D9E6F5] sm:p-6 sm:pl-14"
       style={{
         backgroundImage:
-          "linear-gradient(to right, transparent 0, transparent 39px, rgba(201,58,46,0.45) 39px, rgba(201,58,46,0.45) 40px, transparent 40px), repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(23,35,59,0.06) 28px)",
+          "linear-gradient(to right, transparent 0, transparent 39px, rgba(37,99,235,0.45) 39px, rgba(37,99,235,0.45) 40px, transparent 40px), repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(23,35,59,0.06) 28px)",
       }}
     >
       <p className="text-sm font-semibold text-mustard-deep">{step}</p>
@@ -686,7 +686,7 @@ export function WorkSim() {
                 y="25"
                 width="14"
                 height="80"
-                fill="#EFE8D8"
+                fill="#EAF2FD"
                 stroke="#17233B"
                 strokeWidth="1.5"
               />
@@ -847,7 +847,7 @@ export function WorkSim() {
           width="44"
           height="32"
           rx="3"
-          fill="#E3A008"
+          fill="#2563EB"
           stroke="#17233B"
           strokeWidth="1.5"
         />
@@ -1004,7 +1004,7 @@ export function WorkSim() {
               type="checkbox"
               checked={frictionOn}
               onChange={(e) => setFrictionOn(e.target.checked)}
-              className="h-4 w-4 accent-[#E3A008]"
+              className="h-4 w-4 accent-[#2563EB]"
             />
             ঘর্ষণ আছে (friction)
           </label>
@@ -1166,7 +1166,7 @@ export function SpringSim() {
           width="34"
           height="30"
           rx="3"
-          fill="#E3A008"
+          fill="#2563EB"
           stroke="#17233B"
           strokeWidth="1.5"
         />
@@ -1422,7 +1422,7 @@ export function ShmSim() {
           width="36"
           height="30"
           rx="3"
-          fill="#E3A008"
+          fill="#2563EB"
           stroke="#17233B"
           strokeWidth="1.5"
         />
@@ -1650,7 +1650,7 @@ export function EnergySim() {
             cx="30"
             cy={ballCy}
             r="11"
-            fill="#E3A008"
+            fill="#2563EB"
             stroke="#17233B"
             strokeWidth="1.5"
           />
@@ -2032,14 +2032,14 @@ export function PowerSim() {
           <svg viewBox="0 0 340 120" className="mt-4 w-full rounded-md border border-line bg-cream-2">
             <line x1="8" y1="106" x2="332" y2="106" stroke="#17233B" strokeWidth="2" />
             {/* well with water */}
-            <rect x="18" y="66" width="56" height="40" fill="#FFFCF6" stroke="#17233B" strokeWidth="1.5" />
+            <rect x="18" y="66" width="56" height="40" fill="#FFFFFF" stroke="#17233B" strokeWidth="1.5" />
             <rect x="20" y="80" width="52" height="24" fill="#22304F" />
             {/* pipe up and across to the tank */}
             <path d="M46 80 V16 H244" fill="none" stroke="#17233B" strokeWidth="2" />
             {/* water parcel travelling up the pipe */}
-            <rect x="41" y={74 - q * 56} width="10" height="10" fill="#E3A008" stroke="#17233B" strokeWidth="1" />
+            <rect x="41" y={74 - q * 56} width="10" height="10" fill="#2563EB" stroke="#17233B" strokeWidth="1" />
             {/* overhead tank filling with pumped water */}
-            <rect x="244" y="12" width="82" height="46" fill="#FFFCF6" stroke="#17233B" strokeWidth="1.5" />
+            <rect x="244" y="12" width="82" height="46" fill="#FFFFFF" stroke="#17233B" strokeWidth="1.5" />
             <rect x="246" y={56 - q * 42} width="78" height={q * 42} fill="#22304F" />
             <text x="285" y="76" fontSize="11" fill="#17233B" textAnchor="middle">
               ট্যাংক
@@ -2227,7 +2227,7 @@ export function PowerSim() {
               width="36"
               height="24"
               rx="3"
-              fill="#E3A008"
+              fill="#2563EB"
               stroke="#17233B"
               strokeWidth="1.5"
             />
@@ -2413,9 +2413,9 @@ export function CqPractice() {
                   <line x1={118} y1={18} x2={118} y2={96} stroke="#17233B" strokeWidth={2} />
                   <rect x={72} y={96 - waterH} width={44} height={waterH} fill="#7FB3D5" opacity={0.8} />
                   <path d="M 118 26 L 226 26 L 226 48" fill="none" stroke="#17233B" strokeWidth={2} />
-                  <rect x={52} y={10} width={30} height={14} fill="#E3A008" stroke="#17233B" />
+                  <rect x={52} y={10} width={30} height={14} fill="#2563EB" stroke="#17233B" />
                   <path d="M 212 48 L 240 48 L 234 68 L 218 68 Z" fill="none" stroke="#17233B" strokeWidth={1.5} />
-                  <rect x={219} y={52 + cq1Loop.phase * 8} width={14} height={9} fill="#E3A008" stroke="#17233B" />
+                  <rect x={219} y={52 + cq1Loop.phase * 8} width={14} height={9} fill="#2563EB" stroke="#17233B" />
                   <line x1={8} y1={96} x2={312} y2={96} stroke="#17233B" strokeWidth={1.5} />
                   <text x={128} y={60} fontSize={11} fill="#17233B">
                     গভীরতা {depth} m — ভারকেন্দ্র ওঠে {fmt(comH)} m
@@ -2513,7 +2513,7 @@ export function CqPractice() {
                 <>
                   <path d={`M 42 96 L 232 96 L 232 ${topY} Z`} fill="none" stroke="#17233B" strokeWidth={1.5} />
                   <g transform={`rotate(${-ang} ${bx} ${by})`}>
-                    <rect x={bx - 11} y={by - 10} width={22} height={15} fill="#E3A008" stroke="#17233B" />
+                    <rect x={bx - 11} y={by - 10} width={22} height={15} fill="#2563EB" stroke="#17233B" />
                   </g>
                   <line x1={8} y1={96} x2={312} y2={96} stroke="#17233B" strokeWidth={1.5} />
                   <text x={240} y={40} fontSize={11} fill="#17233B">
@@ -2602,7 +2602,7 @@ export function CqPractice() {
                   <text x={254} y={yStarPx + 4} fontSize={11} fill="#C93A2E">
                     y = {fmt(yStar)} m (KE = 2×PE)
                   </text>
-                  <circle cx={110} cy={y} r={8} fill="#E3A008" stroke="#17233B" />
+                  <circle cx={110} cy={y} r={8} fill="#2563EB" stroke="#17233B" />
                   <line x1={8} y1={96} x2={312} y2={96} stroke="#17233B" strokeWidth={1.5} />
                 </>
               );

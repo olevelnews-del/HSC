@@ -14,15 +14,15 @@
  */
 import { useEffect, useRef } from "react";
 
-const PAPER = "247, 243, 234"; // #F7F3EA
-const MUSTARD = "227, 160, 8"; // #E3A008
+const PAPER = "244, 248, 254"; // #F4F8FE
+const ACCENT = "37, 99, 235"; // #2563EB
 
 interface Particle {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  mustard: boolean;
+  accent: boolean;
 }
 
 export default function HeroCanvas() {
@@ -57,7 +57,7 @@ export default function HeroCanvas() {
         y: Math.random() * h,
         vx: (Math.random() - 0.5) * 7, // px/s — a slow drift
         vy: (Math.random() - 0.5) * 7,
-        mustard: i % 5 === 4,
+        accent: i % 5 === 4,
       }));
     };
 
@@ -89,11 +89,11 @@ export default function HeroCanvas() {
           if (p.y < -4) p.y = h + 4;
           if (p.y > h + 4) p.y = -4;
         }
-        ctx.fillStyle = p.mustard
-          ? `rgba(${MUSTARD}, 0.45)`
+        ctx.fillStyle = p.accent
+          ? `rgba(${ACCENT}, 0.45)`
           : `rgba(${PAPER}, 0.32)`;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.mustard ? 1.3 : 1.6, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.accent ? 1.3 : 1.6, 0, Math.PI * 2);
         ctx.fill();
       }
     };

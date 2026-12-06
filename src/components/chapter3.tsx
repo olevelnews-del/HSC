@@ -86,7 +86,7 @@ export function GraphSim() {
         {tEff > 0 && (
           <polygon
             points={`${gx(0)},${gy(0)} ${gx(0)},${gy(u)} ${gx(tEff)},${gy(v)} ${gx(tEff)},${gy(0)}`}
-            fill="#E3A008"
+            fill="#2563EB"
             opacity="0.3"
           />
         )}
@@ -100,7 +100,7 @@ export function GraphSim() {
       <svg viewBox={`0 0 ${trackW} 56`} className="mt-2 w-full border border-line bg-white">
         <line x1={40} y1={30} x2={trackW - 50} y2={30} stroke="#17233B" strokeWidth="1.5" />
         <circle cx={40} cy={30} r="3.5" fill="#17233B" />
-        <circle cx={dotX} cy={30} r="8" fill="#E3A008" stroke="#17233B" strokeWidth="1.5" />
+        <circle cx={dotX} cy={30} r="8" fill="#2563EB" stroke="#17233B" strokeWidth="1.5" />
         <text x={40} y={14} fontSize="11" fill="#17233B">শুরু</text>
         <text x={dotX} y={14} textAnchor="middle" fontSize="11" fontWeight="700" fill="#17233B">
           s = {fmt(s, 1)} m
@@ -211,8 +211,8 @@ export function RiverBoatSim() {
         {/* straight-across reference */}
         <line x1={startX} y1={bankBot} x2={startX} y2={bankTop} stroke="#17233B" strokeWidth="1" strokeDasharray="2 5" opacity="0.4" />
         {/* boat + heading arrow */}
-        <line x1={boatX} y1={boatY} x2={ax} y2={ay} stroke="#8A5E06" strokeWidth="2.5" />
-        <circle cx={boatX} cy={boatY} r="8" fill="#E3A008" stroke="#17233B" strokeWidth="1.5" />
+        <line x1={boatX} y1={boatY} x2={ax} y2={ay} stroke="#1D4ED8" strokeWidth="2.5" />
+        <circle cx={boatX} cy={boatY} r="8" fill="#2563EB" stroke="#17233B" strokeWidth="1.5" />
       </svg>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat label="পার হওয়ার সময়" value={`${fmt(res.crossingTimeS, 1)} s`} />
