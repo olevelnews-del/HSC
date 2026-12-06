@@ -9,6 +9,7 @@ import {
 } from "@/lib/questionbank";
 import { bnDigits } from "@/lib/chapters";
 import BankCard from "@/components/BankCard";
+import BankSearch from "@/components/BankSearch";
 
 /**
  * Topic-filtered view of the question bank: exactly the questions tagged
@@ -90,13 +91,21 @@ export default async function TopicQuestionsPage({
         </Link>
       </p>
 
-      <div className="mt-8 space-y-5">
-        {items.map((q, idx) => (
-          <BankCard key={q.id} q={q} index={idx} />
-        ))}
-      </div>
+      <div id="bank-root">
+        <div className="mt-8 max-w-4xl">
+          <BankSearch total={items.length} />
+        </div>
 
-      <nav className="mt-14 max-w-4xl border border-line bg-white px-5 py-4">
+        <div data-bank-group="" className="mt-8 space-y-5">
+          {items.map((q, idx) => (
+            <BankCard key={q.id} q={q} index={idx} />
+          ))}
+        </div>
+
+        <nav
+          data-hide-on-search=""
+          className="mt-14 max-w-4xl border border-line bg-white px-5 py-4"
+        >
         <p className="font-display text-lg">বাকি টপিকের প্রশ্ন</p>
         <div className="mt-2">
           {others.map((o) => (
@@ -114,7 +123,8 @@ export default async function TopicQuestionsPage({
             </Link>
           ))}
         </div>
-      </nav>
+        </nav>
+      </div>
     </section>
   );
 }

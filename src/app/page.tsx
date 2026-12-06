@@ -1,6 +1,7 @@
 import Link from "next/link";
 import HomeSpringSim from "@/components/HomeSpringSim";
 import HomeHeroPredict from "@/components/HomeHeroPredict";
+import HomeProgress from "@/components/HomeProgress";
 import HomeMcqTry from "@/components/HomeMcqTry";
 import SimArt, { type SimArtKind } from "@/components/SimArt";
 import { fears, fearAnswers, moreFears, faqs } from "@/components/Sections";
@@ -52,7 +53,7 @@ const allBooks: {
 }[] = [
   {
     name: "পদার্থবিজ্ঞান ১ম পত্র",
-    detail: "৩টি অধ্যায় তৈরি — নোট, সিমুলেশন আর প্রশ্নব্যাংকসহ। অধ্যায় ৫ পুরোটা ফ্রি ডেমো।",
+    detail: "৩টি অধ্যায় তৈরি — নোট, সিমুলেশন আর প্রশ্নব্যাংকসহ। অধ্যায় ৫ পুরোটা ফ্রি।",
     status: "live",
     href: "#chapters",
   },
@@ -115,7 +116,7 @@ const featuredSims: {
       "বল, কোণ, সরণ আর ঘর্ষণ বদলে দেখো টানা ব্লকের ওপর প্রতিটি বল কত কাজ করে, আর নিট কাজ থেকে শেষ বেগ কীভাবে বের হয়। পাশের ‘গুলি ও তক্তা’ মোডে বেগ বদলালে ভেদ করা তক্তার সংখ্যা KE ∝ v² হারে বদলায়। বইয়ের উদাহরণ ৫.৬ আর ব্যাংকের তক্তা-ভেদের প্রশ্নগুলো এই সিমের প্রিসেটেই বসানো আছে।",
     formula: "W = F · s · cosθ",
     href: `${CH5}#sim-work`,
-    note: "অধ্যায় ৫ · নোট ১–২-এর পাশে · ফ্রি ডেমোতে খোলা",
+    note: "অধ্যায় ৫ · নোট ১–২-এর পাশে · পুরোটা ফ্রি",
     art: "work",
   },
   {
@@ -124,7 +125,7 @@ const featuredSims: {
       "স্প্রিং ধ্রুবক k আর প্রসারণ x বদলাও — টান বল, সঞ্চিত শক্তি, ছেড়ে দিলে বেগ আর দোলনকাল সঙ্গে সঙ্গে বদলায়। x দ্বিগুণ করলে শক্তি কেন চার গুণ হয়, সেটা রিডআউটেই ধরা পড়ে — বোর্ডের সবচেয়ে চেনা স্প্রিং-ফাঁদ। প্রিসেটে বোর্ড MCQ আর বইয়ের উদাহরণ ৫.৯-এর মান বসানো আছে।",
     formula: "U = ½ k x²",
     href: `${CH5}#sim-spring`,
-    note: "অধ্যায় ৫ · নোট ৪-এর পাশে · ফ্রি ডেমোতে খোলা",
+    note: "অধ্যায় ৫ · নোট ৪-এর পাশে · পুরোটা ফ্রি",
     art: "spring",
   },
   {
@@ -133,7 +134,7 @@ const featuredSims: {
       "ছাদ থেকে বস্তু ছেড়ে দাও, তারপর যেকোনো উচ্চতায় থামিয়ে বিভব আর গতিশক্তির বার দুটো দেখো — মোট বার কখনো বদলায় না। KE কখন PE-এর ঠিক n গুণ হয়, সেই উচ্চতাটা লাল রেখা দিয়ে চিহ্নিত; আদি বেগ v₀ দিলে হিসাবটা কীভাবে বদলায় তাও দেখা যায়। CQ ৩-এর উদ্দীপকটাই এই সিম।",
     formula: "E = mgh + ½mv² = ধ্রুব",
     href: `${CH5}#sim-energy`,
-    note: "অধ্যায় ৫ · নোট ৫-এর পাশে · ফ্রি ডেমোতে খোলা",
+    note: "অধ্যায় ৫ · নোট ৫-এর পাশে · পুরোটা ফ্রি",
     art: "energy",
   },
   {
@@ -142,7 +143,7 @@ const featuredSims: {
       "স্প্রিংয়ে ঝোলানো ভর দুলতে থাকে — বিভব আর গতিশক্তির বার দুটো পালাক্রমে ভরে আর খালি হয়, যোগফল সবসময় E = ½kA²। k, m আর বিস্তার A বদলে দেখো কোনটা মোট শক্তি বদলায় আর কোনটা শুধু দোলনের গতি বদলায়।",
     formula: "E = ½kA²",
     href: `${CH5}#sim-shm`,
-    note: "অধ্যায় ৫ · নোট ৫-এর পাশে · ফ্রি ডেমোতে খোলা",
+    note: "অধ্যায় ৫ · নোট ৫-এর পাশে · পুরোটা ফ্রি",
     art: "shm",
   },
   {
@@ -151,7 +152,7 @@ const featuredSims: {
       "পাম্প মোডে ভর, উচ্চতা, সময় আর দক্ষতা বদলে ক্ষমতা বের করো; উল্টো হিসাবে মোটরের ক্ষমতা থেকে তোলা যায় এমন ভর বের হয়। ক্রেন মোডে ধ্রুব বেগে বোঝা উঠলে P = F·v সরাসরি মিলিয়ে দেখা যায়। ব্যাংকের পাম্প-প্রশ্নগুলোর প্রিসেট দেওয়া আছে।",
     formula: "P = W / t",
     href: `${CH5}#sim-power`,
-    note: "অধ্যায় ৫ · নোট ৭-এর পাশে · ফ্রি ডেমোতে খোলা",
+    note: "অধ্যায় ৫ · নোট ৭-এর পাশে · পুরোটা ফ্রি",
     art: "power",
   },
   {
@@ -210,6 +211,14 @@ const featuredSims: {
   },
 ];
 
+/* Roadmap — the real build order for the remaining 1st Paper chapters
+   (names taken from chapters1stPaper so they can never drift), then
+   Physics 2nd Paper. Order only: no dates, no promises beyond it. */
+const roadmapNos = [4, 8, 10, 7, 6, 9, 1];
+const roadmap = roadmapNos
+  .map((no) => chapters1stPaper.find((c) => c.no === no))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c));
+
 /* The 4-step anatomy of every sim page (SciSim pattern), one line each. */
 const howSteps = [
   {
@@ -266,14 +275,14 @@ export default function Home() {
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link href={CH5} className="lab-btn">
-            ডেমো চালাও
+            অধ্যায় ৫ খোলো
           </Link>
           <a href="#chapters" className="lab-btn-ghost">
             অধ্যায়ের তালিকা ↓
           </a>
         </div>
         <p className="mt-3 text-sm text-[#5b7a99]">
-          অধ্যায় ৫-এর ডেমো ফ্রি — প্রথমবার শুধু নাম, স্কুল আর মোবাইল
+          অধ্যায় ৫ পুরোটা ফ্রি — প্রথমবার শুধু নাম, স্কুল আর মোবাইল
           নম্বর।
         </p>
         <div
@@ -284,6 +293,10 @@ export default function Home() {
           <HomeSpringSim />
         </div>
       </section>
+
+      {/* 1B — YOUR PROGRESS (renders only when this device has real
+          Chapter 5 progress saved by the chapter's own tracker) */}
+      <HomeProgress />
 
       {/* 2 — BROWSE BY CHAPTER (PhET browse + topo.science rows) */}
       <section
@@ -308,7 +321,7 @@ export default function Home() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="lab-chip">অধ্যায় {bnDigits(c.no)}</span>
                   {c.status === "live" && (
-                    <span className="lab-chip">ফ্রি ডেমো · পুরোটা খোলা</span>
+                    <span className="lab-chip">পুরোটা ফ্রি · সম্পূর্ণ খোলা</span>
                   )}
                   {c.status === "premium" && (
                     <span className="lab-chip">প্রিভিউ খোলা</span>
@@ -378,6 +391,48 @@ export default function Home() {
               )}
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* 2C — ROADMAP: what comes next, in the planned build order.
+          No dates — just the order the work will actually happen in. */}
+      <section className="border-y border-[#d9e6f5] bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <p className="lab-label">রোডম্যাপ</p>
+          <h2 className="mt-2 text-2xl leading-snug sm:text-3xl">
+            এরপর যা আসছে
+          </h2>
+          <p className="mt-2 max-w-3xl leading-relaxed text-[#33506e]">
+            বাকি অধ্যায়গুলো এই ক্রমে তৈরি হচ্ছে — এটা আমাদের কাজের
+            পরিকল্পিত ক্রম, কোনো তারিখের প্রতিশ্রুতি নয়।
+          </p>
+          <ol className="mt-8 max-w-4xl border-t border-[#d9e6f5]">
+            {roadmap.map((c, i) => (
+              <li
+                key={c.no}
+                className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-[#d9e6f5] py-3"
+              >
+                <span className="mono font-semibold text-[#2563eb]">
+                  {bnDigits(i + 1)}
+                </span>
+                <span className="font-semibold">
+                  অধ্যায় {bnDigits(c.no)} · {c.name}
+                </span>
+                {i === 0 && (
+                  <span className="lab-chip">এরপরই আসছে</span>
+                )}
+              </li>
+            ))}
+            <li className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-[#d9e6f5] py-3">
+              <span className="mono font-semibold text-[#2563eb]">
+                {bnDigits(roadmap.length + 1)}
+              </span>
+              <span className="font-semibold">পদার্থবিজ্ঞান ২য় পত্র</span>
+              <span className="text-sm text-[#5b7a99]">
+                ১ম পত্রের সব অধ্যায় শেষ হলে
+              </span>
+            </li>
+          </ol>
         </div>
       </section>
 
@@ -595,7 +650,7 @@ export default function Home() {
             প্রথম সিমটা চালাতে লগইন লাগে না
           </h2>
           <p className="mt-3 max-w-2xl leading-relaxed text-white/85">
-            অধ্যায় ৫-এর পুরো ডেমোটা ফ্রি — নোট, পাঁচটি সিমুলেশন আর ৩৯১টি
+            অধ্যায় ৫ পুরোটাই ফ্রি — নোট, পাঁচটি সিমুলেশন আর ৩৯১টি
             প্রশ্নের ব্যাংকসহ। চালিয়ে দেখো, তারপর সিদ্ধান্ত নাও।
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -603,7 +658,7 @@ export default function Home() {
               href={CH5}
               className="inline-flex items-center rounded-md bg-white px-6 py-3 font-bold text-[#1d4ed8] hover:bg-[#eaf2fd]"
             >
-              ডেমো চালাও
+              অধ্যায় ৫ খোলো
             </Link>
             <p className="text-white/85">
               প্রশ্ন থাকলে WhatsApp:{" "}

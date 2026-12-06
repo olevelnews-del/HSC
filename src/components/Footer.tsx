@@ -51,7 +51,7 @@ export default function Footer() {
             </li>
             <li>
               <Link href="/demo" className="hover:text-mustard">
-                ফ্রি ডেমো
+                অধ্যায় ৫ — পুরোটা ফ্রি
               </Link>
             </li>
             <li>

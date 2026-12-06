@@ -60,7 +60,7 @@ export default function PhysicsPage() {
         no="০১"
         label="পদার্থবিজ্ঞান"
         title="পদার্থবিজ্ঞান — অধ্যায়সমূহ"
-        sub="আমাদের লক্ষ্য প্রতিটি অধ্যায়ে একই অভিজ্ঞতা: পাঠ্যবইয়ের ধারণা, পাশাপাশি তার simulation, সংযুক্ত CQ প্রশ্ন ও ধাপে ধাপে সমাধান — সহজ ভাষায়, যাতে নিজে পড়েই শিখতে পারো। অধ্যায় ৫ পূর্ণাঙ্গ ফ্রি ডেমো হিসেবে খোলা; অধ্যায় ২ (ভেক্টর) ও অধ্যায় ৩ (গতিবিদ্যা) তৈরি — প্রিভিউ খোলা, বাকিটা প্রিমিয়াম। প্রাসের গতির সিমুলেশনটির আসল বাড়ি অধ্যায় ৩ — হোম পেজে তার একটি ডেমো রূপও আছে।"
+        sub="আমাদের লক্ষ্য প্রতিটি অধ্যায়ে একই অভিজ্ঞতা: পাঠ্যবইয়ের ধারণা, পাশাপাশি তার simulation, সংযুক্ত CQ প্রশ্ন ও ধাপে ধাপে সমাধান — সহজ ভাষায়, যাতে নিজে পড়েই শিখতে পারো। অধ্যায় ৫ পুরোটা ফ্রি, সম্পূর্ণ খোলা; অধ্যায় ২ (ভেক্টর) ও অধ্যায় ৩ (গতিবিদ্যা) তৈরি — প্রিভিউ খোলা, বাকিটা প্রিমিয়াম। প্রাসের গতির সিমুলেশনটির আসল বাড়ি অধ্যায় ৩ — হোম পেজে তার একটি ডেমো রূপও আছে।"
       />
 
       <h3 className="mt-12 font-display text-xl">পদার্থবিজ্ঞান ১ম পত্র</h3>
@@ -79,7 +79,7 @@ export default function PhysicsPage() {
               {c.name}
               {c.demo && (
                 <span className="mt-0.5 block text-sm font-normal text-navy/60">
-                  পূর্ণাঙ্গ ডেমো অধ্যায় ·{" "}
+                  পুরোটা ফ্রি অধ্যায় ·{" "}
                   <span className="mono">পৃষ্ঠা ৩৩৭–৪০৮</span>
                 </span>
               )}
@@ -114,16 +114,16 @@ export default function PhysicsPage() {
         ))}
       </div>
 
-      {/* Demo chapter panel — the page's one ink block */}
+      {/* Free chapter panel — the page's one ink block */}
       <div className="mt-12 border border-ink bg-navy p-6 text-cream sm:p-8">
         <p className="text-sm font-semibold text-mustard">
-          ডেমো অধ্যায় · অধ্যায় ৫
+          পুরোটা ফ্রি · অধ্যায় ৫
         </p>
         <h3 className="mt-2 font-display text-2xl leading-snug">
-          কাজ, ক্ষমতা ও শক্তি (Work, Power & Energy) — পূর্ণাঙ্গ ডেমো এখন লাইভ
+          কাজ, ক্ষমতা ও শক্তি (Work, Power & Energy) — পুরোটা ফ্রি, এখন লাইভ
         </h3>
         <p className="mt-3 max-w-3xl leading-relaxed text-cream/85">
-          এই অধ্যায়টিই Kinetics-এর পূর্ণাঙ্গ ডেমো: অধ্যায়ের notes, প্রতিটি ধারণার পাশে
+          এই অধ্যায়টিই Kinetics-এর পুরোটা ফ্রি অধ্যায়: অধ্যায়ের notes, প্রতিটি ধারণার পাশে
           তার simulation, আর অধ্যায় শেষে CQ ও MCQ অনুশীলন — যাতে অধ্যায় শেষ করে
           বোর্ড-ধাঁচের প্রশ্ন নিজে সমাধান করার আত্মবিশ্বাস ও পদ্ধতি দুটোই তৈরি হয়।
           অধ্যায়ের মূল বিষয়গুলো:
@@ -143,7 +143,7 @@ export default function PhysicsPage() {
           href="/physics/work-power-energy"
           className="mt-6 inline-block rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
         >
-          ডেমো অধ্যায়টি খোলো
+          অধ্যায় ৫ খোলো
         </Link>
       </div>
 

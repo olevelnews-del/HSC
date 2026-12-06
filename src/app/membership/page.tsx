@@ -38,6 +38,58 @@ const chapterContents: Record<number, string> = {
   5: chapter5Contents,
 };
 
+/* ফ্রি বনাম মেম্বারশিপ — every row states only what the site does
+   today: Chapter 5 is fully open; Chapters 2 and 3 show their intro
+   and first note as a preview and open fully with membership; new
+   chapters published inside the 2-year access window join the same
+   membership. Nothing unbuilt (no PDF export, no offline mode, no
+   teacher Q&A) is promised anywhere in this table. */
+const compareRows: { item: string; free: string; paid: string }[] = [
+  {
+    item: "অধ্যায় ৫ — নোট, Formula Lab ও ৫টি সিমুলেশন",
+    free: "✓ পুরোটা",
+    paid: "✓ পুরোটা",
+  },
+  {
+    item: "অধ্যায় ৫ — ৩৯১টি প্রশ্নের ব্যাংক ও উত্তর-সিম",
+    free: "✓ পুরোটা",
+    paid: "✓ পুরোটা",
+  },
+  {
+    item: "অধ্যায় ৫ — অধ্যায় টেস্ট ও ফটো কার্ড",
+    free: "✓",
+    paid: "✓",
+  },
+  {
+    item: "অধ্যায় ২ ও ৩ — ভূমিকা ও প্রথম নোটের প্রিভিউ",
+    free: "✓",
+    paid: "✓",
+  },
+  {
+    item: "অধ্যায় ২ ও ৩ — বাকি নোট, সব সিমুলেশন, CQ ও MCQ",
+    free: "—",
+    paid: "✓ পুরোটা",
+  },
+  {
+    item: "সিমুলেশন লাইব্রেরি — তালিকা ও বর্ণনা",
+    free: "✓",
+    paid: "✓",
+  },
+  {
+    item: "অ্যাক্সেসের ২ বছরে প্রকাশিত নতুন অধ্যায়",
+    free: "—",
+    paid: "✓ একই অ্যাক্সেসে",
+  },
+];
+
+/* Compact roadmap — the planned build order (names from chapters.ts),
+   then Physics 2nd Paper. Order only, no dates. */
+const roadmapShort = [4, 8, 10, 7, 6, 9, 1]
+  .map((no) => chapters1stPaper.find((c) => c.no === no))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c))
+  .map((c) => `অধ্যায় ${bnDigits(c.no)} (${c.name})`)
+  .join(" → ");
+
 const membershipFaqs = [
   {
     q: "মেম্বারশিপে কী কী থাকছে?",
@@ -109,7 +161,7 @@ export default function MembershipPage() {
           href="/physics/work-power-energy"
           className="font-semibold text-mustard-deep underline underline-offset-4"
         >
-          ফ্রি ডেমো দেখো →
+          অধ্যায় ৫ — পুরোটা ফ্রি দেখো →
         </Link>
       </div>
 
@@ -210,11 +262,61 @@ export default function MembershipPage() {
         </div>
       </div>
 
-      {/* ০৪ — Free demo */}
+      {/* ০৪ — Free vs membership, side by side */}
+      <div className="mt-16">
+        <SectionTitle
+          no="০৪"
+          label="তুলনা"
+          title="ফ্রি বনাম মেম্বারশিপ — পাশাপাশি দেখো"
+        />
+        <div className="mt-6 max-w-4xl overflow-x-auto border border-line bg-white">
+          <table className="w-full min-w-[540px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-line bg-cream-2">
+                <th scope="col" className="px-4 py-3 font-bold">
+                  কী পাচ্ছ
+                </th>
+                <th scope="col" className="px-4 py-3 font-bold">
+                  ফ্রি
+                </th>
+                <th scope="col" className="px-4 py-3 font-bold">
+                  মেম্বারশিপ
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {compareRows.map((r) => (
+                <tr key={r.item} className="border-b border-line last:border-b-0">
+                  <td className="px-4 py-3 leading-relaxed">{r.item}</td>
+                  <td className="px-4 py-3 font-semibold whitespace-nowrap">
+                    {r.free === "—" ? (
+                      <span className="text-navy/40">—</span>
+                    ) : (
+                      r.free
+                    )}
+                  </td>
+                  <td className="px-4 py-3 font-semibold whitespace-nowrap text-mustard-deep">
+                    {r.paid}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 max-w-4xl text-sm leading-relaxed text-navy/65">
+          এখন তৈরি অধ্যায় ২, ৩ ও ৫ — মেম্বারশিপে এই তিনটিরই পুরো
+          অ্যাক্সেস। বাকি অধ্যায় প্রকাশিত হলে সেগুলোও একই মেম্বারশিপে
+          যোগ হবে।
+        </p>
+      </div>
+
+      {/* ০৫ — Chapter 5, fully free */}
       <div className="mt-16 border border-line bg-white p-6 sm:p-8">
-        <p className="text-sm font-bold text-mustard-deep">ফ্রি ডেমো · ৳০</p>
+        <p className="text-sm font-bold text-mustard-deep">
+          অধ্যায় ৫ · পুরোটা ফ্রি · ৳০
+        </p>
         <h3 className="font-display mt-2 text-2xl leading-snug">
-          আগে ফ্রি ডেমো দেখো
+          আগে অধ্যায় ৫ পুরোটা ফ্রি দেখো
         </h3>
         <p className="mt-2 max-w-2xl leading-relaxed text-navy/75">
           অধ্যায় ৫ — কাজ, শক্তি ও ক্ষমতা সম্পূর্ণ ফ্রি: নোট, Formula Lab,
@@ -224,14 +326,14 @@ export default function MembershipPage() {
           href="/physics/work-power-energy"
           className="mt-5 inline-block rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
         >
-          ফ্রি ডেমো শুরু করো
+          অধ্যায় ৫ খোলো
         </Link>
       </div>
 
-      {/* ০৫ — Chapters */}
+      {/* ০৬ — Chapters */}
       <div className="mt-16">
         <SectionTitle
-          no="০৫"
+          no="০৬"
           label="অধ্যায়সমূহ"
           title="পদার্থবিজ্ঞান ১ম পত্র — অধ্যায়ের তালিকা"
         />
@@ -260,18 +362,24 @@ export default function MembershipPage() {
                 {c.status === "coming"
                   ? "শীঘ্রই আসছে"
                   : c.status === "live"
-                    ? "ফ্রি ডেমো"
+                    ? "পুরোটা ফ্রি"
                     : "মেম্বারশিপে"}
               </span>
             </div>
           ))}
         </div>
+        <p className="mt-5 max-w-4xl border border-line bg-cream-2 px-5 py-4 text-sm leading-relaxed text-navy/80">
+          <b>এরপর যা আসছে</b> — বাকি অধ্যায়গুলো এই ক্রমে তৈরি হচ্ছে:{" "}
+          {roadmapShort} → পদার্থবিজ্ঞান ২য় পত্র। এটা কাজের পরিকল্পিত
+          ক্রম; মেম্বারশিপের মেয়াদে প্রকাশিত প্রতিটি অধ্যায় একই
+          অ্যাক্সেসে পাওয়া যাবে।
+        </p>
       </div>
 
-      {/* ০৬ — How to buy */}
+      {/* ০৭ — How to buy */}
       <div id="how-to-buy" className="mt-16 scroll-mt-24">
         <SectionTitle
-          no="০৬"
+          no="০৭"
           label="কীভাবে কিনবে"
           title="কেনা হয় WhatsApp-এ — তিনটি ধাপে"
         />
@@ -306,9 +414,9 @@ export default function MembershipPage() {
         </ol>
       </div>
 
-      {/* ০৭ — FAQ */}
+      {/* ০৮ — FAQ */}
       <div className="mt-16">
-        <SectionTitle no="০৭" label="জিজ্ঞাসা" title="সাধারণ জিজ্ঞাসা" />
+        <SectionTitle no="০৮" label="জিজ্ঞাসা" title="সাধারণ জিজ্ঞাসা" />
         <div className="mt-2 max-w-4xl">
           <FaqRows items={membershipFaqs} />
         </div>

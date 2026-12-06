@@ -29,6 +29,27 @@ const partLabels: [string, string][] = [
 ];
 const optLabels = ["ক", "খ", "গ", "ঘ", "ঙ"];
 
+/* English search aliases per topic id, so an English query ("spring",
+   "incline") finds the Bangla-tagged questions too. Used only to build
+   the card's data-search haystack for BankSearch. */
+const topicAliases: Record<string, string> = {
+  work: "work force displacement angle",
+  "net-work": "net work work-energy theorem",
+  kinetic: "kinetic energy momentum",
+  spring: "spring constant energy",
+  potential: "potential energy conservation",
+  incline: "incline inclined plane friction",
+  power: "power efficiency watt",
+  conservative: "conservative force",
+};
+
+const typeWords: Record<BankItem["type"], string> = {
+  cq: "cq সৃজনশীল",
+  mcq: "mcq বহুনির্বাচনি",
+  short: "সংক্ষিপ্ত জ্ঞানমূলক অনুধাবনমূলক",
+  math: "গাণিতিক সমস্যা math",
+};
+
 export default function BankCard({
   q,
   index,
@@ -41,8 +62,28 @@ export default function BankCard({
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
   const extraTopicLinks = topics.filter((t) => t.href !== q.related.href);
 
+  /* Haystack for the bank search (BankSearch): question text, CQ parts,
+     MCQ options, the item's title, its source/board label, its group and
+     every tagged topic's name + id + English aliases. */
+  const searchText = [
+    q.question,
+    q.parts ? Object.values(q.parts).join(" ") : "",
+    q.options?.join(" ") ?? "",
+    q.topic,
+    q.provenance ?? "",
+    q.group,
+    typeWords[q.type],
+    topics
+      .map((t) => `${t.name} ${t.label} ${t.id} ${topicAliases[t.id] ?? ""}`)
+      .join(" "),
+  ].join(" ");
+
   return (
-    <article className="border border-line bg-white p-5 sm:p-6">
+    <article
+      data-bank-card=""
+      data-search={searchText}
+      className="border border-line bg-white p-5 sm:p-6"
+    >
       <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
         <span className="mono font-bold text-navy/50">
           {bnDigits(index + 1)}.

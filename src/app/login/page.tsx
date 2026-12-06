@@ -132,7 +132,7 @@ export default function LoginPage() {
               href="/demo"
               className="font-semibold text-mustard-deep underline underline-offset-4"
             >
-              ফ্রি ডেমো
+              অধ্যায় ৫ — পুরোটা ফ্রি
             </Link>{" "}
             ব্যবহার করে দেখো — লগইন লাগবে না, প্রথমবার শুধু নাম, স্কুল আর
             মোবাইল নম্বরটা দিলেই অধ্যায়টা খুলে যাবে।

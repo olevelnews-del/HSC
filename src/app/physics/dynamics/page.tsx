@@ -74,7 +74,7 @@ export default function DynamicsPage() {
           href="/physics/work-power-energy"
           className="font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
         >
-          অধ্যায় ৫-এর ফ্রি ডেমো
+          অধ্যায় ৫ — পুরোটা ফ্রি
         </Link>{" "}
         সবসময় সবার জন্য খোলা আছে।
       </p>
@@ -650,10 +650,10 @@ export default function DynamicsPage() {
       {/* End block */}
       <div className="mt-12 rounded-md border border-ink bg-navy p-6 text-cream sm:p-8">
         <p className="text-sm font-semibold text-mustard">
-          পরের ধাপ · ফ্রি ডেমো অধ্যায়
+          পরের ধাপ · অধ্যায় ৫ (পুরোটা ফ্রি)
         </p>
         <h3 className="mt-2 text-xl font-bold">
-          গতির হিসাব শেখা হলো — এবার শক্তির হিসাবটা ফ্রি ডেমোতে দেখো
+          গতির হিসাব শেখা হলো — এবার শক্তির হিসাবটা পুরোটা ফ্রি অধ্যায় ৫-এ দেখো
         </h3>
         <p className="mt-2 max-w-2xl text-cream/85">
           অধ্যায় ৫ (কাজ, শক্তি ও ক্ষমতা) পুরোটাই সবার জন্য খোলা — ৮টি নোট,
@@ -665,7 +665,7 @@ export default function DynamicsPage() {
             href="/physics/work-power-energy"
             className="rounded-md bg-mustard px-5 py-2.5 font-bold text-navy hover:bg-mustard-2"
           >
-            ফ্রি ডেমো অধ্যায়টি খোলো
+            অধ্যায় ৫ খোলো
           </Link>
           <Link
             href="/physics"

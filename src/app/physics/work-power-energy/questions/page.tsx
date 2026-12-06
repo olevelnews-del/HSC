@@ -8,6 +8,7 @@ import {
 } from "@/lib/questionbank";
 import { bnDigits } from "@/lib/chapters";
 import BankCard from "@/components/BankCard";
+import BankSearch from "@/components/BankSearch";
 
 export const metadata: Metadata = {
   title: "প্রশ্ন ব্যাংক — কাজ, শক্তি ও ক্ষমতা — Kinetics",
@@ -77,9 +78,19 @@ export default function QuestionBankPage() {
         </Link>
       </p>
 
+      <div id="bank-root">
+      {/* Live search over the rendered cards (BankSearch filters the
+          groups below in place). */}
+      <div className="mt-8 max-w-4xl">
+        <BankSearch total={total} />
+      </div>
+
       {/* Index by topic — every question was analysed individually and
           tagged with ALL topics it tests, so topic counts overlap. */}
-      <nav className="mt-8 max-w-4xl border border-line bg-white px-5 py-4">
+      <nav
+        data-hide-on-search=""
+        className="mt-8 max-w-4xl border border-line bg-white px-5 py-4"
+      >
         <p className="font-display text-lg">টপিক ধরে প্রশ্ন — কোন টপিকে কত প্রশ্ন</p>
         <p className="mt-1 text-sm leading-relaxed text-navy/70">
           প্রতিটি প্রশ্ন আলাদা করে পড়ে দেখা হয়েছে — প্রশ্নটা যেসব টপিক
@@ -106,7 +117,10 @@ export default function QuestionBankPage() {
       </nav>
 
       {/* Index by group with real counts */}
-      <nav className="mt-6 max-w-4xl border border-line bg-white px-5 py-4">
+      <nav
+        data-hide-on-search=""
+        className="mt-6 max-w-4xl border border-line bg-white px-5 py-4"
+      >
         <p className="font-display text-lg">সূচি — কোন অংশে কত প্রশ্ন</p>
         <div className="mt-2">
           {byGroup.map((g) => (
@@ -129,14 +143,23 @@ export default function QuestionBankPage() {
       </nav>
 
       {byGroup.map((g) => (
-        <div key={g.name} id={groupIds[g.gi]} className="mt-14 scroll-mt-24">
+        <div
+          key={g.name}
+          id={groupIds[g.gi]}
+          data-bank-group=""
+          className="mt-14 scroll-mt-24"
+        >
           {/* legacy positional anchor, kept so older #bank-N links still land */}
           <span id={`bank-${g.gi}`} className="block h-0 scroll-mt-24" />
           <h2 className="text-2xl sm:text-3xl">
             {g.name}{" "}
             <span className="mono text-lg text-navy/50">
               ({bnDigits(g.items.length)}টি)
-            </span>
+            </span>{" "}
+            <span
+              data-group-found=""
+              className="text-base font-semibold text-mustard-deep"
+            />
           </h2>
           <p className="mt-1 max-w-3xl leading-relaxed text-navy/75">
             {g.blurb}
@@ -161,6 +184,7 @@ export default function QuestionBankPage() {
             অধ্যায়ের নোটে ফিরে যাও →
           </Link>
         </p>
+      </div>
       </div>
     </section>
   );

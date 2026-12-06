@@ -6,7 +6,7 @@ import { LockMark } from "@/components/LockedContent";
  * অধ্যায়-মেনু — পুরো ১ম পত্রের অধ্যায় তালিকা, অধ্যায় পেজে বসে।
  * একই তালিকা (src/lib/chapters.ts) থেকে আসে, তাই /physics আর
  * /simulations-এর সঙ্গে কখনো অমিল হবে না।
- * অবস্থা: অধ্যায় ৫ = ফ্রি ডেমো (খোলা) · অধ্যায় ২ ও ৩ = প্রিমিয়াম
+ * অবস্থা: অধ্যায় ৫ = পুরোটা ফ্রি (খোলা) · অধ্যায় ২ ও ৩ = প্রিমিয়াম
  * (পেজ আছে, মেম্বারশিপে খুলবে) · বাকি = শীঘ্রই আসছে।
  */
 export default function ChapterMenu({ current }: { current: number }) {
@@ -29,7 +29,7 @@ export default function ChapterMenu({ current }: { current: number }) {
               </span>
               {c.status === "live" ? (
                 <span className="shrink-0 text-xs font-semibold text-mustard-deep">
-                  ফ্রি ডেমো · খোলা
+                  পুরোটা ফ্রি · খোলা
                 </span>
               ) : c.status === "premium" ? (
                 <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-navy/65">
@@ -56,7 +56,7 @@ export default function ChapterMenu({ current }: { current: number }) {
         })}
       </div>
       <p className="mt-3 text-sm leading-relaxed text-navy/70">
-        অধ্যায় ৫ সবার জন্য খোলা ডেমো। অধ্যায় ২ ও ৩ তৈরি — ভূমিকা ও প্রথম
+        অধ্যায় ৫ পুরোটা ফ্রি, সবার জন্য খোলা। অধ্যায় ২ ও ৩ তৈরি — ভূমিকা ও প্রথম
         নোট প্রিভিউ হিসেবে খোলা, বাকিটা মেম্বারশিপে খুলবে।
       </p>
     </nav>

@@ -127,7 +127,7 @@ Defined in `globals.css` and used across pages:
 - `.lab-btn` — primary action: solid science blue, white text.
 - `.lab-btn-ghost` — secondary action: white panel, blue text and border.
 - `.lab-chip` / `.lab-chip-muted` — small status chips with real information
-  (ফ্রি ডেমো, শীঘ্রই আসছে …).
+  (পুরোটা ফ্রি, শীঘ্রই আসছে …).
 - `.lab-label` — small blue section label.
 - `.annot` — the teacher's margin note: red pen, italic, ≤ 2° rotation.
   The one surviving guidebook gesture, kept because red *means* the teacher.

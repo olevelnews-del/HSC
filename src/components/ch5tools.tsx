@@ -17,12 +17,13 @@ import {
   type PhotoCardSpec,
 } from "@/lib/photocard";
 import { postStudentLead, upsertChapterProgress } from "@/lib/supabase";
+import { CH5_SEEN_KEY } from "@/lib/ch5progress";
 
 /* ------------------------------------------------------------------ */
 /* Shared storage keys (all on-device only until Supabase lands).      */
 /* ------------------------------------------------------------------ */
 export const VISITOR_KEY = "kinetics-ch5-visitor";
-const SEEN_KEY = "kinetics-ch5-sections-seen";
+const SEEN_KEY = CH5_SEEN_KEY;
 const HIGHLIGHT_KEY = "kinetics-ch5-highlights";
 const LINKS_KEY = "kinetics-ch5-saved-links";
 const noteKey = (id: string) => `kinetics-ch5-mynote-${id}`;
@@ -203,7 +204,7 @@ export function ChapterGate({ children }: { children: ReactNode }) {
             ) : (
               <>
                 <p className="text-sm font-semibold text-mustard-deep">
-                  ফ্রি ডেমো অধ্যায় · একবারই লাগবে
+                  অধ্যায় ৫ · পুরোটা ফ্রি · একবারই লাগবে
                 </p>
                 <h2 className="mt-1 text-xl font-bold leading-snug">
                   অধ্যায়টা খোলার আগে নিজের পরিচয়টা দাও

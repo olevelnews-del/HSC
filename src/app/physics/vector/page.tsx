@@ -76,7 +76,7 @@ export default function VectorPage() {
           href="/physics/work-power-energy"
           className="font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
         >
-          অধ্যায় ৫-এর ফ্রি ডেমো
+          অধ্যায় ৫ — পুরোটা ফ্রি
         </Link>{" "}
         সবসময় সবার জন্য খোলা আছে।
       </p>
@@ -667,7 +667,7 @@ export default function VectorPage() {
       {/* End block */}
       <div className="mt-12 rounded-md border border-ink bg-navy p-6 text-cream sm:p-8">
         <p className="text-sm font-semibold text-mustard">
-          পরের ধাপ · অধ্যায় ৩ (প্রিমিয়াম) ও ফ্রি ডেমো অধ্যায়
+          পরের ধাপ · অধ্যায় ৩ (প্রিমিয়াম) ও অধ্যায় ৫ (পুরোটা ফ্রি)
         </p>
         <h3 className="mt-2 text-xl font-bold">
           ভেক্টরের হাতিয়ার তৈরি — এবার গতির গল্পে এগুলোই লাগবে
@@ -675,7 +675,7 @@ export default function VectorPage() {
         <p className="mt-2 max-w-2xl text-cream/85">
           অধ্যায় ৩ (গতিবিদ্যা)-তে উপাংশ, লব্ধি আর আপেক্ষিক বেগ দিয়েই প্রাস
           আর নদী-নৌকার বড় হিসাবগুলো হয়। আর অধ্যায় ৫ (কাজ, শক্তি ও ক্ষমতা)
-          পুরোটাই সবার জন্য খোলা ফ্রি ডেমো — ডট গুণনের কাজের ধারণাটা ওখানেই
+          পুরোটাই সবার জন্য ফ্রি খোলা — ডট গুণনের কাজের ধারণাটা ওখানেই
           পূর্ণ রূপ পায়।
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
@@ -689,7 +689,7 @@ export default function VectorPage() {
             href="/physics/work-power-energy"
             className="rounded-md border border-cream/50 px-5 py-2.5 font-semibold hover:border-mustard hover:text-mustard"
           >
-            ফ্রি ডেমো অধ্যায়টি খোলো
+            অধ্যায় ৫ খোলো
           </Link>
         </div>
       </div>
