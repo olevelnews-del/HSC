@@ -1,176 +1,345 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SectionTitle } from "@/components/Sections";
-import LockedContent from "@/components/LockedContent";
+import { FaqRows, SectionTitle } from "@/components/Sections";
+import {
+  bnDigits,
+  chapter2Contents,
+  chapter3Contents,
+  chapter5Contents,
+  chapters1stPaper,
+} from "@/lib/chapters";
 
 export const metadata: Metadata = { title: "মেম্বারশিপ — Kinetics" };
 
-const methods = [
-  "bKash",
-  "Nagad",
-  "Rocket",
-  "Upay",
-  "Visa",
-  "Mastercard",
-  "ব্যাংক ট্রান্সফার (Bank Transfer)",
-];
+const WHATSAPP_URL = "https://wa.me/8801616200174";
+const WHATSAPP_DISPLAY = "01616200174";
 
-const freeFeatures = [
-  "নির্বাচিত সিমুলেশন",
-  "CQ Decoding ডেমো",
-  "নিজে পরীক্ষা করে দেখার সুযোগ",
-];
-
-const memberFeatures = [
-  "বর্তমানে লাইভ: পদার্থবিজ্ঞান অধ্যায় ৫-এর পূর্ণাঙ্গ notes, Formula Lab ও সিমুলেশন",
+/* যা যা পাচ্ছ — fragments only, real items only. */
+const included = [
+  "অধ্যায়ভিত্তিক নোট ও Formula Lab",
+  "প্রতিটি ধারণার পাশে ইন্টার‌্যাক্টিভ সিমুলেশন",
   "CQ অনুশীলন — উদ্দীপক, প্রশ্ন ও ধাপে ধাপে সমাধান",
-  "MCQ অনুশীলন",
-  "বোর্ড-প্যাটার্ন প্রশ্নের সমাধান ও অনুশীলন",
-  "নতুন অধ্যায় ও বিষয় যুক্ত হলে সেগুলোও এই একই মেম্বারশিপে পাওয়া যাবে",
+  "MCQ অনুশীলন ও প্রশ্ন ব্যাংক",
+  "নতুন অধ্যায় প্রকাশ হলেই একই মেম্বারশিপে",
+  "২ বছরের অ্যাক্সেস",
+  "মোবাইল ও কম্পিউটারে ব্যবহার",
 ];
+
+const individualIncludes = [
+  "সব অধ্যায়ের নোট, Formula Lab ও সিমুলেশন",
+  "CQ ও MCQ অনুশীলন, প্রশ্ন ব্যাংক",
+  "নতুন অধ্যায় প্রকাশ হলেই অ্যাক্সেস",
+  "২ বছরের অ্যাক্সেস",
+];
+
+const chapterContents: Record<number, string> = {
+  2: chapter2Contents,
+  3: chapter3Contents,
+  5: chapter5Contents,
+};
+
+const membershipFaqs = [
+  {
+    q: "মেম্বারশিপে কী কী থাকছে?",
+    a: "তৈরি হওয়া সব অধ্যায়ের নোট, Formula Lab, ইন্টার‌্যাক্টিভ সিমুলেশন, CQ ও MCQ অনুশীলন আর প্রশ্ন ব্যাংক। মেয়াদের মধ্যে নতুন অধ্যায় প্রকাশ হলেও একই মেম্বারশিপে পাওয়া যাবে।",
+  },
+  {
+    q: "অ্যাক্সেস কতদিন থাকবে?",
+    a: "পেমেন্টের দিন থেকে ২ বছর।",
+  },
+  {
+    q: "পেমেন্ট কীভাবে করব?",
+    a: "WhatsApp-এ মেসেজ পাঠালেই হবে — bKash বা Nagad-এ পেমেন্টের নম্বর ও নির্দেশনা ওখানেই জানিয়ে দেওয়া হবে। পেমেন্ট নিশ্চিত হলে অ্যাক্সেস চালু হয়।",
+  },
+  {
+    q: "গ্রুপে বন্ধুদের কীভাবে যোগ করব?",
+    a: "কেনার সময় ৫ জনের নাম ও মোবাইল নম্বর WhatsApp-এ পাঠালেই প্রত্যেকের নিজের অ্যাকাউন্টে অ্যাক্সেস চালু হয়ে যাবে।",
+  },
+  {
+    q: "উপহার কীভাবে পাঠাব?",
+    a: "যার জন্য কিনছ, তার নাম ও মোবাইল নম্বর WhatsApp-এ জানালেই তার অ্যাকাউন্টে মেম্বারশিপ চালু হয়ে যাবে।",
+  },
+  {
+    q: "ডিসেম্বর অফারের পর দাম কত হবে?",
+    a: "নিয়মিত দাম ৳১,২০০।",
+  },
+  {
+    q: "নতুন অধ্যায় যোগ হলে কি আবার কিনতে হবে?",
+    a: "না। মেম্বারশিপের মেয়াদের মধ্যে প্রকাশিত প্রতিটি নতুন অধ্যায় একই অ্যাক্সেসে পাওয়া যাবে।",
+  },
+  {
+    q: "কোন ডিভাইসে ব্যবহার করা যাবে?",
+    a: "মোবাইল ও কম্পিউটার — দুটোতেই।",
+  },
+];
+
+function CheckItem({ children, dark }: { children: string; dark?: boolean }) {
+  return (
+    <li
+      className={`flex gap-2.5 border-t py-2.5 text-sm leading-relaxed ${
+        dark ? "border-cream/15 text-cream/90" : "border-line text-navy/80"
+      }`}
+    >
+      <span className="font-bold text-mustard-deep" aria-hidden>
+        ✓
+      </span>
+      <span>{children}</span>
+    </li>
+  );
+}
 
 export default function MembershipPage() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-12">
+      {/* ০১ — Hero */}
       <SectionTitle
         no="০১"
         label="মেম্বারশিপ"
-        title="এবার পুরো অধ্যায় ধরে অনুশীলন করো।"
-        sub="একটা সিমুলেশন দিয়ে শুরু করো। ভালো লাগলে মেম্বারশিপ নাও।"
+        title="পদার্থবিজ্ঞানের প্রতিটা ধারণা, চোখে দেখে বুঝো।"
+        sub="HSC পদার্থবিজ্ঞান ১ম পত্র — নোটের পাশে ইন্টার‌্যাক্টিভ সিমুলেশন, CQ ও MCQ অনুশীলন।"
       />
-
-      <div className="mt-10 grid gap-6 lg:grid-cols-12">
-        {/* Free Demo — the smaller, plain column */}
-        <div className="flex flex-col border border-line bg-white p-6 lg:col-span-4">
-          <h3 className="font-display text-xl">Free Demo</h3>
-          <p className="mono mt-3 text-3xl font-semibold">৳০</p>
-          <ul className="mt-5 flex-1">
-            {freeFeatures.map((f) => (
-              <li
-                key={f}
-                className="border-t border-line py-2.5 text-sm leading-relaxed text-navy/80"
-              >
-                {f}
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/demo"
-            className="mt-6 border border-line bg-cream-2 px-5 py-2.5 text-center font-bold hover:bg-mustard"
-          >
-            ফ্রি ডেমো চালাও
-          </Link>
-        </div>
-
-        {/* Full access — one-time, the wide ink panel */}
-        <div className="flex flex-col border border-ink bg-navy text-cream lg:col-span-8">
-          <p className="bg-mustard px-6 py-2.5 text-sm font-bold text-navy">
-            স্বাধীনতার মাস উপলক্ষে — পুরো ডিসেম্বর জুড়ে এই অফার
-          </p>
-          <div className="flex flex-1 flex-col p-6 sm:p-8">
-            <h3 className="font-display text-xl">Kinetics মেম্বারশিপ</h3>
-            <p className="mt-3 flex flex-wrap items-baseline gap-x-4">
-              <span className="mono text-lg text-cream/60 line-through">
-                ৳১,২০০
-              </span>
-              <span className="mono text-4xl font-semibold text-mustard">
-                ৳১৯৯
-              </span>
-              <span className="text-sm font-semibold">
-                এককালীন পেমেন্ট — মাসে মাসে নয়
-              </span>
-            </p>
-            <ul className="mt-6 flex-1 sm:columns-2 sm:gap-10">
-              {memberFeatures.map((f) => (
-                <li
-                  key={f}
-                  className="border-t border-cream/15 py-2.5 text-sm leading-relaxed text-cream/90"
-                >
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <p className="annot mt-4 text-lg">
-              পুরো ডিসেম্বরই এই দামে পাওয়া যাবে →
-            </p>
-            <Link
-              href="/contact"
-              className="mt-4 rounded-md bg-mustard px-5 py-3 text-center font-bold text-navy hover:bg-mustard-deep hover:text-cream"
-            >
-              মেম্বারশিপ নিতে যোগাযোগ করো
-            </Link>
-            <p className="mt-3 text-sm leading-relaxed text-cream/70">
-              অনলাইন পেমেন্ট এখনো সক্রিয় হয়নি — আপাতত WhatsApp-এ যোগাযোগ করলেই
-              মেম্বারশিপ নেওয়া যাবে।
-            </p>
-          </div>
-        </div>
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <a
+          href="#plans"
+          className="rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
+        >
+          মেম্বারশিপ নাও
+        </a>
+        <Link
+          href="/physics/work-power-energy"
+          className="font-semibold text-mustard-deep underline underline-offset-4"
+        >
+          ফ্রি ডেমো দেখো →
+        </Link>
       </div>
 
-      {/* What membership unlocks — and what it does not */}
-      <div className="mt-12 max-w-4xl border-t-2 border-ink pt-8">
-        <h3 className="font-display text-xl">মেম্বারশিপ নিলে কী খুলবে</h3>
-        <ul className="mt-4 max-w-3xl">
-          {[
-            "নতুন অধ্যায় প্রকাশের সঙ্গে সঙ্গে তার পুরো নোট, Formula Lab, সিমুলেশন আর প্রশ্ন ব্যাংক — একই মেম্বারশিপে, বাড়তি খরচ ছাড়া।",
-            "অধ্যায় ৫ (ডেমো) সবসময় সবার জন্য খোলা থাকবে — মেম্বারশিপ ছাড়াও।",
-          ].map((f) => (
-            <li
-              key={f}
-              className="border-t border-line py-2.5 text-sm leading-relaxed text-navy/80"
-            >
-              {f}
-            </li>
+      {/* ০২ — যা যা পাচ্ছ */}
+      <div className="mt-16">
+        <SectionTitle no="০২" label="যা যা পাচ্ছ" title="মেম্বারশিপে যা যা থাকছে" />
+        <ul className="mt-6 max-w-4xl sm:columns-2 sm:gap-10">
+          {included.map((f) => (
+            <CheckItem key={f}>{f}</CheckItem>
           ))}
         </ul>
-        <p className="annot mt-4 text-lg">
-          যা মেম্বারশিপ করে না: "কমন" প্রশ্নের গ্যারান্টি দেয় না, পরীক্ষার
-          ফলাফলের প্রতিশ্রুতি দেয় না — আমরা শেখাই উদ্দীপক ডিকোড আর উত্তর
-          যাচাই, যাতে নতুন বা কঠিন প্রশ্ন এলেও নিজে সামলাতে পারো।
-        </p>
+      </div>
 
-        {/* Sample of how a locked chapter section looks — labelled as a
-            sample; the grey bars are placeholders, not chapter content. */}
-        <p className="mt-8 text-sm font-bold text-mustard-deep">
-          নমুনা — ভবিষ্যৎ অধ্যায়ের একটি অংশ এভাবে তালাবদ্ধ থাকবে:
-        </p>
-        <div className="mt-3 max-w-3xl">
-          <LockedContent title="এই অধ্যায়ের অংশ মেম্বারশিপে খুলবে">
-            <div className="space-y-3 p-6">
-              <div className="h-5 w-2/3 rounded-sm bg-paper-deep" />
-              <div className="h-4 w-full rounded-sm bg-paper-deep" />
-              <div className="h-4 w-11/12 rounded-sm bg-paper-deep" />
-              <div className="h-4 w-3/4 rounded-sm bg-paper-deep" />
-              <div className="h-24 w-full rounded-sm bg-paper-deep" />
+      {/* ০৩ — Plans */}
+      <div id="plans" className="mt-16 scroll-mt-24">
+        <SectionTitle no="০৩" label="প্ল্যান" title="নিজের জন্য, নাকি বন্ধুদের সঙ্গে" />
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          {/* Individual — the ink panel */}
+          <div className="flex flex-col border border-ink bg-navy text-cream">
+            <p className="bg-mustard px-6 py-2.5 text-sm font-bold text-navy">
+              স্বাধীনতার মাস উপলক্ষে — ডিসেম্বরে ৮০% ছাড়
+            </p>
+            <div className="flex flex-1 flex-col p-6 sm:p-8">
+              <h3 className="font-display text-xl">একক মেম্বারশিপ</h3>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-4">
+                <span className="mono text-lg text-cream/60 line-through">
+                  ৳১,২০০
+                </span>
+                <span className="mono text-4xl font-semibold text-mustard">
+                  ৳১৯৯
+                </span>
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-cream/80">
+                একবারের পেমেন্ট। কোনো মাসিক ফি নেই। অ্যাক্সেস ২ বছর।
+              </p>
+              <ul className="mt-5 flex-1">
+                {individualIncludes.map((f) => (
+                  <CheckItem key={f} dark>
+                    {f}
+                  </CheckItem>
+                ))}
+              </ul>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-6 rounded-md bg-mustard px-5 py-3 text-center font-bold text-navy hover:bg-mustard-deep hover:text-cream"
+              >
+                মেম্বারশিপ নাও
+              </a>
             </div>
-          </LockedContent>
+          </div>
+
+          {/* Group */}
+          <div className="flex flex-col border border-line bg-white p-6 sm:p-8">
+            <h3 className="font-display text-xl">গ্রুপ মেম্বারশিপ</h3>
+            <p className="mt-3">
+              <span className="mono text-4xl font-semibold">৳৬০০</span>
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-navy/70">
+              একবারের পেমেন্ট। অ্যাক্সেস ২ বছর।
+            </p>
+            <ul className="mt-5 flex-1">
+              {[
+                "৫ জনের জন্য",
+                "প্রত্যেকে নিজের অ্যাকাউন্টে",
+                "প্রত্যেকে নিজের গতিতে শিখতে পারবে",
+                "সব অধ্যায়, সিমুলেশন ও প্রশ্ন ব্যাংক",
+              ].map((f) => (
+                <CheckItem key={f}>{f}</CheckItem>
+              ))}
+            </ul>
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 rounded-md bg-navy px-5 py-3 text-center font-bold text-cream hover:bg-navy-2"
+            >
+              মেম্বারশিপ নাও
+            </a>
+          </div>
+        </div>
+
+        {/* Gift strip */}
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border border-line bg-cream-2 px-6 py-5">
+          <h3 className="font-display text-lg">মেম্বারশিপ উপহার দিন</h3>
+          <p className="flex-1 text-sm leading-relaxed text-navy/75">
+            বন্ধু বা ছোট ভাই-বোনের পড়ার জন্য উপহার হিসেবে পাঠান।
+          </p>
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="border border-line bg-white px-5 py-2.5 font-bold hover:bg-mustard"
+          >
+            উপহার দিন
+          </a>
         </div>
       </div>
 
-      {/* Payment methods */}
-      <div className="mt-12 max-w-4xl">
-        <h3 className="font-display text-xl">পেমেন্টের মাধ্যম</h3>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {methods.map((m) => (
-            <span
-              key={m}
-              className="border border-line bg-white px-4 py-2 text-sm font-bold"
+      {/* ০৪ — Free demo */}
+      <div className="mt-16 border border-line bg-white p-6 sm:p-8">
+        <p className="text-sm font-bold text-mustard-deep">ফ্রি ডেমো · ৳০</p>
+        <h3 className="font-display mt-2 text-2xl leading-snug">
+          আগে ফ্রি ডেমো দেখো
+        </h3>
+        <p className="mt-2 max-w-2xl leading-relaxed text-navy/75">
+          অধ্যায় ৫ — কাজ, শক্তি ও ক্ষমতা সম্পূর্ণ ফ্রি: নোট, Formula Lab,
+          সিমুলেশন, CQ অনুশীলন ও প্রশ্ন ব্যাংকসহ।
+        </p>
+        <Link
+          href="/physics/work-power-energy"
+          className="mt-5 inline-block rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
+        >
+          ফ্রি ডেমো শুরু করো
+        </Link>
+      </div>
+
+      {/* ০৫ — Chapters */}
+      <div className="mt-16">
+        <SectionTitle
+          no="০৫"
+          label="অধ্যায়সমূহ"
+          title="পদার্থবিজ্ঞান ১ম পত্র — অধ্যায়ের তালিকা"
+        />
+        <div className="mt-6 max-w-4xl border-t border-line">
+          {chapters1stPaper.map((c) => (
+            <div
+              key={c.no}
+              className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-3.5"
             >
-              {m}
-            </span>
+              <span className="mono text-sm text-navy/50">
+                অধ্যায় {bnDigits(c.no)}
+              </span>
+              <span className="font-semibold">{c.name}</span>
+              {chapterContents[c.no] && (
+                <span className="text-sm text-navy/60">
+                  {chapterContents[c.no]}
+                </span>
+              )}
+              <span
+                className={`ml-auto text-sm font-bold ${
+                  c.status === "coming"
+                    ? "text-navy/50"
+                    : "text-mustard-deep"
+                }`}
+              >
+                {c.status === "coming"
+                  ? "শীঘ্রই আসছে"
+                  : c.status === "live"
+                    ? "ফ্রি ডেমো"
+                    : "মেম্বারশিপে"}
+              </span>
+            </div>
           ))}
         </div>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-navy/70">
-          অনলাইন পেমেন্টের বিস্তারিত (নম্বর ও নির্দেশনা) খুব শীঘ্রই এই পেজে সক্রিয় করা
-          হবে। ততদিন যেকোনো প্রশ্নে{" "}
-          <Link
-            href="/contact"
-            className="font-semibold text-mustard-deep underline underline-offset-4"
+      </div>
+
+      {/* ০৬ — How to buy */}
+      <div id="how-to-buy" className="mt-16 scroll-mt-24">
+        <SectionTitle
+          no="০৬"
+          label="কীভাবে কিনবে"
+          title="কেনা হয় WhatsApp-এ — তিনটি ধাপে"
+        />
+        <ol className="mt-8 grid gap-6 sm:grid-cols-3">
+          {[
+            {
+              n: "১",
+              t: "মেম্বারশিপ নাও চাপ দাও",
+              d: "প্ল্যানের বাটনে চাপ দিলে WhatsApp চ্যাট খুলবে।",
+            },
+            {
+              n: "২",
+              t: "WhatsApp-এ মেসেজ পাঠাও",
+              d: "পেমেন্টের নম্বর ও নির্দেশনা ওখানেই পেয়ে যাবে।",
+            },
+            {
+              n: "৩",
+              t: "অ্যাক্সেস চালু",
+              d: "পেমেন্ট নিশ্চিত হলেই তোমার অ্যাকাউন্টে অ্যাক্সেস চালু হয়ে যাবে।",
+            },
+          ].map((s) => (
+            <li key={s.n} className="border border-line bg-white p-5">
+              <span className="mono text-2xl font-semibold text-mustard-deep">
+                {s.n}
+              </span>
+              <h3 className="mt-2 font-bold">{s.t}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-navy/75">
+                {s.d}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {/* ০৭ — FAQ */}
+      <div className="mt-16">
+        <SectionTitle no="০৭" label="জিজ্ঞাসা" title="সাধারণ জিজ্ঞাসা" />
+        <div className="mt-2 max-w-4xl">
+          <FaqRows items={membershipFaqs} />
+        </div>
+      </div>
+
+      {/* Final CTA */}
+      <div className="mt-16 border border-ink bg-navy p-6 text-cream sm:p-8">
+        <h3 className="font-display text-2xl leading-snug">
+          পদার্থবিজ্ঞানের প্রতিটা ধারণা, চোখে দেখে বুঝো।
+        </h3>
+        <div className="mt-5 flex flex-wrap items-center gap-4">
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
           >
-            যোগাযোগ করো
-          </Link>
-          ।
-        </p>
+            মেম্বারশিপ নাও
+          </a>
+          <p className="text-sm text-cream/80">
+            কোনো প্রশ্ন থাকলে WhatsApp-এ মেসেজ করো:{" "}
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-mustard underline underline-offset-4"
+            >
+              {WHATSAPP_DISPLAY}
+            </a>
+          </p>
+        </div>
       </div>
     </section>
   );
