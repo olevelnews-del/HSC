@@ -26,6 +26,7 @@ import {
   springPeriodS,
   massFromPowerKg,
   outputPowerW,
+  bulletPlanks,
 } from "@/lib/physics";
 
 export const fmt = (n: number, d = 2) =>
@@ -442,9 +443,47 @@ export function QuestionJump({
   );
 }
 
+/**
+ * Worked example strip beside a sim: a real bank / book question, its
+ * short solution, and (via `live`) a value read straight from the sim's
+ * current state so the student can match the example against the scene.
+ */
+export function ExampleBox({
+  source,
+  problem,
+  steps,
+  live,
+}: {
+  source: string;
+  problem: string;
+  steps: string[];
+  live?: ReactNode;
+}) {
+  return (
+    <div className="mt-4 border border-line bg-paper-deep px-4 py-3">
+      <p className="annot text-base">{source}</p>
+      <p className="mt-1 font-semibold leading-relaxed">{problem}</p>
+      <div className="mt-2 space-y-1 text-sm leading-relaxed text-navy/80">
+        {steps.map((step) => (
+          <p key={step}>{step}</p>
+        ))}
+      </div>
+      {live && (
+        <div className="mt-2 border-t border-line pt-2 text-sm leading-relaxed">
+          {live}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ---------- 1) Work by an angled force (with friction toggle) ---------- */
 
 export function WorkSim() {
+  const [mode, setMode] = useState<"pull" | "bullet">("pull");
+  const [bm, setBm] = useState(10);
+  const [bv, setBv] = useState(400);
+  const [bE, setBE] = useState(400);
   const [F, setF] = useState(40);
   const [theta, setTheta] = useState(30);
   const [s, setS] = useState(5);
@@ -466,8 +505,157 @@ export function WorkSim() {
   const blockX = 60 + Math.min(s, 12) * 16 * phase * phase;
   const arrowLen = 30 + F * 0.9;
 
+  // Bullet mode: every plank absorbs the same energy, so the bullet
+  // penetrates KE / E_plank planks (decimal). The scene draws at most 8
+  // planks; past that the bullet stops at the 8th plank's far edge and
+  // the exact count lives in the readouts.
+  const bMassKg = bm / 1000;
+  const bKe = kineticEnergyJ(bMassKg, bv);
+  const bPlanks = bulletPlanks(bMassKg, bv, bE);
+  const bFrac = bPlanks - Math.floor(bPlanks);
+  const bIsExact = Math.abs(bFrac) < 1e-9 || Math.abs(bFrac - 1) < 1e-9;
+  const bDrawn = Math.max(1, Math.min(8, Math.ceil(bPlanks - 1e-9)));
+  const bStopX = 150 + Math.min(bPlanks, 8) * 16;
+  const bulletX = 30 + (bStopX - 30) * (1 - (1 - phase) * (1 - phase));
+
   return (
     <SimShell id="sim-work" title="কোণে টানা ব্লক — কাজ কত হবে?" loop={loop}>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setMode("pull")}
+          className={`rounded-md px-4 py-1.5 text-sm font-bold ${mode === "pull" ? "bg-navy text-cream" : "border border-line bg-cream-2"}`}
+        >
+          কোণে টানা ব্লক
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode("bullet")}
+          className={`rounded-md px-4 py-1.5 text-sm font-bold ${mode === "bullet" ? "bg-navy text-cream" : "border border-line bg-cream-2"}`}
+        >
+          গুলি ও তক্তা
+        </button>
+      </div>
+      {mode === "bullet" ? (
+        <>
+          <svg viewBox="0 0 340 130" className="w-full rounded-md border border-line bg-cream-2">
+            <line
+              x1="10"
+              y1="105"
+              x2="330"
+              y2="105"
+              stroke="#17233B"
+              strokeWidth="2"
+            />
+            {Array.from({ length: bDrawn }).map((_, i) => (
+              <rect
+                key={i}
+                x={150 + i * 16}
+                y="25"
+                width="14"
+                height="80"
+                fill="#EFE8D8"
+                stroke="#17233B"
+                strokeWidth="1.5"
+              />
+            ))}
+            <rect
+              x={bulletX}
+              y="61"
+              width="14"
+              height="6"
+              fill="#C93A2E"
+              stroke="#17233B"
+              strokeWidth="1"
+            />
+            <path
+              d={`M${bulletX + 14},61 L${bulletX + 20},64 L${bulletX + 14},67 Z`}
+              fill="#C93A2E"
+              stroke="#17233B"
+              strokeWidth="1"
+            />
+            <text x="150" y="122" fontSize="11" fill="#17233B">
+              প্রতিটি তক্তা 5 cm পুরু
+            </text>
+          </svg>
+          <PresetRow
+            items={[
+              {
+                label: "ব্যাংক F-108-এর মান: 10 g, 400 m/s, তক্তাপ্রতি 400 J",
+                apply: () => {
+                  setBm(10);
+                  setBv(400);
+                  setBE(400);
+                  loop.seek(0);
+                },
+              },
+              {
+                label: "বেগ তিনগুণ: 1200 m/s",
+                apply: () => {
+                  setBv(1200);
+                  loop.seek(0);
+                },
+              },
+            ]}
+          />
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <Slider
+              label="গুলির ভর m"
+              value={bm}
+              min={5}
+              max={50}
+              step={1}
+              unit="g"
+              onChange={setBm}
+            />
+            <Slider
+              label="বেগ v"
+              value={bv}
+              min={100}
+              max={1200}
+              step={50}
+              unit="m/s"
+              onChange={setBv}
+            />
+            <Slider
+              label="প্রতি তক্তা শোষণ করে E"
+              value={bE}
+              min={100}
+              max={800}
+              step={50}
+              unit="J"
+              onChange={setBE}
+            />
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <Stat label="গতিশক্তি KE = ½mv²" value={`${fmt(bKe, 0)} J`} />
+            <Stat label="ভেদ করা তক্তা" value={`${fmt(bPlanks)} টি`} accent />
+            <Stat
+              label="শেষ তক্তায় প্রবেশ"
+              value={
+                bIsExact ? "ঠিক ওই তক্তা পর্যন্ত" : `${fmt(bFrac * 5)} cm`
+              }
+            />
+          </div>
+          <ExampleBox
+            source="উদাহরণ — ব্যাংকের প্রশ্ন F-108"
+            problem="একটি রাইফেলের গুলি নির্দিষ্ট পুরুত্বের দুটি তক্তা ভেদ করতে পারে। গুলির বেগ তিনগুণ করা হলে অনুরূপ কয়টি তক্তা ভেদ করতে পারবে?"
+            steps={[
+              "ভেদক্ষমতা গতিশক্তির সমানুপাতিক, আর KE ∝ v²।",
+              "বেগ তিনগুণ → KE নয়গুণ → তক্তা = 2 × 9 = 18টি।",
+            ]}
+            live={
+              <>
+                এখন রিডআউটে ভেদ করা তক্তা ={" "}
+                <span className="font-mono font-bold">{fmt(bPlanks)} টি</span>{" "}
+                — &quot;বেগ তিনগুণ&quot; প্রিসেট বসালেই{" "}
+                <span className="font-mono">18</span>টি মিলবে।
+              </>
+            }
+          />
+        </>
+      ) : (
+        <>
       <svg viewBox="0 0 340 130" className="w-full rounded-md border border-line bg-cream-2">
         <line
           x1="10"
@@ -676,6 +864,23 @@ export function WorkSim() {
         <Stat label="নিট কাজ = ΔKE" value={`${fmt(res.netWork)} J`} accent />
         <Stat label="শেষ বেগ v" value={`${fmt(vFinal)} m/s`} />
       </div>
+      <ExampleBox
+        source="উদাহরণ — বইয়ের প্রশ্ন (উদাহরণ ৫.৬)"
+        problem="40 N বল 30° কোণে টেনে একটি ব্লককে 5 m সরানো হলো। ঘর্ষণ বল 8 N। নিট কাজ কত?"
+        steps={[
+          "বলের কাজ = F·s·cosθ = 40 × 5 × cos30° = 173.21 J",
+          "ঘর্ষণের কাজ = −f·s = −8 × 5 = −40 J",
+          "নিট কাজ = 173.21 − 40 = 133.21 J",
+        ]}
+        live={
+          <>
+            রিডআউটে এখন নিট কাজ ={" "}
+            <span className="font-mono font-bold">{fmt(res.netWork)} J</span>{" "}
+            — প্রিসেট বসালেই <span className="font-mono">133.21 J</span>{" "}
+            মিলবে।
+          </>
+        }
+      />
       {wouldStop && (
         <p className="mt-2 text-sm leading-relaxed text-navy/75">
           এই ঘর্ষণে ব্লকটা s পৌঁছানোর আগেই থেমে যেত — থামার দূরত্ব = ½mu² ÷ নিট
@@ -687,6 +892,8 @@ export function WorkSim() {
         কাজ সবসময় ঋণাত্মক, কারণ ঘর্ষণ সবসময় গতির বিপরীতে। নিট কাজই বস্তুর গতিশক্তির
         পরিবর্তন (কাজ-শক্তি উপপাদ্য)।
       </p>
+        </>
+      )}
     </SimShell>
   );
 }
@@ -834,6 +1041,23 @@ export function SpringSim() {
           value={`${fmt(springPeriodS(m, k))} s`}
         />
       </div>
+      <ExampleBox
+        source="উদাহরণ — বোর্ড প্রশ্ন (চট্টগ্রাম বোর্ড ২০১৯)"
+        problem="কোনো স্প্রিংকে 5 N বল দ্বারা টেনে 10 cm প্রসারিত করা হলে, স্প্রিং ধ্রুবক কত? ওই প্রসারণে সঞ্চিত শক্তিই বা কত?"
+        steps={[
+          "k = F/x = 5 / 0.10 = 50 N/m",
+          "U = ½kx² = ½ × 50 × 0.10² = 0.25 J",
+        ]}
+        live={
+          <>
+            এখন রিডআউটে F ={" "}
+            <span className="font-mono font-bold">{fmt(force)} N</span>, U ={" "}
+            <span className="font-mono font-bold">{fmt(energy)} J</span> —
+            প্রিসেট (<span className="font-mono">k = 50, x = 10 cm</span>)
+            বসিয়ে সর্বোচ্চ প্রসারণে মিলিয়ে দেখো।
+          </>
+        }
+      />
       <p className="mt-3 text-sm leading-relaxed text-navy/75">
         x দ্বিগুণ করে দেখো — বল দ্বিগুণ হলেও শক্তি হয় <b>চার গুণ</b> (x²-এর জন্য)।
         বোর্ডে এই স্কেলিংটাই বারবার আসে: সরণ দ্বিগুণ → কাজের বৃদ্ধি 300%। আর
@@ -989,6 +1213,16 @@ export function EnergySim() {
               loop.seek(Math.sqrt(1 - 5 / 15));
             },
           },
+          {
+            label: "উদাহরণের মান: 2 kg, 30 m ছাদ, y = 10 m",
+            apply: () => {
+              setM(2);
+              setH(30);
+              setV0(0);
+              setN(2);
+              loop.seek(Math.sqrt(1 - 10 / 30));
+            },
+          },
         ]}
       />
       <div className="mt-4 flex flex-wrap gap-2">
@@ -1068,6 +1302,25 @@ export function EnergySim() {
           <Stat label="ভূমিতে বেগ" value={`${fmt(groundSpeed)} m/s`} accent />
         )}
       </div>
+      <ExampleBox
+        source="উদাহরণ — ছাদের প্রশ্ন (CQ ধাঁচ)"
+        problem="2 kg ভরের একটি বস্তু 30 m উঁচু ছাদ থেকে ছেড়ে দেওয়া হলো। ভূমি থেকে 10 m উচ্চতায় বস্তুটির বিভব শক্তি ও গতিশক্তি কত?"
+        steps={[
+          "মোট শক্তি E = mgH = 2 × 9.8 × 30 = 588 J",
+          "PE = mgy = 2 × 9.8 × 10 = 196 J",
+          "KE = E − PE = 588 − 196 = 392 J",
+        ]}
+        live={
+          <>
+            এখন রিডআউটে PE ={" "}
+            <span className="font-mono font-bold">{fmt(st.pe)} J</span>, KE ={" "}
+            <span className="font-mono font-bold">{fmt(st.ke)} J</span> —
+            &quot;উদাহরণের মান&quot; প্রিসেট বসালেই{" "}
+            <span className="font-mono">196 J</span> ও{" "}
+            <span className="font-mono">392 J</span> মিলবে।
+          </>
+        }
+      />
       <p className="mt-3 text-sm leading-relaxed text-navy/75">
         y বদলালেও <b>মোট শক্তির বার একই থাকে</b> — এটাই শক্তির নিত্যতা। CQ-এর ঘ
         অংশে ঠিক এই হিসাবটাই দুই বিন্দুতে করে দেখাতে হয়। নিজে যাচাই করো: v₀ = 0
@@ -1267,6 +1520,25 @@ export function PowerSim() {
                   accent
                 />
               </div>
+              <ExampleBox
+                source="উদাহরণ — ব্যাংকের প্রশ্ন A-02"
+                problem="একটি মোটর দ্বারা 100 m গভীর কুয়া থেকে প্রতি মিনিটে 1200 kg পানি উঠানো হয়। মোটরের ক্ষমতা নির্ণয় করো।"
+                steps={[
+                  "কাজ W = mgh = 1200 × 9.8 × 100 = 11,76,000 J",
+                  "ক্ষমতা P = W/t = 11,76,000 / 60 = 19,600 W ≈ 26.27 HP",
+                ]}
+                live={
+                  <>
+                    রিডআউটে এখন মোটরের ক্ষমতা ={" "}
+                    <span className="font-mono font-bold">
+                      {fmt(pump.requiredPower, 0)} W ≈ {fmt(pump.requiredHp)}{" "}
+                      HP
+                    </span>{" "}
+                    — প্রথম প্রিসেট বসালেই{" "}
+                    <span className="font-mono">19,600 W</span> মিলবে।
+                  </>
+                }
+              />
               <p className="mt-3 text-sm leading-relaxed text-navy/75">
                 দক্ষতা 100%-এর কম হলে মোটরকে <b>বেশি</b> ক্ষমতা খরচ করতে হয় —
                 ভাগটা হয় η দিয়ে। এখানে h হলো পানির ভারকেন্দ্র যতটা ওঠে; কুয়ার

@@ -28,7 +28,8 @@ from work_energy import (work_j, kinetic_energy_j, potential_energy_j,
                          power_from_force_velocity_w, watts_to_hp,
                          output_power_w, required_input_power_w, pump_power_w,
                          spring_launch_speed_ms, spring_period_s,
-                         mass_from_power_kg)
+                         mass_from_power_kg, hanging_spring_extension_m,
+                         bullet_planks)
 
 passed = 0
 
@@ -238,5 +239,26 @@ check("Ch3 circular period (10, 20)", circular_period_s(10, 20), 12.57, tol=0.02
 check("Ch3 CQ1 ball height at wall (30 m)", height_at_x(18, 35, 30), 0.72, tol=0.05)
 check("Ch3 CQ1 max height", max_height_m(18, 35), 5.44)
 check("Ch3 CQ1 flight time", flight_time_s(18, 35), 2.11, tol=0.02)
+
+# --- Home hanging-spring sim (স্প্রিং নিক্তি): x = mg/k at equilibrium ---
+check("Hanging spring x (0.6 kg, k=50)", hanging_spring_extension_m(0.6, 50), 0.1176, tol=0.001)
+check("Hanging spring x (1.0 kg, k=20)", hanging_spring_extension_m(1.0, 20), 0.49, tol=0.001)
+check("Hanging spring x (0.2 kg, k=100)", hanging_spring_extension_m(0.2, 100), 0.0196, tol=0.001)
+check("A-12 k from hanging 1.2 kg / 0.08 m", spring_constant_from_load_npm(1.2, 0.08), 147.0, tol=0.01)
+check("A-12 spring U (k=147, x=0.08)", spring_potential_energy_j(147, 0.08), 0.4704, tol=0.001)
+check("C-31 spring force (k=50, x=0.10)", spring_force_n(50, 0.10), 5.0, tol=0.01)
+check("C-31 spring U (k=50, x=0.10)", spring_potential_energy_j(50, 0.10), 0.25, tol=0.001)
+check("F-102 spring force (k=5000, x=0.10)", spring_force_n(5000, 0.10), 500.0, tol=0.1)
+check("F-102 work to stretch 0.20 m (k=5000)", spring_potential_energy_j(5000, 0.20), 100.0, tol=0.1)
+
+check("F-108 bullet KE (10 g, 400 m/s)", kinetic_energy_j(0.01, 400), 800.0, tol=0.1)
+check("F-108 planks at 400 m/s", bullet_planks(0.01, 400, 400), 2.0, tol=0.01)
+check("F-108 planks at 1200 m/s", bullet_planks(0.01, 1200, 400), 18.0, tol=0.01)
+check("F-107 planks at half speed (200 m/s)", bullet_planks(0.01, 200, 400), 0.5, tol=0.01)
+check("A-02 pump work (1200 kg, 100 m)", potential_energy_j(1200, 100), 1176000.0, tol=1.0)
+check("A-02 pump power (per minute)", power_w(1176000.0, 60), 19600.0, tol=1.0)
+check("A-02 pump power in HP", watts_to_hp(19600.0), 26.27, tol=0.01)
+check("Energy example PE (2 kg at 10 m)", falling_body_state(2, 30, 10)["pe"], 196.0, tol=0.1)
+check("Energy example KE (2 kg, H=30, y=10)", falling_body_state(2, 30, 10)["ke"], 392.0, tol=0.1)
 
 print(f"\nAll {passed} checks passed.")

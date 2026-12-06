@@ -216,6 +216,23 @@ def mass_from_power_kg(power_w_val: float, efficiency_pct: float,
     return useful_work / (G * height_m)
 
 
+def hanging_spring_extension_m(mass_kg: float, spring_constant: float) -> float:
+    """Equilibrium stretch of a spring hanging vertically with a mass on
+    it: at rest the spring force balances the weight, kx = mg, so
+    x = mg/k. This is the home page's hanging-spring (স্প্রিং নিক্তি)
+    simulation's core equation."""
+    return mass_kg * G / spring_constant
+
+
+def bullet_planks(mass_kg: float, speed_ms: float,
+                  energy_per_plank_j: float) -> float:
+    """Planks a bullet penetrates when every plank absorbs the same
+    amount of energy: planks = KE / E_plank. The result is a decimal —
+    the fractional part is how far into the last plank the bullet gets
+    (bank F-106/F-107/F-108 family: penetration scales with v^2)."""
+    return kinetic_energy_j(mass_kg, speed_ms) / energy_per_plank_j
+
+
 def pump_power_w(mass_kg: float, height_m: float, time_s: float,
                  efficiency_pct: float = 100.0) -> dict:
     """Lifting water: useful power = mgh/t; the motor must supply more when

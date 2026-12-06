@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ProjectileSim from "@/components/ProjectileSim";
 import HomeSpringSim from "@/components/HomeSpringSim";
+import HomeSpringPractice from "@/components/HomeSpringPractice";
 import HeroCanvas from "@/components/HeroCanvas";
 import {
   SectionTitle,
@@ -37,36 +38,27 @@ export default function Home() {
               মনে হয়?
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-cream/90">
-              কঠিন না — শুধু এখনো চোখে দেখা হয়নি। বিজ্ঞানে ভালো ফল করতে হলে
-              শুধু পড়লে হবে না, <span className="font-semibold text-mustard">বুঝতে হবে</span>:
-              ঘটনাটা <span className="font-semibold">দেখো</span>, মান{" "}
-              <span className="font-semibold">বদলাও</span>, কেন হলো{" "}
-              <span className="font-semibold">বোঝো</span>, তারপর প্রশ্নে{" "}
-              <span className="font-semibold">প্রয়োগ করো</span>।
+              বিজ্ঞানে ভালো ফল করতে হলে, শুধু পড়লে হবে না।{" "}
+              <span className="font-semibold">বুঝতে হয়।</span>
             </p>
             <p className="mt-4 leading-relaxed text-cream/85">
-              বইয়ের সূত্রগুলো পড়ছ, অঙ্কও করছ — তবু কিছু বিষয় পরিষ্কার হচ্ছে
-              না? ডানদিকের সিমুলেশনটা নিজে চালিয়ে দেখো। আর পুরো একটা অধ্যায়
-              — নোট, সিমুলেশন, CQ, MCQ আর প্রশ্ন ব্যাংকসহ — ফ্রি ডেমোতে খোলা
-              আছে, লগইন ছাড়াই।
+              ঘটনা দেখে, মান বদলিয়ে, কেন হলো তা বোঝার মাধ্যমে, তারপর সেটা
+              প্রশ্নে প্রয়োগ করেই ভালো ফল পাওয়া যায়।
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <Link
                 href="/physics/work-power-energy"
                 className="rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
               >
-                ফ্রি ডেমো চালাও — অধ্যায় ৫ পুরোটা খোলা
+                ডেমো চালাও
               </Link>
               <Link
                 href="/membership"
                 className="font-semibold text-cream/85 underline underline-offset-4 hover:text-mustard"
               >
-                মেম্বারশিপ দেখো →
+                প্রিমিয়াম
               </Link>
             </div>
-            <p className="annot mt-5 text-lg">
-              আগে নিজে চালিয়ে দেখো, তারপর সিদ্ধান্ত ↓
-            </p>
           </div>
           <div className="text-ink lg:col-span-7">
             <ProjectileSim />
@@ -80,20 +72,21 @@ export default function Home() {
           no="০১"
           label="লাইভ সিমুলেশন"
           title="এবার স্প্রিং টেনে দেখো"
-          sub="ওপরে বল ছোড়া হলো। এবার আরেকরকম ঘটনা — একটা স্প্রিংকে টেনে ছেড়ে দাও। দেখো, কতটা শক্তি জমে, ছাড়লে ব্লকটা কত জোরে ছুটে যায়। শুধু দেখে যেয়ো না — নিজে k বদলাও, টান বদলাও, ভর বদলাও।"
         />
         <div className="mt-8 max-w-4xl">
           <HomeSpringSim />
         </div>
         <p className="annot mt-4 text-lg">
-          এই স্প্রিংয়ের পুরো হিসাবটাই অধ্যায় ৫-এর নোট ৪-এ — CQ-সহ পুরো অধ্যায়{" "}
           <Link
             href="/physics/work-power-energy#s4"
             className="underline underline-offset-4 hover:text-ink"
           >
-            এখানে →
+            বিস্তারিত →
           </Link>
         </p>
+        <div className="mt-8 max-w-4xl">
+          <HomeSpringPractice />
+        </div>
       </section>
 
       {/* EXAM FEARS — the emotional core. Every fear is answered by a
@@ -105,29 +98,23 @@ export default function Home() {
             no="০২"
             label="সমস্যা"
             title="পরীক্ষার হলে এই সমস্যাগুলো কি তোমারও হয়?"
-            sub="প্রাইভেট পড়ছ, কোচিং করছ, বইয়ের অঙ্কও শেষ — তবু হলে গিয়ে এই আটটা জায়গায় আটকে যাও। প্রতিটার পাশে Kinetics-এর নির্দিষ্ট উত্তরটা লিখে দিলাম; লিংকে গেলেই নিজে যাচাই করে দেখতে পারবে।"
           />
           <div className="max-w-4xl">
             <FearsList />
           </div>
           <div className="mt-10 max-w-3xl border-t-2 border-ink pt-6">
-            <p className="font-display text-xl leading-snug sm:text-2xl">
-              খেয়াল করো — একটাও ভয়ের উত্তর "আরও বেশি মুখস্থ করো" না। উত্তর
-              একটাই: ঘটনাটা চোখে দেখে বোঝা। সেটাই Kinetics-এর পুরো ব্যবস্থা —
-              আর সেটা শুরু হয় ফ্রি-তে।
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <Link
                 href="/physics/work-power-energy"
                 className="rounded-md bg-navy px-6 py-3 font-bold text-cream hover:bg-navy-2"
               >
-                আগে ফ্রি ডেমোটা শেষ করো
+                ডেমো চালাও
               </Link>
               <Link
                 href="/membership"
                 className="font-semibold text-mustard-deep underline underline-offset-4"
               >
-                তারপর পুরো ব্যবস্থাটা নাও — মেম্বারশিপ →
+                প্রিমিয়াম
               </Link>
             </div>
           </div>
@@ -304,7 +291,7 @@ export default function Home() {
         <div className="mx-auto max-w-6xl px-4 py-16">
           <SectionTitle
             no="০৭"
-            label="মেম্বারশিপ"
+            label="প্রিমিয়াম"
             title="ভয়গুলোর উত্তর এক জায়গায় — পুরো ব্যবস্থাটা"
             sub="ফ্রি ডেমোতে অধ্যায় ৫ দিয়ে শুরু করেছ। মেম্বারশিপে বাকি অধ্যায়গুলোও একইভাবে খুলবে — নোটের পাশে সিমুলেশন, প্রশ্নের পাশে নোট, সব লিংক করা। এককালীন পেমেন্ট, মাসে মাসে নয়।"
           />
@@ -340,7 +327,7 @@ export default function Home() {
               href="/membership"
               className="rounded-md bg-navy px-6 py-3 font-bold text-cream hover:bg-navy-2"
             >
-              মেম্বারশিপের বিবরণ দেখো
+              প্রিমিয়াম
             </Link>
             <a
               href="https://wa.me/8801616200174"
@@ -384,7 +371,7 @@ export default function Home() {
               href="/physics/work-power-energy"
               className="rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
             >
-              ফ্রি ডেমো চালাও
+              ডেমো চালাও
             </Link>
             <p className="leading-relaxed">
               <span className="mono text-navy/50 line-through">৳১,২০০</span>{" "}
@@ -396,7 +383,7 @@ export default function Home() {
                 href="/membership"
                 className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
               >
-                মেম্বারশিপ নাও →
+                প্রিমিয়াম
               </Link>
             </p>
           </div>

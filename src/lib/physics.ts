@@ -85,6 +85,11 @@ export const springForceN = (k: number, xM: number) => k * xM;
 export const springConstantFromLoad = (massKg: number, xM: number) =>
   (massKg * G) / xM;
 
+/** Equilibrium stretch of a vertically hanging spring: kx = mg at rest,
+ *  so x = mg/k. Mirror of hanging_spring_extension_m. */
+export const hangingSpringExtensionM = (massKg: number, k: number) =>
+  (massKg * G) / k;
+
 export interface FrictionWork {
   appliedWork: number;
   frictionWork: number;
@@ -263,3 +268,12 @@ export function pumpPowerW(
   const requiredPower = requiredInputPowerW(usefulPower, efficiencyPct);
   return { usefulPower, requiredPower, requiredHp: wattsToHp(requiredPower) };
 }
+
+/** Planks a bullet penetrates when each plank absorbs a fixed amount of
+ *  energy: planks = KE / E_plank (decimal — the fraction is how far into
+ *  the last plank it gets). Mirror of python bullet_planks. */
+export const bulletPlanks = (
+  massKg: number,
+  speedMs: number,
+  energyPerPlankJ: number,
+) => kineticEnergyJ(massKg, speedMs) / energyPerPlankJ;
