@@ -56,6 +56,9 @@ export default function DynamicsPage() {
       <h1 className="mt-2 text-3xl leading-tight sm:text-4xl">
         গতিবিদ্যা <span className="text-navy/50">(Dynamics)</span>
       </h1>
+      <p className="annot mt-3 text-lg">
+        একটা লেখচিত্র দেখেই পুরো গতিটার গল্প পড়া যায় — কীভাবে?
+      </p>
       <p className="mt-3 max-w-3xl leading-relaxed text-navy/80">
         এই অধ্যায়ের প্রাণ হলো <b>গতি দেখা</b> — লেখচিত্র, প্রাস আর নদী-নৌকা
         কাগজে আঁকা ছবি দিয়ে শেখা যায় না বললেই চলে। তাই এখানেও একই নিয়ম:
@@ -654,7 +657,7 @@ export default function DynamicsPage() {
         </h3>
         <p className="mt-2 max-w-2xl text-cream/85">
           অধ্যায় ৫ (কাজ, শক্তি ও ক্ষমতা) পুরোটাই সবার জন্য খোলা — ৮টি নোট,
-          ৪টি সিমুলেশন আর ৩৯১টি প্রশ্নের ব্যাংকসহ। গতিবিদ্যার পর ওই অধ্যায়টাই
+          ৫টি সিমুলেশন আর ৩৯১টি প্রশ্নের ব্যাংকসহ। গতিবিদ্যার পর ওই অধ্যায়টাই
           পড়ার স্বাভাবিক ক্রম (অধ্যায় ৩–৪–৫ একই ধারাবাহিক গল্প)।
         </p>
         <div className="mt-5 flex flex-wrap gap-3">

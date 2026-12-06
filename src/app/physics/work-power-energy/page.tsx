@@ -21,6 +21,7 @@ import {
   McqQuiz,
   QuestionJump,
   MicroTopic,
+  Misconceptions5,
 } from "@/components/chapter5";
 import {
   ChapterGate,
@@ -104,6 +105,10 @@ export default function WorkPowerEnergyPage() {
         কাজ, শক্তি ও ক্ষমতা{" "}
         <span className="text-navy/50">(Work, Energy &amp; Power)</span>
       </h1>
+      <p className="annot mt-3 text-lg">
+        বল দিলেই কি কাজ হয়? আর শক্তি এক রূপ থেকে আরেক রূপে গেলে মোটটা
+        বদলায় কেন না?
+      </p>
       <p className="mt-3 max-w-3xl leading-relaxed text-navy/80">
         এই অধ্যায়টা আমরা সাজিয়েছি <b>বোর্ড প্রশ্নের প্যাটার্ন ধরে</b> — কোন অংশ থেকে
         প্রশ্ন আসে, সেটুকুই সহজ ভাষায় নোটে, প্রতিটি সূত্র আলাদা করে ভেঙে, আর পাশেই
@@ -1171,11 +1176,28 @@ export default function WorkPowerEnergyPage() {
         />
       </div>
 
+      {/* ---------------- Misconceptions ---------------- */}
+      <div id="misconceptions" className="mt-16 scroll-mt-24">
+        <h2 className="text-2xl sm:text-3xl">
+          ভুল ধারণা — যেগুলো নম্বর কেড়ে নেয়
+        </h2>
+        <p className="annot mt-2 text-lg">
+          নিজেকে জিজ্ঞেস করো: এর কোনোটা কি তুমিও বিশ্বাস করতে?
+        </p>
+        <div className="mt-6">
+          <Misconceptions5 />
+        </div>
+      </div>
+
       {/* ---------------- CQ ---------------- */}
       <div id="cq" className="mt-16 scroll-mt-24">
         <h2 className="text-2xl sm:text-3xl">
           CQ অনুশীলন — উদ্দীপকটা জীবন্ত করে ভাবো
         </h2>
+        <p className="annot mt-2 text-lg">
+          উদ্দীপক হাতে পেলে প্রথমে কী খুঁজবে — দেওয়া মানগুলো, নাকি চাওয়া
+          জিনিসটা?
+        </p>
         <p className="mt-2 max-w-3xl leading-relaxed text-navy/80">
           বোর্ড CQ-এর গঠন সবসময় একই: <b>ক</b> = সংজ্ঞা, <b>খ</b> = ব্যাখ্যা,{" "}
           <b>গ</b> = এক-সূত্রের হিসাব, <b>ঘ</b> = দুই অবস্থার তুলনা করে রায়। নিচের

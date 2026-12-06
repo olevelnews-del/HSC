@@ -24,7 +24,9 @@ export default function Home() {
   return (
     <>
       {/* HERO — ink, asymmetric: text left, the live simulation fills the right.
-          The H1 is the founder's exact line; the sim is the proof. */}
+          The H1 keeps the founder's difficulty theme (his rewrite); the
+          supporting lines were tightened to outcome copy in the 2026-12-06
+          research pass, after he delegated site copy. The sim is the proof. */}
       <section id="projectile-sim" className="relative scroll-mt-24 bg-navy text-cream">
         <HeroCanvas />
         <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:py-16 lg:grid-cols-12 lg:gap-8">
@@ -38,12 +40,14 @@ export default function Home() {
               লাগে?
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-cream/90">
-              বিজ্ঞানে ভালো ফল করতে হলে শুধু পড়া যথেষ্ট নয়।{" "}
-              <span className="font-semibold">বুঝতে হবে।</span>
+              শুধু পড়া যথেষ্ট নয় — <span className="font-semibold">বুঝতে হবে।</span>{" "}
+              প্রতিটা ধারণা সিমুলেশনে চালিয়ে, মান বদলে, নিজে যাচাই করে
+              বোঝো।
             </p>
             <p className="mt-4 leading-relaxed text-cream/85">
-              ঘটনা দেখে, মান বদলায়, কেন হলো তা বোঝে, তারপর সেটা প্রশ্নে
-              প্রয়োগ করলে ভালো ফল পাওয়া যায়।
+              পদার্থবিজ্ঞান ১ম পত্রের নোটের ঠিক পাশেই লাইভ সিমুলেশন —
+              সূত্রের মান-বসানো হিসাব, CQ-এর জীবন্ত উদ্দীপক আর টপিক ধরে
+              সাজানো প্রশ্ন ব্যাংক, সব এক জায়গায়।
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <Link
@@ -53,6 +57,10 @@ export default function Home() {
                 ডেমো চালাও
               </Link>
             </div>
+            <p className="annot mt-4 text-base">
+              অধ্যায় ৫-এর পুরো ডেমো ফ্রি — প্রথমবার শুধু নাম, স্কুল আর
+              মোবাইল নম্বর।
+            </p>
           </div>
           <div className="text-ink lg:col-span-7">
             <ProjectileSim />
@@ -66,6 +74,7 @@ export default function Home() {
           no="০১"
           label="লাইভ সিমুলেশন"
           title="এবার স্প্রিং টেনে দেখো"
+          sub="স্প্রিং নিক্তিতে ভর ঝোলাও — k বদলালে প্রসারণ x = mg/k কীভাবে বদলায়, সূত্রসহ চোখে দেখো।"
         />
         <div className="mt-8 max-w-4xl">
           <HomeSpringSim />
@@ -97,6 +106,10 @@ export default function Home() {
             <FearsList />
           </div>
           <div className="mt-10 max-w-3xl border-t-2 border-ink pt-6">
+            <p className="mb-4 max-w-2xl leading-relaxed text-navy/80">
+              এই আটটা সমস্যার প্রতিটার উত্তর এই সাইটেই তৈরি আছে — নিচে
+              হিসাবটা দেখো, তার আগে ডেমোটা নিজে চালিয়ে দেখো।
+            </p>
             <div className="flex flex-wrap items-center gap-4">
               <Link
                 href="/physics/work-power-energy"
@@ -128,7 +141,7 @@ export default function Home() {
             no="০৪"
             label="যা যা পাচ্ছো"
             title="কথা না — হিসাবটা দেখো"
-            sub="আজকের দিনে সাইটে যেসব কিছু আছে, ঠিক কতগুলো আছে তার সংখ্যা দিয়েছি। প্রতিটি সংখ্যার পাশে লিংক আছে, সেখানে গিয়ে নিজে গুনে দেখতে পারবে।"
+            sub="সাইটে আজ যা যা সত্যিই আছে — সংখ্যাসহ। প্রতিটা সংখ্যা লিংকে গিয়ে নিজে গুনে যাচাই করতে পারবে।"
           />
           <div className="mt-8 max-w-4xl border-t-2 border-ink">
             <div className="grid gap-2 border-b border-line py-5 sm:grid-cols-12 sm:items-baseline">
@@ -137,7 +150,7 @@ export default function Home() {
               </p>
               <p className="leading-relaxed text-navy/80 sm:col-span-6">
                 <span className="mono font-semibold text-ink">৮টি</span> নোট ·{" "}
-                <span className="mono font-semibold text-ink">৪টি</span>{" "}
+                <span className="mono font-semibold text-ink">৫টি</span>{" "}
                 সিমুলেশন ·{" "}
                 <span className="mono font-semibold text-ink">৩টি</span> CQ
                 অনুশীলন ·{" "}
@@ -256,10 +269,11 @@ export default function Home() {
             title="CQ দেখলে ভয় পেও না। আগে উদ্দীপকটা বুঝে নাও।"
           />
           <p className="mt-4 max-w-3xl leading-relaxed text-cream/85">
-            একটি সৃজনশীল প্রশ্নে কী আছে, কী জানতে চায় এবং কোন ধারণা লাগবে,
-            আগে সেটা বোঝো তারপর সমাধান শুরু করো। Kinetics-এ উদ্দীপকটাই
-            সিমুলেশনে সামনে আসে, আর স্লাইডার বদলালে প্রশ্ন আর সমাধান সঙ্গে
-            সঙ্গে বদলে যায়। MCQ অনুশীলনও আছে, কিন্তু মূল জোর CQ-তে।
+            সৃজনশীল প্রশ্নে আগে তিনটা জিনিস বুঝে নাও — কী দেওয়া আছে, কী
+            জানতে চায়, কোন ধারণাটা লাগবে। তারপর সমাধান। Kinetics-এ
+            উদ্দীপকটাই সিমুলেশন হয়ে সামনে আসে; স্লাইডার বদলালে প্রশ্নের
+            সংখ্যা আর সমাধানও সঙ্গে সঙ্গে বদলে যায়। MCQ অনুশীলনও আছে —
+            মূল জোর CQ-তে।
           </p>
           <p className="mt-4 text-cream/85">
             মনে রাখো, প্রতিটি CQ-তে ক, খ, গ, ঘ মিলিয়ে{" "}

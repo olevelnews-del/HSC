@@ -359,7 +359,7 @@ export function ChapterProgress({ bankCount }: { bankCount: number }) {
               headline: "অধ্যায় শেষ করলাম!",
               lines: [
                 "অধ্যায় ৫ · কাজ, শক্তি ও ক্ষমতা",
-                `৮টি নোট · ৪টি সিমুলেশন · ${bnDigits(bankCount)}টি প্রশ্নের ব্যাংক`,
+                `৮টি নোট · ৫টি সিমুলেশন · ${bnDigits(bankCount)}টি প্রশ্নের ব্যাংক`,
               ],
               studentName: name || undefined,
             }}

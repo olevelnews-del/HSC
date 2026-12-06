@@ -14,8 +14,10 @@ import {
   RefLink,
   SimShell,
   PresetRow,
+  SubstLine,
   useSimLoopState,
 } from "@/components/chapter5";
+import { AssumpBox } from "@/components/simstudy";
 import {
   velocityAt,
   displacementAt,
@@ -67,7 +69,12 @@ export function GraphSim() {
   const dotX = 40 + (sEnd > 0 ? (s / sEnd) * (trackW - 90) : 0);
 
   return (
-    <SimShell id="c3-sim-graph" title="v–t লেখ ↔ গতি — ক্ষেত্রফলই সরণ" loop={loop}>
+    <SimShell
+      id="c3-sim-graph"
+      title="v–t লেখ ↔ গতি — ক্ষেত্রফলই সরণ"
+      loop={loop}
+      question="v–t লেখের নিচের ক্ষেত্রফল কেন ঠিক সরণের সমান হয়?"
+    >
       <svg viewBox={`0 0 ${W} ${Hpx}`} className="w-full border border-line bg-cream-2">
         {/* axes */}
         <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#17233B" strokeWidth="1.5" />
@@ -114,6 +121,14 @@ export function GraphSim() {
         <Slider label="ত্বরণ a" value={a} min={-2} max={3} step={0.25} unit="m/s²" onChange={setA} />
         <Slider label="সময়সীমা" value={tMax} min={4} max={12} unit="s" onChange={setTMax} />
       </div>
+      <SubstLine
+        formula="v = u + at · s = ut + ½at² · ক্ষেত্রফল = (u + v)/2 × t"
+        lines={[
+          `v = ${fmt(u, 1)} + ${fmt(a, 2)} × ${fmt(tEff, 1)} = ${fmt(v, 1)} m/s`,
+          `s = ${fmt(u, 1)} × ${fmt(tEff, 1)} + ½ × ${fmt(a, 2)} × ${fmt(tEff, 1)}² = ${fmt(s, 1)} m`,
+          `ক্ষেত্রফল = (${fmt(u, 1)} + ${fmt(v, 1)})/2 × ${fmt(tEff, 1)} = ${fmt(area, 1)} m — সূত্রের সরণের সঙ্গে হুবহু মিলে`,
+        ]}
+      />
       <PresetRow
         items={[
           {
@@ -128,6 +143,12 @@ export function GraphSim() {
             label: "ধ্রুব বেগ (a = 0)",
             apply: () => { setU(8); setA(0); setTMax(8); loop.seek(0); loop.pause(); },
           },
+        ]}
+      />
+      <AssumpBox
+        items={[
+          "ত্বরণ পুরো যাত্রাজুড়ে ধ্রুব ধরা হয়েছে — তাই v–t লেখ একটি সরলরেখা।",
+          "ব্রেকের ক্ষেত্রে বেগ শূন্য হলে বস্তু থেমেই থাকে — উল্টো দিকে ফিরে যায় না।",
         ]}
       />
     </SimShell>
@@ -168,7 +189,12 @@ export function RiverBoatSim() {
   const ay = boatY - Math.cos(headRad) * arrowLen;
 
   return (
-    <SimShell id="c3-sim-river" title="নদী-নৌকা — সময় বনাম পথের লড়াই" loop={loop}>
+    <SimShell
+      id="c3-sim-river"
+      title="নদী-নৌকা — সময় বনাম পথের লড়াই"
+      loop={loop}
+      question="সবচেয়ে কম সময়ে পার হওয়া আর একদম সোজা পথে পার হওয়া — দুটো একসঙ্গে কেন হয় না?"
+    >
       <svg viewBox={`0 0 ${W} ${Hpx}`} className="w-full border border-line bg-cream-2">
         <rect x={0} y={bankTop} width={W} height={bankBot - bankTop} fill="#22304F" opacity="0.08" />
         <line x1={0} y1={bankTop} x2={W} y2={bankTop} stroke="#17233B" strokeWidth="2" />
@@ -200,6 +226,14 @@ export function RiverBoatSim() {
         <Slider label="নৌকার মুখ — স্রোতের উজানে কোণ θ" value={heading} min={0} max={60} step={0.5} unit="°" onChange={setHeading} />
         <Slider label="নদীর প্রস্থ" value={width} min={60} max={160} step={20} unit="m" onChange={setWidth} />
       </div>
+      <SubstLine
+        formula="আড়াআড়ি উপাংশ = vb·cosθ · সময় = প্রস্থ / আড়াআড়ি উপাংশ · drift = (vr − vb·sinθ) × সময়"
+        lines={[
+          `আড়াআড়ি উপাংশ = ${fmt(vb, 1)} × cos${fmt(heading, 1)}° = ${fmt(res.acrossMs)} m/s`,
+          `সময় = ${width} / ${fmt(res.acrossMs)} = ${fmt(res.crossingTimeS, 1)} s`,
+          `drift = (${fmt(vr, 1)} − ${fmt(vb, 1)} × sin${fmt(heading, 1)}°) × ${fmt(res.crossingTimeS, 1)} = ${fmt(res.alongMs)} × ${fmt(res.crossingTimeS, 1)} = ${fmt(res.driftM, 1)} m`,
+        ]}
+      />
       <PresetRow
         items={[
           {
@@ -225,6 +259,12 @@ export function RiverBoatSim() {
         অনেকটা। সোজা পথ চাইলে উজানে মুখ ঘোরাতে হয়, সময় বাড়ে। এই
         trade-off-টাই CQ-এর ঘ অংশ।
       </p>
+      <AssumpBox
+        items={[
+          "স্রোতের বেগ পুরো নদীজুড়ে সমান ধরা হয়েছে।",
+          "নৌকা সারাক্ষণ একই দিকে মুখ করে ধ্রুব বেগে চলে — ত্বরণ নেই।",
+        ]}
+      />
     </SimShell>
   );
 }

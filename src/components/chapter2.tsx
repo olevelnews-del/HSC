@@ -14,8 +14,10 @@ import {
   RefLink,
   SimShell,
   PresetRow,
+  SubstLine,
   useSimLoopState,
 } from "@/components/chapter5";
+import { AssumpBox } from "@/components/simstudy";
 import {
   vecComponents,
   vecResultant,
@@ -85,7 +87,12 @@ export function ResultantSim() {
   }
 
   return (
-    <SimShell id="c2-sim-resultant" title="লব্ধি — দুই ভেক্টরের যোগ চোখে দেখো" loop={loop}>
+    <SimShell
+      id="c2-sim-resultant"
+      title="লব্ধি — দুই ভেক্টরের যোগ চোখে দেখো"
+      loop={loop}
+      question="দুটি ভেক্টরের মাঝের কোণ বদলালে লব্ধি কেন বদলে যায়?"
+    >
       <svg viewBox="0 0 640 300" className="w-full border border-line bg-cream-2">
         {/* axes */}
         <line x1={ox} y1={oy} x2={620} y2={oy} stroke="#17233B" strokeWidth="1" opacity="0.35" />
@@ -131,6 +138,13 @@ export function ResultantSim() {
         <Slider label="ভেক্টর B-এর মান" value={b} min={2} max={15} step={0.5} unit="একক" onChange={setB} />
         <Slider label="মাঝের কোণ θ" value={theta} min={0} max={180} step={1} unit="°" onChange={setTheta} />
       </div>
+      <SubstLine
+        formula="R = √(A² + B² + 2AB·cosθ) · φ = tan⁻¹( B·sinθ / (A + B·cosθ) )"
+        lines={[
+          `R = √(${fmt(a, 1)}² + ${fmt(b, 1)}² + 2 × ${fmt(a, 1)} × ${fmt(b, 1)} × cos${theta}°) = ${fmt(res.magnitude)} একক`,
+          `φ = tan⁻¹( ${fmt(b, 1)} × sin${theta}° / (${fmt(a, 1)} + ${fmt(b, 1)} × cos${theta}°) ) = tan⁻¹( ${fmt(bComp.y)} / ${fmt(a + bComp.x)} ) = ${fmt(res.directionFromADeg)}°`,
+        ]}
+      />
       <PresetRow
         items={[
           {
@@ -152,6 +166,12 @@ export function ResultantSim() {
         <b>12.17 একক</b>, দিক φ = tan⁻¹(6·sin60° / (8 + 6·cos60°)) ≈{" "}
         <b>25.28°</b>। ওপরের readout-এ হুবহু এই দুটো সংখ্যাই দেখা যাবে।
       </WorkedExample>
+      <AssumpBox
+        items={[
+          "দুটি ভেক্টর একই বিন্দু থেকে শুরু হয়ে একই সমতলে আছে ধরা হয়েছে।",
+          "এটি ভেক্টর যোগ — স্কেলার যোগ নয়; তাই দিক (কোণ) বদলালে ফলও বদলায়।",
+        ]}
+      />
     </SimShell>
   );
 }
@@ -191,7 +211,12 @@ export function VectorRiverSim() {
   const ay = boatY - Math.cos(headRad) * arrowLen;
 
   return (
-    <SimShell id="c2-sim-river" title="নদী-নৌকা — দুই বেগের ভেক্টর যোগ" loop={loop}>
+    <SimShell
+      id="c2-sim-river"
+      title="নদী-নৌকা — দুই বেগের ভেক্টর যোগ"
+      loop={loop}
+      question="নৌকার মুখ সোজা ওপারের দিকে রাখলেও নৌকা ভেসে যায় কেন?"
+    >
       <svg viewBox={`0 0 ${W} ${Hpx}`} className="w-full border border-line bg-cream-2">
         <rect x={0} y={bankTop} width={W} height={bankBot - bankTop} fill="#22304F" opacity="0.08" />
         <line x1={0} y1={bankTop} x2={W} y2={bankTop} stroke="#17233B" strokeWidth="2" />
@@ -220,6 +245,14 @@ export function VectorRiverSim() {
         <Slider label="নৌকার মুখ — উজানে কোণ θ" value={heading} min={0} max={60} step={0.5} unit="°" onChange={setHeading} />
         <Slider label="নদীর প্রস্থ" value={width} min={100} max={240} step={20} unit="m" onChange={setWidth} />
       </div>
+      <SubstLine
+        formula="আড়াআড়ি উপাংশ = vb·cosθ · সময় = প্রস্থ / আড়াআড়ি উপাংশ · drift = (vr − vb·sinθ) × সময়"
+        lines={[
+          `আড়াআড়ি উপাংশ = ${fmt(vb, 1)} × cos${fmt(heading, 1)}° = ${fmt(res.acrossMs)} m/s`,
+          `সময় = ${width} / ${fmt(res.acrossMs)} = ${fmt(res.crossingTimeS, 1)} s`,
+          `drift = (${fmt(vr, 1)} − ${fmt(vb, 1)} × sin${fmt(heading, 1)}°) × ${fmt(res.crossingTimeS, 1)} = ${fmt(res.alongMs)} × ${fmt(res.crossingTimeS, 1)} = ${fmt(res.driftM, 1)} m`,
+        ]}
+      />
       <PresetRow
         items={[
           {
@@ -246,6 +279,12 @@ export function VectorRiverSim() {
         <b>5 m/s</b>। মুখ উজানে 48.59° ঘোরালে drift শূন্য, কিন্তু সময় বেড়ে{" "}
         <b>75.59 s</b> — সিমে দুটো preset-ই চেপে মিলিয়ে দেখো।
       </WorkedExample>
+      <AssumpBox
+        items={[
+          "স্রোতের বেগ পুরো নদীজুড়ে সমান ধরা হয়েছে — বাস্তবে মাঝখানে বেশি, পাড়ে কম।",
+          "নৌকার বেগ স্থির পানিতে সারাক্ষণ ধ্রুব; মুখ ঘোরানো ছাড়া বেগ বদলায় না।",
+        ]}
+      />
     </SimShell>
   );
 }
@@ -294,7 +333,12 @@ export function RainSim() {
   const canDy = Math.sin(tiltRad) * canHalf;
 
   return (
-    <SimShell id="c2-sim-rain" title="বৃষ্টি-ছাতা — আপেক্ষিক বেগ যেদিকে, ছাতা সেদিকে" loop={loop}>
+    <SimShell
+      id="c2-sim-rain"
+      title="বৃষ্টি-ছাতা — আপেক্ষিক বেগ যেদিকে, ছাতা সেদিকে"
+      loop={loop}
+      question="দাঁড়িয়ে থাকলে বৃষ্টি সোজা পড়ে, হাঁটতে শুরু করলেই তির্যক লাগে কেন?"
+    >
       <svg viewBox="0 0 640 300" className="w-full border border-line bg-cream-2">
         {/* rain drops along the relative direction */}
         {drops.map((d, i) => {
@@ -351,6 +395,13 @@ export function RainSim() {
         <Slider label="বৃষ্টির বেগ vr" value={vr} min={4} max={20} step={1} unit="m/s" onChange={setVr} />
         <Slider label="মানুষের বেগ vm" value={vm} min={0} max={10} step={0.5} unit="m/s" onChange={setVm} />
       </div>
+      <SubstLine
+        formula="ছাতার কোণ θ = tan⁻¹(vm / vr) · আপেক্ষিক বেগ = √(vr² + vm²)"
+        lines={[
+          `θ = tan⁻¹(${fmt(vm, 1)} / ${fmt(vr, 1)}) = ${fmt(tilt)}°`,
+          `আপেক্ষিক বেগ = √(${fmt(vr, 1)}² + ${fmt(vm, 1)}²) = ${fmt(res.relativeSpeedMs)} m/s`,
+        ]}
+      />
       <PresetRow
         items={[
           {
@@ -373,6 +424,12 @@ export function RainSim() {
         থেমে গেলে (vm = 0) কোণ শূন্য — ছাতা সোজা ধরলেই চলে; এই কারণেই
         দৌড়ালে ছাতা আরও হেলাতে হয়।
       </WorkedExample>
+      <AssumpBox
+        items={[
+          "বৃষ্টি ঠিক খাড়া নিচে পড়ে — বাতাস নেই, ফোঁটার বেগ ধ্রুব।",
+          "মানুষ ধ্রুব বেগে সোজা পথে হাঁটে; ছাতা আপেক্ষিক বেগের দিকেই ধরা হয়।",
+        ]}
+      />
     </SimShell>
   );
 }

@@ -10,6 +10,15 @@ import {
 } from "react";
 import Link from "next/link";
 import AnswerSim from "@/components/AnswerSim";
+import {
+  PredictBox,
+  StepsBox,
+  AssumpBox,
+  SimDataTable,
+  ShareSetupButton,
+  useSimShare,
+  urlNum,
+} from "@/components/simstudy";
 import { chapterMcqSims } from "@/lib/answersims";
 import {
   workWithFriction,
@@ -417,11 +426,18 @@ export function SimShell({
   title,
   loop,
   children,
+  question,
+  share,
 }: {
   id: string;
   title: string;
   loop: SimLoop;
   children: ReactNode;
+  /** Question-framed intro line (Physics Classroom pattern): the sim
+   *  section opens with the student's own question, in the red pen. */
+  question?: string;
+  /** Show the "copy this setup's link" button (state lives in the URL). */
+  share?: boolean;
 }) {
   return (
     <div
@@ -433,6 +449,7 @@ export function SimShell({
         সিমুলেশন · নিজে বদলে দেখো
       </p>
       <h4 className="mt-1 text-lg font-bold">{title}</h4>
+      {question && <p className="annot mt-1.5 text-lg">{question}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -464,6 +481,7 @@ export function SimShell({
               ? "থেমে আছে — চালাও চাপলে ঠিক এখান থেকেই আবার চলবে"
               : "চালাও চাপলে অ্যানিমেশনটা লুপ আকারে চলতে থাকবে"}
         </span>
+        {share && <ShareSetupButton />}
       </div>
       <div className="mt-3">{children}</div>
     </div>
@@ -582,6 +600,26 @@ export function WorkSim() {
   const loop = useSimLoopState(3000);
   const { phase } = loop;
 
+  // Shareable setup: ?wk.F=40&wk.theta=30… restores these exact sliders.
+  useSimShare(
+    "wk",
+    { mode, F, theta, s, fric: frictionOn ? 1 : 0, fk, m, u, bm, bv, bE },
+    (raw) => {
+      if (raw.mode === "pull" || raw.mode === "bullet") setMode(raw.mode);
+      setF(urlNum(raw, "F", 40, 5, 100));
+      setTheta(urlNum(raw, "theta", 30, 0, 180));
+      setS(urlNum(raw, "s", 5, 1, 12));
+      if (raw.fric !== undefined) setFrictionOn(raw.fric !== "0");
+      setFk(urlNum(raw, "fk", 8, 0, 30));
+      setM(urlNum(raw, "m", 2, 0.5, 20));
+      setU(urlNum(raw, "u", 5, 0, 20));
+      setBm(urlNum(raw, "bm", 10, 5, 50));
+      setBv(urlNum(raw, "bv", 400, 100, 1200));
+      setBE(urlNum(raw, "bE", 400, 100, 800));
+      loop.seek(0);
+    },
+  );
+
   const res = useMemo(
     () => workWithFriction(F, theta, s, frictionOn ? fk : 0),
     [F, theta, s, frictionOn, fk],
@@ -607,7 +645,13 @@ export function WorkSim() {
   const bulletX = 30 + (bStopX - 30) * (1 - (1 - phase) * (1 - phase));
 
   return (
-    <SimShell id="sim-work" title="কোণে টানা ব্লক — কাজ কত হবে?" loop={loop}>
+    <SimShell
+      id="sim-work"
+      title="কোণে টানা ব্লক — কাজ কত হবে?"
+      loop={loop}
+      share
+      question="বল একই, সরণও একই — তবু কোণ বদলালেই কাজ কেন বদলে যায়?"
+    >
       <div className="mb-4 flex flex-wrap gap-2">
         <button
           type="button"
@@ -748,9 +792,34 @@ export function WorkSim() {
               </>
             }
           />
+          <StepsBox
+            steps={[
+              "শুধু বেগ v দ্বিগুণ করো — ভেদ করা তক্তা কত গুণ হলো দেখো (v²-এর খেলা)।",
+              "বেগ আগের মানে ফিরিয়ে শুধু ভর m দ্বিগুণ করো — এবার তক্তা কত গুণ?",
+              "প্রতি তক্তার শোষণ E দ্বিগুণ করো — তক্তার সংখ্যা অর্ধেক হয় কিনা যাচাই করো।",
+            ]}
+          />
+          <AssumpBox
+            items={[
+              "প্রতিটি তক্তা ঠিক সমান পরিমাণ শক্তি শোষণ করে।",
+              "গুলি সোজা পথেই চলে — তক্তার ভেতরে দিক বদলায় না, ঘোরে না।",
+              "বাতাসের বাধা হিসাবের বাইরে; গুলির সব গতিশক্তিই তক্তা ভেদে খরচ হয়।",
+            ]}
+          />
         </>
       ) : (
         <>
+      <PredictBox
+        question="ঘর্ষণ বন্ধ রেখে কোণ θ 30° থেকে বাড়িয়ে 60° করলে বলের কাজ কী হবে?"
+        options={["বাড়বে", "কমবে", "একই থাকবে"]}
+        answer={1}
+        compare={
+          <>
+            θ বাড়ালে cosθ কমে, তাই W = F·s·cosθ-ও কমে। θ = 90° বসিয়ে দেখো —
+            কাজ ঠিক <span className="font-mono font-bold">0 J</span>।
+          </>
+        }
+      />
       <svg viewBox="0 0 340 130" className="w-full rounded-md border border-line bg-cream-2">
         <line
           x1="10"
@@ -975,6 +1044,24 @@ export function WorkSim() {
             : undefined
         }
       />
+      <StepsBox
+        steps={[
+          "ঘর্ষণ বন্ধ রেখে শুধু θ বদলাও — 0°, 60°, 90°-তে বলের কাজ টেবিলে রাখো।",
+          "θ = 30°-তে ফিরিয়ে শুধু F দ্বিগুণ করো — নিট কাজও দ্বিগুণ হয় কিনা দেখো।",
+          "ঘর্ষণ চালু করে f ধীরে ধীরে বাড়াও — নিট কাজ কমতে কমতে কোন মানে থামার সতর্কবার্তা আসে খেয়াল করো।",
+        ]}
+      />
+      <SimDataTable
+        storageKey="kinetics-ch5-table-work"
+        columns={["বল F (N)", "কোণ θ (°)", "সরণ s (m)", "ঘর্ষণ f (N)", "নিট কাজ (J)"]}
+        current={[
+          `${F}`,
+          `${theta}`,
+          `${s}`,
+          `${frictionOn ? fk : 0}`,
+          fmt(res.netWork),
+        ]}
+      />
       <ExampleBox
         source="উদাহরণ — বইয়ের প্রশ্ন (উদাহরণ ৫.৬)"
         problem="40 N বল 30° কোণে টেনে একটি ব্লককে 5 m সরানো হলো। ঘর্ষণ বল 8 N। নিট কাজ কত?"
@@ -997,6 +1084,13 @@ export function WorkSim() {
         কাজ সবসময় ঋণাত্মক, কারণ ঘর্ষণ সবসময় গতির বিপরীতে। নিট কাজই বস্তুর গতিশক্তির
         পরিবর্তন (কাজ-শক্তি উপপাদ্য)।
       </p>
+      <AssumpBox
+        items={[
+          "তলটি অনুভূমিক, আর ঘর্ষণ বল ধ্রুব — বেগের ওপর নির্ভর করে না।",
+          "বলটি সারাক্ষণ একই মানে ও একই কোণে টানে।",
+          "ব্লকটিকে কণা ধরা হয়েছে — ঘোরে না, উল্টেও যায় না।",
+        ]}
+      />
         </>
       )}
     </SimShell>
@@ -1010,6 +1104,14 @@ export function SpringSim() {
   const [xCm, setXCm] = useState(10);
   const [m, setM] = useState(1);
   const loop = useSimLoopState(3600);
+
+  // Shareable setup: ?sp.k=200&sp.x=10&sp.m=1 restores these exact sliders.
+  useSimShare("sp", { k, x: xCm, m }, (raw) => {
+    setK(urlNum(raw, "k", 200, 20, 1000));
+    setXCm(urlNum(raw, "x", 10, 0, 30));
+    setM(urlNum(raw, "m", 1, 0.1, 5));
+    loop.seek(0);
+  });
   // One pass = stretch from natural length to the slider's extension and
   // back; force/energy readouts follow the extension actually on screen.
   const extCm = xCm * Math.sin(Math.PI * loop.phase);
@@ -1020,7 +1122,25 @@ export function SpringSim() {
   const springW = 90 + extCm * 4.2;
 
   return (
-    <SimShell id="sim-spring" title="স্প্রিং টানলে কত শক্তি জমে?" loop={loop}>
+    <SimShell
+      id="sim-spring"
+      title="স্প্রিং টানলে কত শক্তি জমে?"
+      loop={loop}
+      share
+      question="স্প্রিং দ্বিগুণ টানলে জমা শক্তিও কি ঠিক দ্বিগুণ হয়?"
+    >
+      <PredictBox
+        question="প্রসারণ x দ্বিগুণ করলে সঞ্চিত শক্তি U কত গুণ হবে?"
+        options={["দ্বিগুণ", "তিন গুণ", "চার গুণ"]}
+        answer={2}
+        compare={
+          <>
+            U = ½kx² — x-এর বর্গের সঙ্গে বাড়ে। x দ্বিগুণ করে U-এর রিডআউটটা
+            আগের মানের সঙ্গে মেলাও: ঠিক{" "}
+            <span className="font-mono font-bold">4 গুণ</span>।
+          </>
+        }
+      />
       <svg viewBox="0 0 340 110" className="w-full rounded-md border border-line bg-cream-2">
         <rect x="8" y="20" width="8" height="70" fill="#17233B" />
         {Array.from({ length: coils }).map((_, i) => {
@@ -1154,6 +1274,23 @@ export function SpringSim() {
           `U = ½kx² = ½ × ${k} × ${fmt(x, 3)}² = ${fmt(energy)} J`,
         ]}
       />
+      <StepsBox
+        steps={[
+          "k স্থির রেখে শুধু x দ্বিগুণ করো — U কত গুণ হলো টেবিলে রাখো।",
+          "x আগের মানে ফিরিয়ে শুধু k দ্বিগুণ করো — এবার U-এর বদল আগের ধাপের সঙ্গে তুলনা করো।",
+          "k আর x স্থির রেখে শুধু m বদলাও — U বদলায় না, কিন্তু দোলনকাল T বদলায়; দুটোই রিডআউটে দেখো।",
+        ]}
+      />
+      <SimDataTable
+        storageKey="kinetics-ch5-table-spring"
+        columns={["k (N/m)", "প্রসারণ x (cm)", "সর্বোচ্চ বল F = kx (N)", "শক্তি U = ½kx² (J)"]}
+        current={[
+          `${k}`,
+          `${xCm}`,
+          fmt(springForceN(k, xCm / 100)),
+          fmt(springPotentialEnergyJ(k, xCm / 100)),
+        ]}
+      />
       <ExampleBox
         source="উদাহরণ — বোর্ড প্রশ্ন (চট্টগ্রাম বোর্ড ২০১৯)"
         problem="কোনো স্প্রিংকে 5 N বল দ্বারা টেনে 10 cm প্রসারিত করা হলে, স্প্রিং ধ্রুবক কত? ওই প্রসারণে সঞ্চিত শক্তিই বা কত?"
@@ -1177,6 +1314,12 @@ export function SpringSim() {
         CQ-তে &quot;সাম্যাবস্থানে বেগ কত&quot; মানেই এই হিসাব: টানা স্প্রিং ছেড়ে
         দিলে ½kx² পুরোটাই ½mv² হয়ে যায়, তাই v = x√(k/m)।
       </p>
+      <AssumpBox
+        items={[
+          "স্প্রিংটি আদর্শ — নিজের ভর নেই, আর স্থিতিস্থাপক সীমার ভেতরেই টানা হয় (হুকের সূত্র সবসময় খাটে)।",
+          "তল ঘর্ষণহীন — তাই ছেড়ে দিলে শক্তির কোনো অংশ তাপ হয়ে হারায় না।",
+        ]}
+      />
     </SimShell>
   );
 }
@@ -1188,6 +1331,14 @@ export function ShmSim() {
   const [m, setM] = useState(0.5);
   const [aCm, setACm] = useState(10);
   const loop = useSimLoopState(2600);
+
+  // Shareable setup: ?shm.k=20&shm.m=0.5&shm.A=10 restores these sliders.
+  useSimShare("shm", { k, m, A: aCm }, (raw) => {
+    setK(urlNum(raw, "k", 20, 5, 100));
+    setM(urlNum(raw, "m", 0.5, 0.1, 2));
+    setACm(urlNum(raw, "A", 10, 2, 20));
+    loop.seek(0);
+  });
   // One loop = one full oscillation; the mass starts at the +A extreme.
   const A = aCm / 100;
   const x = A * Math.cos(2 * Math.PI * loop.phase);
@@ -1199,7 +1350,24 @@ export function ShmSim() {
   const springW = Math.max(blockCx - 18 - 22, 12);
 
   return (
-    <SimShell id="sim-shm" title="দোলনে শক্তি রূপ বদলায় — যোগফল বদলায় না" loop={loop}>
+    <SimShell
+      id="sim-shm"
+      title="দোলনে শক্তি রূপ বদলায় — যোগফল বদলায় না"
+      loop={loop}
+      share
+      question="দোলনের মাঝপথে শক্তিটা কোথায় থাকে — গতিতে, নাকি স্প্রিংয়ে?"
+    >
+      <PredictBox
+        question="ব্লকটা সাম্যাবস্থান (x = 0) পার হওয়ার মুহূর্তে কোন শক্তি সবচেয়ে বেশি?"
+        options={["বিভব শক্তি U", "গতিশক্তি K", "দুটোই সমান"]}
+        answer={1}
+        compare={
+          <>
+            x = 0-তে স্প্রিং একটুও টানা নেই, তাই U = 0 — পুরো শক্তিই গতিশক্তি।
+            বার দুটো সেদিকে খেয়াল রেখে আবার চালাও।
+          </>
+        }
+      />
       <svg viewBox="0 0 340 120" className="w-full rounded-md border border-line bg-cream-2">
         <rect x="8" y="25" width="8" height="60" fill="#17233B" />
         <line x1="16" y1="92" x2="330" y2="92" stroke="#17233B" strokeWidth="1.5" />
@@ -1347,6 +1515,19 @@ export function ShmSim() {
           `v = ω√(A²−x²) = ${fmt(st.omega)} × √(${fmt(A)}² − (${fmt(x, 3)})²) = ${fmt(st.speed)} m/s`,
         ]}
       />
+      <StepsBox
+        steps={[
+          "চালাও চেপে একটা পূর্ণ দোলন দেখো — কোন অবস্থানে কোন বারটা ভরা থাকে, খেয়াল করো।",
+          "শুধু বিস্তার A দ্বিগুণ করো — মোট শক্তি E কত গুণ হলো রিডআউটে দেখো (A²-এর খেলা)।",
+          "A আগের মানে ফিরিয়ে শুধু m দ্বিগুণ করো — E একই থাকে, শুধু দোলন ধীর হয়; ω-এর রিডআউটে মেলাও।",
+        ]}
+      />
+      <AssumpBox
+        items={[
+          "ঘর্ষণ আর বাতাসের বাধা নেই — তাই দোলন থামে না, মোট শক্তি কমেও না।",
+          "স্প্রিং আদর্শ ও ভরহীন; গতি ঠিক সরল ছন্দিত: x = A·cos(ωt)।",
+        ]}
+      />
       <ExampleBox
         source="উদাহরণ — এই সিমের default মান (নোট ৫-এর হিসাব)"
         problem="0.5 kg ভরের বস্তু k = 20 N/m স্প্রিংয়ে 10 cm বিস্তার নিয়ে দুলছে। মোট শক্তি কত? সাম্যাবস্থান থেকে 6 cm দূরে বেগ কত?"
@@ -1384,6 +1565,15 @@ export function EnergySim() {
   const fallTimeTotal = fallingBodyStateV0(m, H, 0, v0).fallTime;
   const fallMs = Math.min(4000, Math.max(1200, fallTimeTotal * 1000));
   const loop = useSimLoopState(fallMs);
+
+  // Shareable setup: ?en.m=2&en.H=30&en.v0=0&en.n=2 restores these sliders.
+  useSimShare("en", { m, H, v0, n }, (raw) => {
+    setM(urlNum(raw, "m", 2, 0.5, 10));
+    setH(urlNum(raw, "H", 30, 5, 50));
+    setV0(urlNum(raw, "v0", 0, 0, 20));
+    setN(urlNum(raw, "n", 2, 1, 5));
+    loop.seek(0);
+  });
   const tNow = loop.phase * fallTimeTotal;
   const fallenNow = v0 * tNow + 0.5 * 9.8 * tNow * tNow;
   const yy = Math.max(0, H - fallenNow);
@@ -1399,7 +1589,24 @@ export function EnergySim() {
   const yStarCy = 18 + ((H - yStar) / Math.max(H, 1)) * 150;
 
   return (
-    <SimShell id="sim-energy" title="পড়ন্ত বস্তু — শক্তি রূপ বদলায়, হারায় না" loop={loop}>
+    <SimShell
+      id="sim-energy"
+      title="পড়ন্ত বস্তু — শক্তি রূপ বদলায়, হারায় না"
+      loop={loop}
+      share
+      question="পড়ন্ত বস্তুর বিভব শক্তি কমে যায় — সেই শক্তি যায় কোথায়?"
+    >
+      <PredictBox
+        question="আদি বেগ শূন্য রেখে বস্তুটা ঠিক অর্ধেক উচ্চতায় (y = H/2) এলে গতিশক্তি আর বিভব শক্তির সম্পর্ক কী হবে?"
+        options={["KE বেশি হবে", "PE বেশি হবে", "দুটোই সমান হবে"]}
+        answer={2}
+        compare={
+          <>
+            অর্ধেক পথে বিভব শক্তির ঠিক অর্ধেক গতিশক্তি হয়েছে — দুটোই মোটের
+            অর্ধেক। থামাও চেপে y = H/2-তে বার দুটো মিলিয়ে দেখো।
+          </>
+        }
+      />
       <div className="flex gap-3">
         <svg
           viewBox="0 0 110 190"
@@ -1623,6 +1830,18 @@ export function EnergySim() {
             : undefined
         }
       />
+      <StepsBox
+        steps={[
+          "শুধু ভর m দ্বিগুণ করো — PE আর KE দুটোই দ্বিগুণ হয়, কিন্তু যেকোনো উচ্চতায় বেগ v একই থাকে; রিডআউটে মেলাও।",
+          "m আগের মানে ফিরিয়ে শুধু H বদলাও — মাটিতে পৌঁছানোর বেগ √(2gH) হারে বদলায় কিনা দেখো।",
+          "v₀ = 10 m/s দাও — মোট শক্তির বারটা এবার আগের চেয়ে লম্বা; অতিরিক্ত অংশটা কোথা থেকে এলো নিজে বলো।",
+        ]}
+      />
+      <SimDataTable
+        storageKey="kinetics-ch5-table-energy"
+        columns={["ভর m (kg)", "উচ্চতা H (m)", "এখন উচ্চতা y (m)", "PE (J)", "KE (J)"]}
+        current={[`${m}`, `${H}`, fmt(yy, 1), fmt(st.pe), fmt(st.ke)]}
+      />
       <ExampleBox
         source="উদাহরণ — ছাদের প্রশ্ন (CQ ধাঁচ)"
         problem="2 kg ভরের একটি বস্তু 30 m উঁচু ছাদ থেকে ছেড়ে দেওয়া হলো। ভূমি থেকে 10 m উচ্চতায় বস্তুটির বিভব শক্তি ও গতিশক্তি কত?"
@@ -1649,6 +1868,13 @@ export function EnergySim() {
         আদি বেগ v₀ দিলে বস্তুটা আগেই গতিশক্তি নিয়ে নামে, তাই KE = n×PE-এর
         চিহ্নটা তখন আর খাটে না — তখন ভূমিতে বেগটাই দেখো।
       </p>
+      <AssumpBox
+        items={[
+          "বাতাসের বাধা নেই — তাই পতনের সময় কোনো শক্তি তাপ হয়ে হারায় না, PE-এর পুরোটাই KE হয়।",
+          "g = 9.8 m/s² ধ্রুব ধরা হয়েছে, উচ্চতার সঙ্গে বদলায় না।",
+          "ভূমিকেই বিভব শক্তির শূন্য স্তর ধরা হয়েছে — PE সবসময় ভূমি থেকে মাপা।",
+        ]}
+      />
     </SimShell>
   );
 }
@@ -1673,6 +1899,27 @@ export function PowerSim() {
   const loop = useSimLoopState(5000);
   const q = loop.phase;
 
+  // Shareable setup: ?pw.mode=wt&pw.m=1000… restores these exact sliders.
+  useSimShare(
+    "pw",
+    { mode, sub: pumpSub, m: mass, h: height, t: time, eta, revP, revEta, revTime, revHeight, F: force, v: vel },
+    (raw) => {
+      if (raw.mode === "wt" || raw.mode === "fv") setMode(raw.mode);
+      if (raw.sub === "forward" || raw.sub === "reverse") setPumpSub(raw.sub);
+      setMass(urlNum(raw, "m", 1000, 100, 5000));
+      setHeight(urlNum(raw, "h", 100, 5, 120));
+      setTime(urlNum(raw, "t", 60, 10, 300));
+      setEta(urlNum(raw, "eta", 80, 30, 100));
+      setRevP(urlNum(raw, "revP", 2722, 100, 30000));
+      setRevEta(urlNum(raw, "revEta", 60, 30, 100));
+      setRevTime(urlNum(raw, "revTime", 60, 10, 300));
+      setRevHeight(urlNum(raw, "revHeight", 10, 5, 120));
+      setForce(urlNum(raw, "F", 2450, 100, 10000));
+      setVel(urlNum(raw, "v", 0.5, 0.1, 3));
+      loop.seek(0);
+    },
+  );
+
   const pump = pumpPowerW(mass, height, time, eta);
   const pFv = powerFromForceVelocityW(force, vel);
   const revMass = massFromPowerKg(revP, revEta, revTime, revHeight);
@@ -1683,7 +1930,24 @@ export function PowerSim() {
   const animMass = isReverse ? revMass : mass;
 
   return (
-    <SimShell id="sim-power" title="ক্ষমতা — একই কাজ, কম সময়ে মানে বেশি ক্ষমতা" loop={loop}>
+    <SimShell
+      id="sim-power"
+      title="ক্ষমতা — একই কাজ, কম সময়ে মানে বেশি ক্ষমতা"
+      loop={loop}
+      share
+      question="একই কাজ একজন ১ ঘণ্টায়, আরেকজন ১০ মিনিটে করলে তফাতটা ঠিক কোথায়?"
+    >
+      <PredictBox
+        question="একই পরিমাণ পানি একই উচ্চতায়, কিন্তু অর্ধেক সময়ে তুললে দরকারি ক্ষমতা কী হবে?"
+        options={["অর্ধেক হবে", "একই থাকবে", "দ্বিগুণ হবে"]}
+        answer={2}
+        compare={
+          <>
+            কাজ একই, সময় অর্ধেক — P = W/t, তাই ক্ষমতা দ্বিগুণ। পাম্প মোডে
+            সময়টা অর্ধেক করে রিডআউটে মিলিয়ে দেখো।
+          </>
+        }
+      />
       <PresetRow
         items={[
           {
@@ -2017,6 +2281,21 @@ export function PowerSim() {
           </p>
         </>
       )}
+      <StepsBox
+        steps={[
+          "পাম্প মোডে ভর আর উচ্চতা স্থির রেখে শুধু সময় অর্ধেক করো — ক্ষমতা দ্বিগুণ হয় কিনা রিডআউটে দেখো।",
+          "সময় আগের মানে ফিরিয়ে শুধু দক্ষতা η কমাও — কাজ একই থাকে, কিন্তু মোটরের আসল ক্ষমতা বাড়ে; দুটো রিডআউট আলাদা করে দেখো।",
+          "ক্রেন মোডে (P = F·v) যাও — বল স্থির রেখে বেগ দ্বিগুণ করলে ক্ষমতাও ঠিক দ্বিগুণ হয় কিনা যাচাই করো।",
+        ]}
+      />
+      <AssumpBox
+        items={[
+          "পাম্প সারাক্ষণ একই হারে পানি তোলে — শুরু-শেষের ত্বরণ হিসাবের বাইরে।",
+          "পানির ঘনত্ব 1000 kg/m³ ধরা হয়েছে (আয়তন দিলে ভর = আয়তন × 1000)।",
+          "দক্ষতা η পুরো কাজজুড়ে ধ্রুব — বাস্তবে তা লোডের সঙ্গে কিছুটা বদলায়।",
+          "ক্রেন মোডে বোঝা ধ্রুব বেগে ওঠে, তাই টান বল ঠিক ওজনের (mg) সমান।",
+        ]}
+      />
     </SimShell>
   );
 }
@@ -2700,6 +2979,124 @@ export function McqQuiz() {
               : " — যেগুলো ভুল হলো, সংশ্লিষ্ট নোটটা আবার পড়ে সিমুলেশনে যাচাই করো।")}
         </p>
       </div>
+    </div>
+  );
+}
+
+/* ---------- Misconceptions (ভুল ধারণা) — the student's own wrong belief,
+ * stated in their voice, then the one-line correction and the sim action
+ * that disproves it (SciSim / Physics Classroom pattern). Every claim is
+ * checked against the same Python models the sims run on. ---------- */
+
+const misconceptions5: { belief: string; correction: ReactNode }[] = [
+  {
+    belief: "ভারী বস্তু হালকা বস্তুর চেয়ে দ্রুত পড়ে — ভর বেশি মানেই বেগ বেশি।",
+    correction: (
+      <>
+        পড়ন্ত বস্তুর বেগ v = √(2g(H−y)) — সূত্রে ভরই নেই।{" "}
+        <a href="#sim-energy" className="font-semibold text-mustard-deep underline underline-offset-4">
+          শক্তির সিমে
+        </a>{" "}
+        m বদলে দেখো: PE আর KE দুটোই বদলায়, কিন্তু যেকোনো উচ্চতায় বেগ একদম
+        একই থাকে।
+      </>
+    ),
+  },
+  {
+    belief: "বল দিলেই কাজ হয় — বল যত বড়, কাজও তত বড়।",
+    correction: (
+      <>
+        কাজ হয় শুধু বলের দিকের উপাংশ দিয়ে: W = F·s·cosθ। θ = 90° হলে বল যত
+        বড়ই হোক কাজ শূন্য।{" "}
+        <a href="#sim-work" className="font-semibold text-mustard-deep underline underline-offset-4">
+          কাজের সিমে
+        </a>{" "}
+        θ ঠিক 90° বসিয়ে দেখো।
+      </>
+    ),
+  },
+  {
+    belief: "ঘর্ষণ মাঝে মাঝে ঠেলাও দেয় — ঘর্ষণের কাজ ধনাত্মকও হতে পারে।",
+    correction: (
+      <>
+        ঘর্ষণ সবসময় গতির (বা আপেক্ষিক সরণের) বিপরীতে কাজ করে, তাই এর কাজ
+        সবসময় ঋণাত্মক — শক্তি তাপ হয়ে বেরিয়ে যায়।{" "}
+        <a href="#sim-work" className="font-semibold text-mustard-deep underline underline-offset-4">
+          কাজের সিমে
+        </a>{" "}
+        ঘর্ষণ চালু করে f যত বাড়াবে, নিট কাজ তত কমতে দেখবে — কখনো বাড়বে না।
+      </>
+    ),
+  },
+  {
+    belief: "স্প্রিং দ্বিগুণ টানলে শক্তিও দ্বিগুণ জমে।",
+    correction: (
+      <>
+        U = ½kx² — প্রসারণের বর্গের সঙ্গে বাড়ে। x দ্বিগুণ মানে শক্তি চার
+        গুণ।{" "}
+        <a href="#sim-spring" className="font-semibold text-mustard-deep underline underline-offset-4">
+          স্প্রিং সিমে
+        </a>{" "}
+        x = 10 cm থেকে 20 cm করে U-এর রিডআউটটা নিজে মেলাও।
+      </>
+    ),
+  },
+  {
+    belief: "যার ক্ষমতা বেশি, সে মোট কাজও বেশি করে।",
+    correction: (
+      <>
+        ক্ষমতা কাজের হার (P = W/t) — মোট কাজ নয়। ছোট ক্ষমতার পাম্প অনেকক্ষণ
+        চললে বড় ক্ষমতার পাম্পের চেয়ে বেশি কাজ করতেই পারে।{" "}
+        <a href="#sim-power" className="font-semibold text-mustard-deep underline underline-offset-4">
+          ক্ষমতার সিমে
+        </a>{" "}
+        সময় বাড়িয়ে-কমিয়ে ক্ষমতা আর মোট কাজের রিডআউট দুটো আলাদা করে দেখো।
+      </>
+    ),
+  },
+  {
+    belief: "বস্তু পড়তে পড়তে শক্তি খরচ হয়ে যায় — নিচে নামলে মোট শক্তি কমে।",
+    correction: (
+      <>
+        শক্তি খরচ হয় না, রূপ বদলায়: PE কমে ঠিক ততটাই KE বাড়ে, যোগফল সবসময়
+        mgH।{" "}
+        <a href="#sim-energy" className="font-semibold text-mustard-deep underline underline-offset-4">
+          শক্তির সিমে
+        </a>{" "}
+        মোট শক্তির বারটা পুরো পতনজুড়ে একই থাকে কিনা চোখ রাখো।
+      </>
+    ),
+  },
+  {
+    belief: "দোলনের মাঝখানে (সাম্যাবস্থানে) মোট শক্তি সবচেয়ে বেশি, কারণ বেগ তখন সর্বোচ্চ।",
+    correction: (
+      <>
+        বেগ সর্বোচ্চ ঠিকই, কিন্তু মোট শক্তি সব অবস্থানেই E = ½kA² — ধ্রুব।
+        মাঝখানে শুধু পুরোটাই গতিশক্তি রূপে থাকে।{" "}
+        <a href="#sim-shm" className="font-semibold text-mustard-deep underline underline-offset-4">
+          দোলনের সিমে
+        </a>{" "}
+        বার দুটোর যোগফল পুরো দোলনে বদলায় কিনা দেখো।
+      </>
+    ),
+  },
+];
+
+export function Misconceptions5() {
+  return (
+    <div className="border-t-2 border-ink">
+      {misconceptions5.map((mc, i) => (
+        <div key={mc.belief} className="border-b border-line py-5">
+          <p className="flex items-baseline gap-3 text-lg font-medium leading-relaxed">
+            <span className="mono shrink-0 text-redpen">০{i + 1}</span>
+            <span>“{mc.belief}”</span>
+          </p>
+          <p className="mt-2 max-w-3xl pl-9 leading-relaxed text-navy/80">
+            <span className="annot mr-2 text-base">আসলে →</span>
+            {mc.correction}
+          </p>
+        </div>
+      ))}
     </div>
   );
 }

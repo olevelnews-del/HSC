@@ -57,6 +57,9 @@ export default function VectorPage() {
       <h1 className="mt-2 text-3xl leading-tight sm:text-4xl">
         ভেক্টর <span className="text-navy/50">(Vector)</span>
       </h1>
+      <p className="annot mt-3 text-lg">
+        মান জানলেই হবে না — দিক না জানলে হিসাবটা অর্ধেক থেকে যায় কেন?
+      </p>
       <p className="mt-3 max-w-3xl leading-relaxed text-navy/80">
         এই অধ্যায়টা পদার্থবিজ্ঞানের <b>প্রবেশদ্বার</b> — আর প্রতি বছর অন্তত
         একটি পূর্ণাঙ্গ CQ এখান থেকেই আসে। ভেক্টর মানে শুধু তীর-চিহ্ন আঁকা

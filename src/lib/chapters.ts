@@ -45,7 +45,7 @@ export const chapters1stPaper: PaperChapter[] = [
 /* Chapter 5's real contents — counted from the chapter page itself:
    8 notes (নোট ১–৮), 4 simulations, 3 CQ practices, 8 MCQ questions. */
 export const chapter5Contents =
-  "৮টি নোট · ৪টি সিমুলেশন · ৩টি CQ অনুশীলন · ৮টি MCQ";
+  "৮টি নোট · ৫টি সিমুলেশন · ৩টি CQ অনুশীলন · ৮টি MCQ";
 
 /* Chapter 3's real contents — counted from the chapter page itself:
    9 notes (নোট ১–৯), 3 simulations, 3 CQ practices, 8 MCQ questions. */

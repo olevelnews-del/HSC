@@ -14,6 +14,7 @@ import {
   heightAtX,
   footballCQ,
 } from "@/lib/physics";
+import { SubstLine } from "@/components/chapter5";
 
 const POST_X = 30;
 const POST_H = 2.44;
@@ -353,6 +354,27 @@ export default function ProjectileSim({
           <p className="mono text-lg font-semibold">{fmt(T)} s</p>
         </div>
       </div>
+
+      {showCQ && (
+        <>
+          <p className="annot mt-4 text-lg">
+            কোন কোণে পাল্লা সবচেয়ে বেশি হয় — আর কেন ঠিক 45°-তেই?
+          </p>
+          <SubstLine
+            formula="R = u²·sin2θ / g · H = (u·sinθ)² / 2g · T = 2u·sinθ / g"
+            lines={[
+              `R = ${speed}² × sin${2 * angle}° / 9.8 = ${fmt(R)} m`,
+              `H = (${speed} × sin${angle}°)² / (2 × 9.8) = ${fmt(H)} m`,
+              `T = 2 × ${speed} × sin${angle}° / 9.8 = ${fmt(T)} s`,
+            ]}
+          />
+          <p className="mt-2 text-sm leading-relaxed text-navy/70">
+            এই সিমে ধরে নেওয়া হয়েছে — বাতাসের বাধা নেই; g = 9.8 m/s²; বল
+            ছোঁড়া আর মাটিতে পড়া একই উচ্চতায়; গোলপোস্টের বারের উচ্চতা
+            2.44 m।
+          </p>
+        </>
+      )}
 
       {showCQ && (
         <div className="mt-6 border border-line border-l-4 border-l-redpen bg-cream p-4 sm:p-5">
