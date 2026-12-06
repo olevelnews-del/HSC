@@ -16,6 +16,7 @@ import {
   shareOrDownload,
   type PhotoCardSpec,
 } from "@/lib/photocard";
+import { postStudentLead, upsertChapterProgress } from "@/lib/supabase";
 
 /* ------------------------------------------------------------------ */
 /* Shared storage keys (all on-device only until Supabase lands).      */
@@ -176,11 +177,16 @@ export function ChapterGate({ children }: { children: ReactNode }) {
       setError("মোবাইল নম্বরটা ঠিক করে লিখো (যেমন 01XXXXXXXXX)।");
       return;
     }
-    save(VISITOR_KEY, {
+    const visitor = {
       name: name.trim(),
       school: school.trim(),
       mobile: digits,
-    } satisfies Visitor);
+    } satisfies Visitor;
+    save(VISITOR_KEY, visitor);
+    /* Also register the lead in Supabase (students table). Fire-and-forget:
+       if the network/backend is unreachable the chapter still opens and
+       the local behaviour is exactly as before. */
+    void postStudentLead(visitor);
     setState("open");
   };
 
@@ -205,7 +211,8 @@ export function ChapterGate({ children }: { children: ReactNode }) {
                 <p className="mt-2 text-sm leading-relaxed text-navy/75">
                   অধ্যায় ৫ সবার জন্য ফ্রি। শুধু প্রথমবার এই ছোট্ট ফর্মটা
                   পূরণ করলেই পুরো অধ্যায় খুলে যাবে — কোনো লগইন বা পেমেন্ট
-                  লাগবে না। তথ্যগুলো শুধু এই ডিভাইসেই থাকে।
+                  লাগবে না। তথ্যগুলো শুধু তোমার পড়ার অগ্রগতি আর কার্ডের
+                  জন্যই ব্যবহার হবে।
                 </p>
                 <form onSubmit={submit} className="mt-4 space-y-3">
                   <label className="block">
@@ -288,13 +295,16 @@ const PROGRESS_SECTIONS: { id: string; label: string }[] = [
 export function ChapterProgress({ bankCount }: { bankCount: number }) {
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [name, setName] = useState("");
+  const [restored, setRestored] = useState(false);
   const seenRef = useRef<Set<string>>(new Set());
+  const lastSentPct = useRef(-1);
 
   useEffect(() => {
     const stored = load<string[]>(SEEN_KEY, []);
     seenRef.current = new Set(stored);
     setSeen(new Set(stored));
     setName(readVisitor()?.name ?? "");
+    setRestored(true);
   }, []);
 
   useEffect(() => {
@@ -326,6 +336,15 @@ export function ChapterProgress({ bankCount }: { bankCount: number }) {
   const total = PROGRESS_SECTIONS.length;
   const pct = Math.round((seen.size / total) * 100);
   const complete = seen.size >= total;
+
+  /* Sync progress to Supabase (device-keyed chapter_progress row) whenever
+     the percentage changes. Fire-and-forget: localStorage stays the
+     on-device source of truth, and a failed sync changes nothing here. */
+  useEffect(() => {
+    if (!restored || lastSentPct.current === pct) return;
+    lastSentPct.current = pct;
+    void upsertChapterProgress("work-power-energy", pct);
+  }, [pct, restored]);
 
   return (
     <div className="border border-line bg-white px-5 py-4">

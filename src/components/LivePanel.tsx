@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { bnDigits } from "@/lib/chapters";
+import { fetchPublicStats, type PublicStats } from "@/lib/supabase";
 
-/* লাইভ প্যানেল — everything shown here is measured on THIS device, in THIS
+/* লাইভ প্যানেল — the first rows are measured on THIS device, in THIS
    browser, right now: the section in view (IntersectionObserver), a session
-   timer, and how many of the chapter's 8 notes have been seen. The live
-   readers count is NOT shown as a number — there is no backend yet
-   (Supabase presence is planned); the row renders "—" with an honest note
-   so the UI is ready to wire up later. No fabricated numbers, ever. */
+   timer, and how many of the chapter's 8 notes have been seen. The last row
+   shows REAL aggregate counts from Supabase's public_stats view (students
+   registered + chapters completed) when the fetch succeeds; when it fails
+   the row falls back to "—" with the honest note. No fabricated numbers,
+   ever. */
 
 const TRACKED: { id: string; label: string; note?: number }[] = [
   { id: "s1", label: "নোট ১ · কাজ (Work)", note: 1 },
@@ -43,7 +45,21 @@ export default function LivePanel() {
   const [seconds, setSeconds] = useState(0);
   const [seenNow, setSeenNow] = useState<Set<number>>(new Set());
   const [seenTotal, setSeenTotal] = useState<Set<number>>(new Set());
+  const [stats, setStats] = useState<PublicStats | null>(null);
   const seenNowRef = useRef<Set<number>>(new Set());
+
+  /* Real aggregate counts from Supabase (public_stats view). Null = the
+     fetch failed or hasn't landed; the row then keeps its honest
+     placeholder. */
+  useEffect(() => {
+    let live = true;
+    void fetchPublicStats().then((s) => {
+      if (live) setStats(s);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   /* Session timer — ticks only while the tab is visible. */
   useEffect(() => {
@@ -168,16 +184,38 @@ export default function LivePanel() {
             </dd>
           )}
         </div>
-        <div className="border-t border-line py-3">
-          <dt className="text-sm font-semibold text-mustard-deep">
-            এখন কতজন পড়ছে
-          </dt>
-          <dd className="mono mt-0.5 text-lg font-semibold">—</dd>
-          <dd className="mt-0.5 text-sm leading-relaxed text-navy/65">
-            লাইভ পাঠক-গণনা শীঘ্রই চালু হচ্ছে — সবাই মিলে একসঙ্গে পড়ার হিসাবটা
-            এলেই এখানে দেখা যাবে।
-          </dd>
-        </div>
+        {stats ? (
+          <div className="border-t border-line py-3">
+            <dt className="text-sm font-semibold text-mustard-deep">
+              সবাই মিলে · এখন পর্যন্ত
+            </dt>
+            <dd className="mt-0.5 font-medium">
+              নিবন্ধন করেছে{" "}
+              <span className="mono font-semibold">
+                {bnDigits(stats.students_count)}
+              </span>{" "}
+              জন শিক্ষার্থী
+            </dd>
+            <dd className="mt-0.5 font-medium">
+              অধ্যায় পুরোপুরি শেষ হয়েছে{" "}
+              <span className="mono font-semibold">
+                {bnDigits(stats.chapters_completed_count)}
+              </span>{" "}
+              বার
+            </dd>
+          </div>
+        ) : (
+          <div className="border-t border-line py-3">
+            <dt className="text-sm font-semibold text-mustard-deep">
+              এখন কতজন পড়ছে
+            </dt>
+            <dd className="mono mt-0.5 text-lg font-semibold">—</dd>
+            <dd className="mt-0.5 text-sm leading-relaxed text-navy/65">
+              লাইভ পাঠক-গণনা শীঘ্রই চালু হচ্ছে — সবাই মিলে একসঙ্গে পড়ার হিসাবটা
+              এলেই এখানে দেখা যাবে।
+            </dd>
+          </div>
+        )}
       </dl>
     </div>
   );
