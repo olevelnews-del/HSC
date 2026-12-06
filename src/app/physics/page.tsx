@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionTitle } from "@/components/Sections";
+import { LockMark } from "@/components/LockedContent";
 
 export const metadata: Metadata = { title: "পদার্থবিজ্ঞান — Kinetics" };
 
@@ -73,8 +74,9 @@ export default function PhysicsPage() {
                 {c.demo ? "অধ্যায়টি খোলো →" : "সিমুলেশন চালাও →"}
               </Link>
             ) : (
-              <span className="shrink-0 text-sm font-medium text-navy/65">
-                আসছে
+              <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-navy/65">
+                <LockMark className="h-4 w-4 text-redpen" />
+                আসছে · মেম্বারশিপে খুলবে
               </span>
             )}
           </div>

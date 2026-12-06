@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionTitle } from "@/components/Sections";
+import { LockMark } from "@/components/LockedContent";
 import { chapters1stPaper, bnDigits } from "@/lib/chapters";
 
 export const metadata: Metadata = { title: "সিমুলেশন লাইব্রেরি — Kinetics" };
@@ -140,8 +141,9 @@ export default function SimulationsPage() {
                   পুরো অধ্যায়টি পড়ো →
                 </Link>
               ) : (
-                <span className="shrink-0 text-sm font-medium text-navy/65">
-                  শীঘ্রই আসছে
+                <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-navy/65">
+                  <LockMark className="h-4 w-4 text-redpen" />
+                  শীঘ্রই আসছে · মেম্বারশিপে খুলবে
                 </span>
               )}
             </div>
@@ -181,6 +183,18 @@ export default function SimulationsPage() {
         ))}
       </div>
 
+      <p className="mt-10 max-w-3xl leading-relaxed text-navy/75">
+        নতুন অধ্যায়গুলো তৈরি হলে সেগুলোর নোট, সিমুলেশন আর প্রশ্ন ব্যাংক
+        মেম্বারশিপে খুলবে — অধ্যায় ৫ (ডেমো) সবসময় সবার জন্য খোলা থাকবে।
+        মেম্বারশিপের বিস্তারিত{" "}
+        <Link
+          href="/membership"
+          className="font-semibold text-mustard-deep underline underline-offset-4"
+        >
+          এখানে দেখো
+        </Link>
+        ।
+      </p>
       <p className="mt-10 max-w-3xl leading-relaxed text-navy/75">
         অধ্যায় ৫-এর সব প্রশ্ন একসঙ্গে অনুশীলন করতে চাইলে{" "}
         <Link

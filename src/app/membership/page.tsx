@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionTitle } from "@/components/Sections";
+import LockedContent from "@/components/LockedContent";
 
 export const metadata: Metadata = { title: "মেম্বারশিপ — Kinetics" };
 
@@ -103,6 +104,46 @@ export default function MembershipPage() {
               মেম্বারশিপ নেওয়া যাবে।
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* What membership unlocks — and what it does not */}
+      <div className="mt-12 max-w-4xl border-t-2 border-ink pt-8">
+        <h3 className="font-display text-xl">মেম্বারশিপ নিলে কী খুলবে</h3>
+        <ul className="mt-4 max-w-3xl">
+          {[
+            "নতুন অধ্যায় প্রকাশের সঙ্গে সঙ্গে তার পুরো নোট, Formula Lab, সিমুলেশন আর প্রশ্ন ব্যাংক — একই মেম্বারশিপে, বাড়তি খরচ ছাড়া।",
+            "অধ্যায় ৫ (ডেমো) সবসময় সবার জন্য খোলা থাকবে — মেম্বারশিপ ছাড়াও।",
+          ].map((f) => (
+            <li
+              key={f}
+              className="border-t border-line py-2.5 text-sm leading-relaxed text-navy/80"
+            >
+              {f}
+            </li>
+          ))}
+        </ul>
+        <p className="annot mt-4 text-lg">
+          যা মেম্বারশিপ করে না: "কমন" প্রশ্নের গ্যারান্টি দেয় না, পরীক্ষার
+          ফলাফলের প্রতিশ্রুতি দেয় না — আমরা শেখাই উদ্দীপক ডিকোড আর উত্তর
+          যাচাই, যাতে নতুন বা কঠিন প্রশ্ন এলেও নিজে সামলাতে পারো।
+        </p>
+
+        {/* Sample of how a locked chapter section looks — labelled as a
+            sample; the grey bars are placeholders, not chapter content. */}
+        <p className="mt-8 text-sm font-bold text-mustard-deep">
+          নমুনা — ভবিষ্যৎ অধ্যায়ের একটি অংশ এভাবে তালাবদ্ধ থাকবে:
+        </p>
+        <div className="mt-3 max-w-3xl">
+          <LockedContent title="এই অধ্যায়ের অংশ মেম্বারশিপে খুলবে">
+            <div className="space-y-3 p-6">
+              <div className="h-5 w-2/3 rounded-sm bg-paper-deep" />
+              <div className="h-4 w-full rounded-sm bg-paper-deep" />
+              <div className="h-4 w-11/12 rounded-sm bg-paper-deep" />
+              <div className="h-4 w-3/4 rounded-sm bg-paper-deep" />
+              <div className="h-24 w-full rounded-sm bg-paper-deep" />
+            </div>
+          </LockedContent>
         </div>
       </div>
 
