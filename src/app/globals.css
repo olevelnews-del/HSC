@@ -222,6 +222,105 @@ h2 {
   }
 }
 
+/* ================= Home page "science lab" theme (HOME ONLY) =======
+   The founder asked for the home page alone to be rebuilt in the
+   bright lab style of the studied simulation sites (PhET / Concord):
+   white ground, one clear blue accent, sans-led type, sim visuals as
+   the imagery. Everything here is scoped under `.lab-home`, the
+   wrapper the home page renders — inner pages keep the guidebook
+   system untouched. The trick is local redefinition of the same
+   design tokens: every token-based utility (and the shared sim
+   components dropped into the hero) re-skins inside the wrapper,
+   and only there. */
+.lab-home {
+  --color-paper: #f4f8fe;
+  --color-paper-deep: #e1edfb;
+  --color-card: #ffffff;
+  --color-white: #ffffff;
+  --color-line: #d9e6f5;
+  --color-cream-2: #eaf2fd;
+  --color-mustard: #2563eb;
+  --color-mustard-deep: #1d4ed8;
+
+  background: #f4f8fe;
+  color: #102a43;
+}
+
+/* Sans-led headlines on home (the serif stays on inner pages) */
+.lab-home h1,
+.lab-home h2 {
+  font-family: var(--font-hind), "Hind Siliguri", "Noto Sans Bengali",
+    sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Small blue section label, PhET-browse style */
+.lab-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #1d4ed8;
+}
+
+/* Flat white panel with the lab border — the one surface on home */
+.lab-card {
+  background: #ffffff;
+  border: 1px solid #d9e6f5;
+  border-radius: 8px;
+}
+
+/* Primary action: solid science blue, white text */
+.lab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  border: 1px solid #2563eb;
+}
+.lab-btn:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+/* Secondary action: white panel, blue text and border */
+.lab-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-weight: 700;
+  padding: 0.75rem 1.25rem;
+  border-radius: 6px;
+  border: 1px solid #b9d2f2;
+}
+.lab-btn-ghost:hover {
+  border-color: #2563eb;
+}
+
+/* Small status chip on chapter / sim cards */
+.lab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 9999px;
+  border: 1px solid #d9e6f5;
+  background: #eaf2fd;
+  color: #1d4ed8;
+}
+.lab-chip-muted {
+  background: #ffffff;
+  color: #5b7a99;
+}
+
 input[type="range"] {
   accent-color: var(--color-mustard);
 }

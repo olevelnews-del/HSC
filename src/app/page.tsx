@@ -1,374 +1,527 @@
 import Link from "next/link";
-import ProjectileSim from "@/components/ProjectileSim";
 import HomeSpringSim from "@/components/HomeSpringSim";
-import HomeSpringPractice from "@/components/HomeSpringPractice";
-import HeroCanvas from "@/components/HeroCanvas";
+import HomeHeroPredict from "@/components/HomeHeroPredict";
+import HomeMcqTry from "@/components/HomeMcqTry";
+import SimArt, { type SimArtKind } from "@/components/SimArt";
+import { fears, fearAnswers, moreFears, faqs } from "@/components/Sections";
 import {
-  SectionTitle,
-  SubjectsGrid,
-  FearsList,
-  StepsList,
-  FaqRows,
-  faqs,
-} from "@/components/Sections";
+  chapters1stPaper,
+  chapter2Contents,
+  chapter3Contents,
+  chapter5Contents,
+  bnDigits,
+} from "@/lib/chapters";
 
 /**
- * Home as a sales page, in the guidebook voice. Funnel:
- * ভয় (Exam Fears) → ফ্রি-তে নিজে চালিয়ে দেখো → পদ্ধতি → যা যা আছে তার
- * হিসাব → অফার → শেষে আবার ছোট করে অফার।
- * Honesty rules: no user counts, no testimonials, no percentages, no
- * result guarantees. The only price facts: ৳১,২০০ → ৳১৯৯, one-time,
- * স্বাধীনতার মাস offer for the whole of December.
+ * Home, rebuilt 2026-12-06 in the "science lab" style of the studied
+ * simulation sites (founder's instruction: design AND words from the
+ * 27-site study). Patterns, by source:
+ *  - PhET: the interactive itself is the hero; browse by subject/chapter.
+ *  - topo.science: chapters as plain rows, topic first.
+ *  - oPhysics / LivePhysics: featured sims as cards whose description
+ *    says what you change and what you see (descriptions reused from
+ *    the /simulations library).
+ *  - SciSim: the sim-page anatomy shown as a 4-step strip; a real
+ *    question layer on the page; misconceptions in the student's voice.
+ *  - Physics Aviary: predict before you run.
+ * The lab look is scoped to this page via `.lab-home` in globals.css;
+ * inner pages keep the guidebook system. Hard rules hold: no
+ * "প্রিমিয়াম" word, exactly one pricing element, no invented counts,
+ * no testimonials, no result guarantees.
  */
+
+const CH5 = "/physics/work-power-energy";
+const CH3 = "/physics/dynamics";
+const CH2 = "/physics/vector";
+
+const chapterContents: Record<number, string> = {
+  2: chapter2Contents,
+  3: chapter3Contents,
+  5: chapter5Contents,
+};
+
+/* Featured simulations — the site's real sims. Name, description and
+   formula are the /simulations library's own entries; `art` picks the
+   schematic preview drawn by SimArt. */
+const featuredSims: {
+  name: string;
+  teaches: string;
+  formula: string;
+  href: string;
+  note: string;
+  art: SimArtKind;
+}[] = [
+  {
+    name: "কোণে টানা ব্লক — কাজ কত হবে?",
+    teaches:
+      "বল, কোণ, সরণ আর ঘর্ষণ বদলে দেখো টানা ব্লকের ওপর প্রতিটি বল কত কাজ করে, আর নিট কাজ থেকে শেষ বেগ কীভাবে বের হয়। পাশের ‘গুলি ও তক্তা’ মোডে বেগ বদলালে ভেদ করা তক্তার সংখ্যা KE ∝ v² হারে বদলায়। বইয়ের উদাহরণ ৫.৬ আর ব্যাংকের তক্তা-ভেদের প্রশ্নগুলো এই সিমের প্রিসেটেই বসানো আছে।",
+    formula: "W = F · s · cosθ",
+    href: `${CH5}#sim-work`,
+    note: "অধ্যায় ৫ · নোট ১–২-এর পাশে · ফ্রি ডেমোতে খোলা",
+    art: "work",
+  },
+  {
+    name: "স্প্রিং টানলে কত শক্তি জমে?",
+    teaches:
+      "স্প্রিং ধ্রুবক k আর প্রসারণ x বদলাও — টান বল, সঞ্চিত শক্তি, ছেড়ে দিলে বেগ আর দোলনকাল সঙ্গে সঙ্গে বদলায়। x দ্বিগুণ করলে শক্তি কেন চার গুণ হয়, সেটা রিডআউটেই ধরা পড়ে — বোর্ডের সবচেয়ে চেনা স্প্রিং-ফাঁদ। প্রিসেটে বোর্ড MCQ আর বইয়ের উদাহরণ ৫.৯-এর মান বসানো আছে।",
+    formula: "U = ½ k x²",
+    href: `${CH5}#sim-spring`,
+    note: "অধ্যায় ৫ · নোট ৪-এর পাশে · ফ্রি ডেমোতে খোলা",
+    art: "spring",
+  },
+  {
+    name: "পড়ন্ত বস্তু — শক্তি রূপ বদলায়, হারায় না",
+    teaches:
+      "ছাদ থেকে বস্তু ছেড়ে দাও, তারপর যেকোনো উচ্চতায় থামিয়ে বিভব আর গতিশক্তির বার দুটো দেখো — মোট বার কখনো বদলায় না। KE কখন PE-এর ঠিক n গুণ হয়, সেই উচ্চতাটা লাল রেখা দিয়ে চিহ্নিত; আদি বেগ v₀ দিলে হিসাবটা কীভাবে বদলায় তাও দেখা যায়। CQ ৩-এর উদ্দীপকটাই এই সিম।",
+    formula: "E = mgh + ½mv² = ধ্রুব",
+    href: `${CH5}#sim-energy`,
+    note: "অধ্যায় ৫ · নোট ৫-এর পাশে · ফ্রি ডেমোতে খোলা",
+    art: "energy",
+  },
+  {
+    name: "দোলনে শক্তি রূপ বদলায় — যোগফল বদলায় না",
+    teaches:
+      "স্প্রিংয়ে ঝোলানো ভর দুলতে থাকে — বিভব আর গতিশক্তির বার দুটো পালাক্রমে ভরে আর খালি হয়, যোগফল সবসময় E = ½kA²। k, m আর বিস্তার A বদলে দেখো কোনটা মোট শক্তি বদলায় আর কোনটা শুধু দোলনের গতি বদলায়।",
+    formula: "E = ½kA²",
+    href: `${CH5}#sim-shm`,
+    note: "অধ্যায় ৫ · নোট ৫-এর পাশে · ফ্রি ডেমোতে খোলা",
+    art: "shm",
+  },
+  {
+    name: "ক্ষমতা — একই কাজ, কম সময়ে মানে বেশি ক্ষমতা",
+    teaches:
+      "পাম্প মোডে ভর, উচ্চতা, সময় আর দক্ষতা বদলে ক্ষমতা বের করো; উল্টো হিসাবে মোটরের ক্ষমতা থেকে তোলা যায় এমন ভর বের হয়। ক্রেন মোডে ধ্রুব বেগে বোঝা উঠলে P = F·v সরাসরি মিলিয়ে দেখা যায়। ব্যাংকের পাম্প-প্রশ্নগুলোর প্রিসেট দেওয়া আছে।",
+    formula: "P = W / t",
+    href: `${CH5}#sim-power`,
+    note: "অধ্যায় ৫ · নোট ৭-এর পাশে · ফ্রি ডেমোতে খোলা",
+    art: "power",
+  },
+  {
+    name: "v–t লেখ ↔ গতি — ক্ষেত্রফলই সরণ",
+    teaches:
+      "আদি বেগ u আর ত্বরণ a বদলাও — নিচে বস্তুটা চলতে থাকে, ওপরে v–t লেখটা নিজে নিজে আঁকা হয়, আর ছায়া-করা ক্ষেত্রফলটা ঠিক সরণের সমান থাকে। ব্রেকের প্রিসেটে (a ঋণাত্মক) বস্তু থেমে গেলে লেখটা কী করে, সেটাও দেখা যায় — লেখ-ভিত্তিক MCQ-র মূল ধারণা এটাই।",
+    formula: "ক্ষেত্রফল = (u + v)/2 × t = s",
+    href: `${CH3}#c3-sim-graph`,
+    note: "অধ্যায় ৩ · নোট ৪-এর পাশে · মেম্বারশিপে খুলবে",
+    art: "graph",
+  },
+  {
+    name: "প্রাসের গতি — কোণ বদলালে পাল্লা বদলায়",
+    teaches:
+      "কোণ আর বেগ বদলে বল ছোঁড়ো — পাল্লা, সর্বোচ্চ উচ্চতা আর বিচরণকাল লাইভ বদলায়। পাশের ফুটবল CQ-তে স্লাইডার বদলালেই উদ্দীপকের সংখ্যা আর গ/ঘ-এর উত্তরও বদলে যায়; 45°-তে পাল্লা কেন সর্বোচ্চ, সেটা 30°/60°-র জোড়া কোণ দিয়ে যাচাই করা যায়।",
+    formula: "R = u² · sin2θ / g",
+    href: `${CH3}#c3-sim-projectile`,
+    note: "অধ্যায় ৩ · নোট ৬-এর পাশে · মেম্বারশিপে খুলবে",
+    art: "projectile",
+  },
+  {
+    name: "নদী-নৌকা — সময় বনাম পথের লড়াই",
+    teaches:
+      "নৌকার মুখের কোণ বদলাও — একদিকে সময়, অন্যদিকে drift: দুটো একসঙ্গে কমানো যায় না। ন্যূনতম সময়ের প্রিসেট (θ = 0°) আর সোজা পথের প্রিসেট (drift = 0) পাশাপাশি চালালেই CQ-এর ঘ অংশের যুক্তিটা চোখে পড়ে।",
+    formula: "t = প্রস্থ/(vb·cosθ)",
+    href: `${CH3}#c3-sim-river`,
+    note: "অধ্যায় ৩ · নোট ৯-এর পাশে · মেম্বারশিপে খুলবে",
+    art: "river",
+  },
+  {
+    name: "লব্ধি — দুই ভেক্টরের যোগ চোখে দেখো",
+    teaches:
+      "দুটি ভেক্টর A আর B-এর মান আর মাঝের কোণ θ বদলাও — লব্ধি R আর তার দিক φ সামান্তরিক ও ত্রিভুজ, দুই ছবিতেই সঙ্গে সঙ্গে বদলায়। θ = 0° আর θ = 180°-তে R-এর সীমা (|A−B| থেকে A+B) নিজে যাচাই করা যায় — ভেক্টর যোগের সবচেয়ে চেনা বোর্ড-ফাঁদ এখানেই ধরা পড়ে।",
+    formula: "R = √(A² + B² + 2AB·cosθ)",
+    href: `${CH2}#c2-sim-resultant`,
+    note: "অধ্যায় ২ · নোট ৩-এর পাশে · মেম্বারশিপে খুলবে",
+    art: "resultant",
+  },
+  {
+    name: "নদী-নৌকা — দুই বেগের ভেক্টর যোগ",
+    teaches:
+      "নৌকার বেগ, স্রোতের বেগ আর উজানে মুখের কোণ বদলাও — পার হওয়ার সময়, drift আর লব্ধি বেগের পথ তিনটেই লাইভ বদলায়। মুখ সোজা রাখলে সময় সবচেয়ে কম কিন্তু drift সবচেয়ে বেশি; মুখ ঘোরালে উল্টোটা — এই trade-off-টাই অধ্যায়ের স্বাক্ষর CQ।",
+    formula: "t = প্রস্থ/(vb·cosθ)",
+    href: `${CH2}#c2-sim-river`,
+    note: "অধ্যায় ২ · নোট ৫-এর পাশে · মেম্বারশিপে খুলবে",
+    art: "river",
+  },
+  {
+    name: "বৃষ্টি-ছাতা — আপেক্ষিক বেগ যেদিকে, ছাতা সেদিকে",
+    teaches:
+      "বৃষ্টির বেগ আর হাঁটার বেগ বদলাও — আপেক্ষিক বৃষ্টি কোন দিক থেকে আসছে আর ছাতা কতটা হেলাতে হবে, ছবিতেই দেখা যায়। দাঁড়িয়ে থাকলে কোণ শূন্য, দৌড়ালে কোণ বাড়ে — tanθ = vm/vr সম্পর্কটা রিডআউটে মিলিয়ে নেওয়া যায়।",
+    formula: "tanθ = vm/vr",
+    href: `${CH2}#c2-sim-rain`,
+    note: "অধ্যায় ২ · নোট ৬-এর পাশে · মেম্বারশিপে খুলবে",
+    art: "rain",
+  },
+];
+
+/* The 4-step anatomy of every sim page (SciSim pattern), one line each. */
+const howSteps = [
+  {
+    name: "অনুমান করো",
+    text: "চালানোর আগে ফলটা আন্দাজ করো — ভুল হলেও সেই অনুমানটাই মনে থাকে।",
+  },
+  {
+    name: "সিম চালাও",
+    text: "একবারে একটা মান বদলাও আর রিডআউটে চোখ রাখো — কী বদলাল, কতটা বদলাল।",
+  },
+  {
+    name: "সূত্রে মান বসিয়ে দেখো",
+    text: "তোমার বসানো সংখ্যাই সূত্রে বসে হিসাব হয় — সিমের উত্তরের সঙ্গে মিলল কিনা দেখো।",
+  },
+  {
+    name: "প্রশ্নে প্রয়োগ করো",
+    text: "একই ধারণার বোর্ড প্রশ্নে নিজে চেষ্টা করো, তারপর উত্তর আর সমাধান মেলাও।",
+  },
+];
+
+/* Three of Chapter 5's misconceptions, in the student's own voice —
+   the full set lives on the chapter page at #misconceptions. */
+const misconceptionTeasers = [
+  {
+    belief: "স্প্রিং দ্বিগুণ টানলে শক্তিও দ্বিগুণ জমে।",
+    fix: "U = ½kx² — প্রসারণ দ্বিগুণ মানে শক্তি চার গুণ। স্প্রিং সিমে x = 10 cm থেকে 20 cm করে রিডআউটটা মেলাও।",
+  },
+  {
+    belief: "ভারী বস্তু হালকা বস্তুর চেয়ে দ্রুত পড়ে।",
+    fix: "পড়ন্ত বস্তুর বেগ v = √(2g(H−y)) — সূত্রে ভরই নেই। শক্তির সিমে m বদলেও বেগ একই থাকে।",
+  },
+  {
+    belief: "বস্তু পড়তে পড়তে শক্তি খরচ হয়ে যায়।",
+    fix: "শক্তি খরচ হয় না, রূপ বদলায় — PE যত কমে, KE ঠিক তত বাড়ে; মোট শক্তির বারটা পুরো পতনে একই থাকে।",
+  },
+];
+
+const homeFaqs = [faqs[0], faqs[1], faqs[3], faqs[4]];
+
 export default function Home() {
   return (
-    <>
-      {/* HERO — ink, asymmetric: text left, the live simulation fills the right.
-          The H1 keeps the founder's difficulty theme (his rewrite); the
-          supporting lines were tightened to outcome copy in the 2026-12-06
-          research pass, after he delegated site copy. The sim is the proof. */}
-      <section id="projectile-sim" className="relative scroll-mt-24 bg-navy text-cream">
-        <HeroCanvas />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:py-16 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-5">
-            <p className="text-sm font-semibold text-cream/70">
-              HSC বিজ্ঞান বিভাগ · একাদশ ও দ্বাদশ শ্রেণি
-            </p>
-            <p className="annot mt-3 text-lg">✎ HSC 2027 ব্যাচের জন্য</p>
-            <h1 className="mt-4 text-3xl leading-snug sm:text-4xl">
-              HSC 2027: বিজ্ঞান কি <span className="red-underline">কঠিন</span>{" "}
-              লাগে?
-            </h1>
-            <p className="mt-5 text-lg leading-relaxed text-cream/90">
-              শুধু পড়া যথেষ্ট নয় — <span className="font-semibold">বুঝতে হবে।</span>{" "}
-              প্রতিটা ধারণা সিমুলেশনে চালিয়ে, মান বদলে, নিজে যাচাই করে
-              বোঝো।
-            </p>
-            <p className="mt-4 leading-relaxed text-cream/85">
-              পদার্থবিজ্ঞান ১ম পত্রের নোটের ঠিক পাশেই লাইভ সিমুলেশন —
-              সূত্রের মান-বসানো হিসাব, CQ-এর জীবন্ত উদ্দীপক আর টপিক ধরে
-              সাজানো প্রশ্ন ব্যাংক, সব এক জায়গায়।
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <Link
-                href="/physics/work-power-energy"
-                className="rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
-              >
-                ডেমো চালাও
-              </Link>
-            </div>
-            <p className="annot mt-4 text-base">
-              অধ্যায় ৫-এর পুরো ডেমো ফ্রি — প্রথমবার শুধু নাম, স্কুল আর
-              মোবাইল নম্বর।
-            </p>
-          </div>
-          <div className="text-ink lg:col-span-7">
-            <ProjectileSim />
-          </div>
+    <div className="lab-home">
+      {/* 1 — HERO = THE SIM ITSELF (PhET pattern). Short descriptive
+          headline, one line of sub-copy, then the live spring sim with
+          its prediction prompt, usable immediately. */}
+      <section className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:pt-14">
+        <p className="lab-label">HSC 2027 · পদার্থবিজ্ঞান ১ম পত্র</p>
+        <h1 className="mt-3 max-w-3xl text-3xl leading-tight sm:text-4xl">
+          পদার্থবিজ্ঞান শেখো সিমুলেশন চালিয়ে
+        </h1>
+        <p className="mt-3 max-w-3xl text-lg leading-relaxed text-[#33506e]">
+          নোটের ঠিক পাশে লাইভ সিমুলেশন — মান বদলাও, রিডআউট দেখো, সূত্রে
+          মিলিয়ে নাও। নিচের স্প্রিং সিমটা এখনই চালানো যাচ্ছে।
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link href={CH5} className="lab-btn">
+            ডেমো চালাও
+          </Link>
+          <a href="#chapters" className="lab-btn-ghost">
+            অধ্যায়ের তালিকা ↓
+          </a>
         </div>
-      </section>
-
-      {/* SECOND LIVE DEMO — spring (a different sim from the hero's projectile) */}
-      <section id="spring-sim" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16">
-        <SectionTitle
-          no="০১"
-          label="লাইভ সিমুলেশন"
-          title="এবার স্প্রিং টেনে দেখো"
-          sub="স্প্রিং নিক্তিতে ভর ঝোলাও — k বদলালে প্রসারণ x = mg/k কীভাবে বদলায়, সূত্রসহ চোখে দেখো।"
-        />
-        <div className="mt-8 max-w-4xl">
+        <p className="mt-3 text-sm text-[#5b7a99]">
+          অধ্যায় ৫-এর ডেমো ফ্রি — প্রথমবার শুধু নাম, স্কুল আর মোবাইল
+          নম্বর।
+        </p>
+        <div
+          id="spring-sim"
+          className="mt-10 grid max-w-4xl scroll-mt-24 gap-4"
+        >
+          <HomeHeroPredict />
           <HomeSpringSim />
         </div>
-        <p className="annot mt-4 text-lg">
+      </section>
+
+      {/* 2 — BROWSE BY CHAPTER (PhET browse + topo.science rows) */}
+      <section
+        id="chapters"
+        className="border-y border-[#d9e6f5] bg-white"
+      >
+        <div className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14">
+          <p className="lab-label">অধ্যায়</p>
+          <h2 className="mt-2 text-2xl leading-snug sm:text-3xl">
+            পদার্থবিজ্ঞান ১ম পত্র — অধ্যায় ধরে সাজানো
+          </h2>
+          <p className="mt-2 max-w-3xl leading-relaxed text-[#33506e]">
+            তৈরি অধ্যায়গুলোর পাশে নোট, সিমুলেশন আর প্রশ্নের হিসাব দেওয়া
+            আছে — লিংকে গিয়ে নিজে গুনে যাচাই করা যাবে।
+          </p>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            {chapters1stPaper.map((c) => (
+              <div
+                key={c.no}
+                className="lab-card flex flex-col gap-2 p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="lab-chip">অধ্যায় {bnDigits(c.no)}</span>
+                  {c.status === "live" && (
+                    <span className="lab-chip">ফ্রি ডেমো · পুরোটা খোলা</span>
+                  )}
+                  {c.status === "premium" && (
+                    <span className="lab-chip">প্রিভিউ খোলা</span>
+                  )}
+                  {c.status === "coming" && (
+                    <span className="lab-chip lab-chip-muted">
+                      শীঘ্রই আসছে
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-lg font-bold leading-snug">{c.name}</h3>
+                {chapterContents[c.no] && (
+                  <p className="leading-relaxed text-[#33506e]">
+                    {chapterContents[c.no]}
+                  </p>
+                )}
+                {c.href && (
+                  <p className="mt-auto pt-1">
+                    <Link
+                      href={c.href}
+                      className="font-semibold text-[#1d4ed8] underline underline-offset-4"
+                    >
+                      {c.status === "live"
+                        ? "অধ্যায়টা খোলো →"
+                        : "প্রিভিউ দেখো →"}
+                    </Link>
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3 — FEATURED SIMULATIONS (oPhysics pattern: choose by
+          description, not just title) */}
+      <section className="mx-auto max-w-6xl px-4 py-14">
+        <p className="lab-label">সিমুলেশন</p>
+        <h2 className="mt-2 text-2xl leading-snug sm:text-3xl">
+          তৈরি সিমুলেশনগুলো
+        </h2>
+        <p className="mt-2 max-w-3xl leading-relaxed text-[#33506e]">
+          প্রতিটা সিম একটা ধারণা নিয়ে। কার্ডে লেখা আছে কী বদলাবে আর কী
+          দেখবে — পড়ে বেছে নাও।
+        </p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredSims.map((s) => (
+            <article
+              key={s.href}
+              className="lab-card flex flex-col overflow-hidden"
+            >
+              <div className="h-32 shrink-0 border-b border-[#d9e6f5] bg-[#eaf2fd] p-2">
+                <SimArt kind={s.art} />
+              </div>
+              <div className="flex flex-1 flex-col p-4 sm:p-5">
+                <h3 className="font-bold leading-snug">{s.name}</h3>
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[#33506e]">
+                  {s.teaches}
+                </p>
+                <p className="mono mt-3 text-sm font-semibold text-[#1d4ed8]">
+                  {s.formula}
+                </p>
+                <p className="mt-1 text-sm text-[#5b7a99]">{s.note}</p>
+                <p className="mt-3">
+                  <Link
+                    href={s.href}
+                    className="font-semibold text-[#1d4ed8] underline underline-offset-4"
+                  >
+                    সিমুলেশনটি চালাও →
+                  </Link>
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="mt-6">
           <Link
-            href="/physics/work-power-energy#s4"
-            className="underline underline-offset-4 hover:text-ink"
+            href="/simulations"
+            className="font-semibold text-[#1d4ed8] underline underline-offset-4"
           >
-            বিস্তারিত →
+            সিমুলেশন লাইব্রেরিতে সবগুলো দেখো →
           </Link>
         </p>
+      </section>
+
+      {/* 4 — HOW A SIM PAGE WORKS (SciSim anatomy, shown as steps) */}
+      <section className="border-y border-[#d9e6f5] bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <p className="lab-label">কীভাবে কাজ করে</p>
+          <h2 className="mt-2 text-2xl leading-snug sm:text-3xl">
+            প্রতিটা সিম পেজে যা যা থাকে
+          </h2>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {howSteps.map((s, i) => (
+              <div key={s.name} className="lab-card p-4 sm:p-5">
+                <p className="mono text-xl font-semibold text-[#2563eb]">
+                  {bnDigits(i + 1)}
+                </p>
+                <h3 className="mt-2 font-bold">{s.name}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#33506e]">
+                  {s.text}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5 — TRY A REAL QUESTION (the question layer, on the page) */}
+      <section className="mx-auto max-w-6xl px-4 py-14">
+        <p className="lab-label">প্রশ্ন ব্যাংক থেকে</p>
+        <h2 className="mt-2 text-2xl leading-snug sm:text-3xl">
+          একটা আসল বোর্ড প্রশ্ন — নিজে চেষ্টা করো
+        </h2>
+        <p className="mt-2 max-w-3xl leading-relaxed text-[#33506e]">
+          অধ্যায় ৫-এর ব্যাংকে ৩৯১টি প্রশ্ন আছে — বোর্ড CQ, MCQ আর গাণিতিক
+          সমস্যা, প্রতিটার সঙ্গে নিজের ভাষায় সমাধান। এটা তারই একটা:
+        </p>
         <div className="mt-8 max-w-4xl">
-          <HomeSpringPractice />
+          <HomeMcqTry />
         </div>
       </section>
 
-      {/* EXAM FEARS — the emotional core. Every fear is answered by a
-          specific feature that exists, and the section closes INTO the
-          offer: the fears are the reason the membership exists. */}
-      <section className="border-y border-line bg-paper-deep/50">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <SectionTitle
-            no="০২"
-            label="সমস্যা"
-            title="পরীক্ষার হলে তোমারও কি এই সমস্যাগুলো হয়?"
-          />
-          <div className="max-w-4xl">
-            <FearsList />
+      {/* 6 — MISCONCEPTION TEASER (student's voice, SciSim style) */}
+      <section className="border-y border-[#d9e6f5] bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <p className="lab-label">ভুল ধারণা</p>
+          <h2 className="mt-2 text-2xl leading-snug sm:text-3xl">
+            যে ভুলগুলো প্রায় সবাই করে
+          </h2>
+          <div className="mt-8 grid gap-3 lg:grid-cols-3">
+            {misconceptionTeasers.map((m) => (
+              <div key={m.belief} className="lab-card p-4 sm:p-5">
+                <p className="font-semibold leading-relaxed">
+                  “{m.belief}”
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[#33506e]">
+                  <span className="font-bold text-[#1d4ed8]">আসলে → </span>
+                  {m.fix}
+                </p>
+              </div>
+            ))}
           </div>
-          <div className="mt-10 max-w-3xl border-t-2 border-ink pt-6">
-            <p className="mb-4 max-w-2xl leading-relaxed text-navy/80">
-              এই আটটা সমস্যার প্রতিটার উত্তর এই সাইটেই তৈরি আছে — নিচে
-              হিসাবটা দেখো, তার আগে ডেমোটা নিজে চালিয়ে দেখো।
-            </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <Link
-                href="/physics/work-power-energy"
-                className="rounded-md bg-navy px-6 py-3 font-bold text-cream hover:bg-navy-2"
-              >
-                ডেমো চালাও
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* APPROACH */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <SectionTitle
-          no="০৩"
-          label="পদ্ধতি"
-          title="এবার একটু ভিন্নভাবে পড়ে দেখো।"
-          sub="বইয়ের যে অংশটা বুঝতে পারছ না, সেটা সিমুলেশন করে দেখো।"
-        />
-        <StepsList />
-      </section>
-
-      {/* INVENTORY — proof without lying: only counts that exist on the
-          site today, each checkable by clicking through. */}
-      <section className="border-y border-line bg-paper-deep/50">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <SectionTitle
-            no="০৪"
-            label="যা যা পাচ্ছো"
-            title="কথা না — হিসাবটা দেখো"
-            sub="সাইটে আজ যা যা সত্যিই আছে — সংখ্যাসহ। প্রতিটা সংখ্যা লিংকে গিয়ে নিজে গুনে যাচাই করতে পারবে।"
-          />
-          <div className="mt-8 max-w-4xl border-t-2 border-ink">
-            <div className="grid gap-2 border-b border-line py-5 sm:grid-cols-12 sm:items-baseline">
-              <p className="font-display text-xl leading-snug sm:col-span-4">
-                অধ্যায় ৫ — কাজ, শক্তি ও ক্ষমতা
-              </p>
-              <p className="leading-relaxed text-navy/80 sm:col-span-6">
-                <span className="mono font-semibold text-ink">৮টি</span> নোট ·{" "}
-                <span className="mono font-semibold text-ink">৫টি</span>{" "}
-                সিমুলেশন ·{" "}
-                <span className="mono font-semibold text-ink">৩টি</span> CQ
-                অনুশীলন ·{" "}
-                <span className="mono font-semibold text-ink">৮টি</span> MCQ ·{" "}
-                <span className="mono font-semibold text-ink">৩৯১টি</span>{" "}
-                প্রশ্নের ব্যাংক, টপিক অনুযায়ী সাজানো
-              </p>
-              <p className="sm:col-span-2 sm:text-right">
-                <span className="font-semibold text-mustard-deep">
-                  ফ্রি ডেমো · পুরোটা খোলা
-                </span>{" "}
-                <Link
-                  href="/physics/work-power-energy"
-                  className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
-                >
-                  যাও →
-                </Link>
-              </p>
-            </div>
-            <div className="grid gap-2 border-b border-line py-5 sm:grid-cols-12 sm:items-baseline">
-              <p className="font-display text-xl leading-snug sm:col-span-4">
-                অধ্যায় ৩ — গতিবিদ্যা
-              </p>
-              <p className="leading-relaxed text-navy/80 sm:col-span-6">
-                <span className="mono font-semibold text-ink">৯টি</span> নোট ·{" "}
-                <span className="mono font-semibold text-ink">৩টি</span>{" "}
-                সিমুলেশন (প্রাস, v–t লেখ, নদী-নৌকা) ·{" "}
-                <span className="mono font-semibold text-ink">৩টি</span> CQ ·{" "}
-                <span className="mono font-semibold text-ink">৮টি</span> MCQ —
-                ভূমিকা আর প্রথম নোট ফ্রি প্রিভিউ
-              </p>
-              <p className="sm:col-span-2 sm:text-right">
-                <span className="font-semibold text-mustard-deep">
-                  মেম্বারশিপে খুলবে
-                </span>{" "}
-                <Link
-                  href="/physics/dynamics"
-                  className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
-                >
-                  প্রিভিউ দেখো →
-                </Link>
-              </p>
-            </div>
-            <div className="grid gap-2 border-b border-line py-5 sm:grid-cols-12 sm:items-baseline">
-              <p className="font-display text-xl leading-snug sm:col-span-4">
-                অধ্যায় ২ — ভেক্টর
-              </p>
-              <p className="leading-relaxed text-navy/80 sm:col-span-6">
-                <span className="mono font-semibold text-ink">৯টি</span> নোট ·{" "}
-                <span className="mono font-semibold text-ink">৩টি</span>{" "}
-                সিমুলেশন (লব্ধি, নদী-নৌকা, বৃষ্টি-ছাতা) ·{" "}
-                <span className="mono font-semibold text-ink">৩টি</span> CQ ·{" "}
-                <span className="mono font-semibold text-ink">৮টি</span> MCQ —
-                ভূমিকা আর প্রথম নোট ফ্রি প্রিভিউ
-              </p>
-              <p className="sm:col-span-2 sm:text-right">
-                <span className="font-semibold text-mustard-deep">
-                  মেম্বারশিপে খুলবে
-                </span>{" "}
-                <Link
-                  href="/physics/vector"
-                  className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
-                >
-                  প্রিভিউ দেখো →
-                </Link>
-              </p>
-            </div>
-            <div className="grid gap-2 border-b border-line py-5 sm:grid-cols-12 sm:items-baseline">
-              <p className="font-display text-xl leading-snug sm:col-span-4">
-                দুই দিকের লিংক
-              </p>
-              <p className="leading-relaxed text-navy/80 sm:col-span-6">
-                প্রতিটি প্রশ্ন থেকে তার নোটের সেই অংশে যাবে, আবার নোটে
-                "প্রশ্ন দেখুন" চাপলে ওই টপিকের সব প্রশ্ন দেখাবে। একটা প্রশ্ন
-                যত টপিকে আছে, তত জায়গায় থাকবে।
-              </p>
-              <p className="sm:col-span-2 sm:text-right">
-                <Link
-                  href="/physics/work-power-energy/questions"
-                  className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
-                >
-                  ব্যাংকে দেখো →
-                </Link>
-              </p>
-            </div>
-            <div className="grid gap-2 border-b border-line py-5 sm:grid-cols-12 sm:items-baseline">
-              <p className="font-display text-xl leading-snug sm:col-span-4">
-                পরীক্ষার হলের প্রস্তুতি
-              </p>
-              <p className="leading-relaxed text-navy/80 sm:col-span-6">
-                উত্তর যাচাই (Sanity Check), প্রশ্নে ভুল থাকলে চিনতে শেখা · CQ
-                সময় ঠিক রাখা (প্রতি CQ মোটামুটি{" "}
-                <span className="mono font-semibold text-ink">৩০</span> মিনিট,
-                ক/খ/গ/ঘ ভাগসহ) · টাইমার দিয়ে MCQ অনুশীলন
-              </p>
-              <p className="sm:col-span-2 sm:text-right">
-                <Link
-                  href="/physics/work-power-energy#sanity-check"
-                  className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
-                >
-                  যাচাই করা শিখে নাও →
-                </Link>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CQ FOCUS — the one full-bleed ink section */}
-      <section className="bg-navy text-cream">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <SectionTitle
-            dark
-            no="০৫"
-            label="CQ অনুশীলন — আমাদের মূল ফোকাস"
-            title="CQ দেখলে ভয় পেও না। আগে উদ্দীপকটা বুঝে নাও।"
-          />
-          <p className="mt-4 max-w-3xl leading-relaxed text-cream/85">
-            সৃজনশীল প্রশ্নে আগে তিনটা জিনিস বুঝে নাও — কী দেওয়া আছে, কী
-            জানতে চায়, কোন ধারণাটা লাগবে। তারপর সমাধান। Kinetics-এ
-            উদ্দীপকটাই সিমুলেশন হয়ে সামনে আসে; স্লাইডার বদলালে প্রশ্নের
-            সংখ্যা আর সমাধানও সঙ্গে সঙ্গে বদলে যায়। MCQ অনুশীলনও আছে —
-            মূল জোর CQ-তে।
-          </p>
-          <p className="mt-4 text-cream/85">
-            মনে রাখো, প্রতিটি CQ-তে ক, খ, গ, ঘ মিলিয়ে{" "}
-            <span className="mono text-mustard">মোট ১০ নম্বর</span> থাকে।
-            উদ্দীপকটা বুঝলে অর্ধেক কাজ হয়ে যাবে।
-          </p>
-          <p className="annot mt-5 text-lg">
-            Kinetics ‘কমন’ হবে বলে কথা দেয় না। আমরা শেখাই কিভাবে উদ্দীপক
-            বুঝে নিতে হয় আর কিভাবে উত্তর ঠিক আছে কিনা যাচাই করতে হয়। নতুন
-            বা কঠিন প্রশ্ন এলেও এইভাবে নিজেই ম্যানেজ করতে পারবে।
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <p className="mt-6">
             <Link
-              href="/physics/work-power-energy#cq"
-              className="rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
+              href={`${CH5}#misconceptions`}
+              className="font-semibold text-[#1d4ed8] underline underline-offset-4"
             >
-              CQ ডেমো চালাও
+              অধ্যায় ৫-এর সব ভুল ধারণা দেখো →
             </Link>
-            <Link
-              href="/physics/work-power-energy"
-              className="rounded-md border border-mustard px-6 py-3 font-bold text-mustard hover:bg-mustard hover:text-navy"
-            >
-              পূর্ণাঙ্গ অধ্যায় ডেমো: কাজ, শক্তি ও ক্ষমতা
-            </Link>
-          </div>
+          </p>
         </div>
       </section>
 
-      {/* SUBJECTS */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <SectionTitle no="০৬" label="বিষয়সমূহ" title="তোমার HSC-এর বিষয়গুলো" />
-        <SubjectsGrid />
-      </section>
-
-      {/* PRICING — home keeps only this one compact pricing button;
-          all membership selling lives on the chapter pages and /membership. */}
-      <section className="border-y border-line bg-paper-deep/50">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <span className="mono text-lg text-navy/50 line-through">৳১,২০০</span>
-            <span className="mono text-4xl font-semibold">৳১৯৯</span>
-            <span className="font-semibold">
-              স্বাধীনতার মাস উপলক্ষে — পুরো ডিসেম্বর জুড়ে এই অফার
-            </span>
-            <Link
-              href="/membership"
-              className="rounded-md bg-navy px-6 py-3 font-bold text-cream hover:bg-navy-2"
-            >
-              প্রাইসিং
-            </Link>
-          </div>
+      {/* 7a — EXAM FEARS, as student questions with the answer beside
+          each (founder's brief: fears stay on home; studied style:
+          question-led, compact). */}
+      <section className="mx-auto max-w-6xl px-4 py-14">
+        <p className="lab-label">পরীক্ষার হল</p>
+        <h2 className="mt-2 text-2xl leading-snug sm:text-3xl">
+          পরীক্ষার হলে যেখানে আটকাও
+        </h2>
+        <p className="mt-2 max-w-3xl leading-relaxed text-[#33506e]">
+          প্রতিটা সমস্যার পাশে এই সাইটে তার উত্তরটা কোথায় আছে, সেটাও
+          দেওয়া হলো।
+        </p>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          {fears.map((f, i) => (
+            <div key={f} className="lab-card p-4 sm:p-5">
+              <p className="font-semibold leading-relaxed">{f}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#33506e]">
+                {fearAnswers[i].answer}{" "}
+                <Link
+                  href={fearAnswers[i].href}
+                  className="font-semibold whitespace-nowrap text-[#1d4ed8] underline underline-offset-4"
+                >
+                  {fearAnswers[i].link} →
+                </Link>
+              </p>
+            </div>
+          ))}
+          {moreFears.map((f) => (
+            <div key={f.fear} className="lab-card p-4 sm:p-5">
+              <p className="font-semibold leading-relaxed">{f.fear}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#33506e]">
+                {f.answer}{" "}
+                <Link
+                  href={f.href}
+                  className="font-semibold whitespace-nowrap text-[#1d4ed8] underline underline-offset-4"
+                >
+                  {f.link} →
+                </Link>
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* FAQ TEASER */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <SectionTitle no="০৮" label="জিজ্ঞাসা" title="সাধারণ জিজ্ঞাসা" />
-        <div className="mt-2 max-w-4xl">
-          <FaqRows items={faqs.slice(0, 4)} />
+      {/* 7b — THE ONE PRICING ELEMENT on home. All membership selling
+          lives on /membership; home carries only this compact band. */}
+      <section className="border-y border-[#d9e6f5] bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-4 py-8">
+          <span className="mono text-lg text-[#5b7a99] line-through">
+            ৳১,২০০
+          </span>
+          <span className="mono text-4xl font-semibold text-[#102a43]">
+            ৳১৯৯
+          </span>
+          <span className="font-semibold">
+            স্বাধীনতার মাস উপলক্ষে — পুরো ডিসেম্বর জুড়ে এই অফার
+          </span>
+          <Link href="/membership" className="lab-btn">
+            প্রাইসিং
+          </Link>
+        </div>
+      </section>
+
+      {/* 7c — FAQ (short) */}
+      <section className="mx-auto max-w-6xl px-4 py-14">
+        <p className="lab-label">জিজ্ঞাসা</p>
+        <h2 className="mt-2 text-2xl leading-snug sm:text-3xl">
+          সাধারণ জিজ্ঞাসা
+        </h2>
+        <div className="mt-8 grid max-w-4xl gap-3">
+          {homeFaqs.map((f) => (
+            <div key={f.q} className="lab-card p-4 sm:p-5">
+              <h3 className="font-bold leading-snug">{f.q}</h3>
+              <p className="mt-1.5 leading-relaxed text-[#33506e]">{f.a}</p>
+            </div>
+          ))}
         </div>
         <p className="mt-6">
           <Link
             href="/faq"
-            className="font-semibold text-mustard-deep underline underline-offset-4"
+            className="font-semibold text-[#1d4ed8] underline underline-offset-4"
           >
             সব প্রশ্ন দেখো →
           </Link>
         </p>
       </section>
 
-      {/* FINAL — tagline + the offer once more, compact, so a convinced
-          reader never has to scroll back up. */}
-      <section className="border-t-2 border-ink">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="max-w-3xl text-2xl leading-snug sm:text-3xl">
-            বুঝে পড়ো। নিজে চেষ্টা করো। আত্মবিশ্বাস নিয়ে পরীক্ষায় যাও।
+      {/* 7d — FINAL CTA */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <div className="rounded-lg bg-[#2563eb] px-5 py-10 text-white sm:px-8">
+          <h2 className="max-w-2xl text-2xl leading-snug sm:text-3xl">
+            প্রথম সিমটা চালাতে লগইন লাগে না
           </h2>
-          <p className="mt-4 max-w-2xl leading-relaxed text-navy/75">
-            বিজ্ঞানের বিষয়গুলো কঠিন লাগলে থেমো না। যেখানে আটকে যাচ্ছ,
-            সেখান থেকেই আবার শুরু করো।
+          <p className="mt-3 max-w-2xl leading-relaxed text-white/85">
+            অধ্যায় ৫-এর পুরো ডেমোটা ফ্রি — নোট, পাঁচটি সিমুলেশন আর ৩৯১টি
+            প্রশ্নের ব্যাংকসহ। চালিয়ে দেখো, তারপর সিদ্ধান্ত নাও।
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Link
-              href="/physics/work-power-energy"
-              className="rounded-md bg-mustard px-6 py-3 font-bold text-navy hover:bg-mustard-deep hover:text-cream"
+              href={CH5}
+              className="inline-flex items-center rounded-md bg-white px-6 py-3 font-bold text-[#1d4ed8] hover:bg-[#eaf2fd]"
             >
               ডেমো চালাও
             </Link>
+            <p className="text-white/85">
+              প্রশ্ন থাকলে WhatsApp:{" "}
+              <a
+                href="https://wa.me/8801616200174"
+                className="mono font-semibold text-white underline underline-offset-4"
+                dir="ltr"
+              >
+                01616200174
+              </a>
+            </p>
           </div>
-          <p className="mt-10 text-sm text-navy/60">
-            <span className="font-display text-lg text-ink">Kinetics</span>,
-            পড়ে বুঝো আর নিজেরা পরীক্ষা করে দেখো।
-          </p>
         </div>
       </section>
-    </>
+    </div>
   );
 }

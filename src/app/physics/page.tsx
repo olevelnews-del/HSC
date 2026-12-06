@@ -151,7 +151,7 @@ export default function PhysicsPage() {
         ২য় পত্রের অধ্যায়গুলো পর্যায়ক্রমে যুক্ত হবে। হোম পেজের ডেমো
         সিমুলেশনগুলো —{" "}
         <Link
-          href="/#projectile-sim"
+          href="/physics/dynamics#c3-sim-projectile"
           className="font-semibold text-mustard-deep underline underline-offset-4"
         >
           প্রাসের গতি
