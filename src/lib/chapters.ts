@@ -2,7 +2,7 @@
    Shared by the simulation library (/simulations) and the chapter menu on
    the Chapter 5 page, so the list lives in exactly one place. */
 
-export type ChapterStatus = "live" | "coming";
+export type ChapterStatus = "live" | "premium" | "coming";
 
 export interface PaperChapter {
   no: number; // 1-based chapter number
@@ -17,7 +17,12 @@ export const bnDigits = (n: number | string): string =>
 export const chapters1stPaper: PaperChapter[] = [
   { no: 1, name: "ভৌত জগৎ ও পরিমাপ", status: "coming" },
   { no: 2, name: "ভেক্টর (Vector)", status: "coming" },
-  { no: 3, name: "গতিবিদ্যা (Dynamics)", status: "coming" },
+  {
+    no: 3,
+    name: "গতিবিদ্যা (Dynamics)",
+    status: "premium",
+    href: "/physics/dynamics",
+  },
   { no: 4, name: "নিউটনীয় বলবিদ্যা", status: "coming" },
   {
     no: 5,
@@ -36,3 +41,8 @@ export const chapters1stPaper: PaperChapter[] = [
    8 notes (নোট ১–৮), 4 simulations, 3 CQ practices, 8 MCQ questions. */
 export const chapter5Contents =
   "৮টি নোট · ৪টি সিমুলেশন · ৩টি CQ অনুশীলন · ৮টি MCQ";
+
+/* Chapter 3's real contents — counted from the chapter page itself:
+   9 notes (নোট ১–৯), 3 simulations, 3 CQ practices, 8 MCQ questions. */
+export const chapter3Contents =
+  "৯টি নোট · ৩টি সিমুলেশন · ৩টি CQ অনুশীলন · ৮টি MCQ";

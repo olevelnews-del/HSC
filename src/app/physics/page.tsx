@@ -5,10 +5,23 @@ import { LockMark } from "@/components/LockedContent";
 
 export const metadata: Metadata = { title: "পদার্থবিজ্ঞান — Kinetics" };
 
-const chapters1st = [
+type ChapterRow = {
+  name: string;
+  live: boolean;
+  href?: string;
+  demo?: boolean;
+  premium?: boolean;
+};
+
+const chapters1st: ChapterRow[] = [
   { name: "ভৌত জগৎ ও পরিমাপ", live: false },
   { name: "ভেক্টর (Vector)", live: false },
-  { name: "গতিবিদ্যা (Dynamics)", live: false },
+  {
+    name: "গতিবিদ্যা (Dynamics)",
+    live: true,
+    href: "/physics/dynamics",
+    premium: true,
+  },
   { name: "নিউটনীয় বলবিদ্যা", live: false },
   {
     name: "কাজ, শক্তি ও ক্ষমতা (Work, Power & Energy)",
@@ -42,7 +55,7 @@ export default function PhysicsPage() {
         no="০১"
         label="পদার্থবিজ্ঞান"
         title="পদার্থবিজ্ঞান — অধ্যায়সমূহ"
-        sub="আমাদের লক্ষ্য প্রতিটি অধ্যায়ে একই অভিজ্ঞতা: পাঠ্যবইয়ের ধারণা, পাশাপাশি তার simulation, সংযুক্ত CQ প্রশ্ন ও ধাপে ধাপে সমাধান — সহজ ভাষায়, যাতে নিজে পড়েই শিখতে পারো। আপাতত একটি মাত্র অধ্যায়ই পূর্ণাঙ্গ খোলা আছে — অধ্যায় ৫। (প্রাসের গতির সিমুলেশনটি হোম পেজের ডেমো — কোনো অধ্যায়ের অংশ নয়।)"
+        sub="আমাদের লক্ষ্য প্রতিটি অধ্যায়ে একই অভিজ্ঞতা: পাঠ্যবইয়ের ধারণা, পাশাপাশি তার simulation, সংযুক্ত CQ প্রশ্ন ও ধাপে ধাপে সমাধান — সহজ ভাষায়, যাতে নিজে পড়েই শিখতে পারো। অধ্যায় ৫ পূর্ণাঙ্গ ফ্রি ডেমো হিসেবে খোলা; অধ্যায় ৩ (গতিবিদ্যা) তৈরি — প্রিভিউ খোলা, বাকিটা প্রিমিয়াম। প্রাসের গতির সিমুলেশনটির আসল বাড়ি অধ্যায় ৩ — হোম পেজে তার একটি ডেমো রূপও আছে।"
       />
 
       <h3 className="mt-12 font-display text-xl">পদার্থবিজ্ঞান ১ম পত্র</h3>
@@ -65,14 +78,27 @@ export default function PhysicsPage() {
                   <span className="mono">পৃষ্ঠা ৩৩৭–৪০৮</span>
                 </span>
               )}
+              {c.premium && (
+                <span className="mt-0.5 block text-sm font-normal text-navy/60">
+                  প্রিমিয়াম অধ্যায় · ৯টি নোট, ৩টি সিমুলেশন — ভূমিকা ও প্রথম
+                  নোট প্রিভিউ হিসেবে খোলা
+                </span>
+              )}
             </p>
             {c.live ? (
-              <Link
-                href={c.href!}
-                className="shrink-0 font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
-              >
-                {c.demo ? "অধ্যায়টি খোলো →" : "সিমুলেশন চালাও →"}
-              </Link>
+              <span className="flex shrink-0 items-center gap-2">
+                {c.premium && <LockMark className="h-4 w-4 text-redpen" />}
+                <Link
+                  href={c.href!}
+                  className="font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
+                >
+                  {c.demo
+                    ? "অধ্যায়টি খোলো →"
+                    : c.premium
+                      ? "প্রিভিউ দেখো →"
+                      : "সিমুলেশন চালাও →"}
+                </Link>
+              </span>
             ) : (
               <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-navy/65">
                 <LockMark className="h-4 w-4 text-redpen" />

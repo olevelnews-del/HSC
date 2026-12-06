@@ -250,7 +250,7 @@ type SimLoop = {
   rootRef: { current: HTMLDivElement | null };
 };
 
-function useSimLoopState(durationMs: number): SimLoop {
+export function useSimLoopState(durationMs: number): SimLoop {
   const [playing, setPlaying] = useState(false);
   const [phase, setPhase] = useState(0);
   const phaseRef = useRef(0);
@@ -323,7 +323,7 @@ function useSimLoopState(durationMs: number): SimLoop {
   return { playing, phase, play, pause, restart, seek, rootRef };
 }
 
-function SimShell({
+export function SimShell({
   id,
   title,
   loop,
@@ -389,7 +389,7 @@ function SimShell({
  * parks the animation at its starting frame — the student then presses
  * চালাও to watch the question's own scene.
  */
-function PresetRow({
+export function PresetRow({
   items,
 }: {
   items: { label: string; apply: () => void }[];

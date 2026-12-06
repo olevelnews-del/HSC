@@ -197,4 +197,46 @@ check("PowerSim reverse mass (P=2722.22, eta=60, t=60, h=10)",
 check("PowerSim reverse mass (P=19600, eta=100, t=60, h=100)",
       mass_from_power_kg(19600, 100, 60, 100), 1200.0, tol=1.0)
 
+# --- Chapter 3 (Kinematics): equations of motion ---
+from kinematics import (velocity_at, displacement_at, vt_graph_displacement,
+                        free_fall_time_s, free_fall_speed_ms, river_crossing,
+                        shortest_path_heading_deg, centripetal_accel_ms2,
+                        circular_period_s)
+
+check("Ch3 v = u+at (0, 2, 5s)", velocity_at(0, 2, 5), 10.0)
+check("Ch3 s = ut+at^2/2 (0, 2, 5s)", displacement_at(0, 2, 5), 25.0)
+check("Ch3 v = u+at (10, -2, 3s)", velocity_at(10, -2, 3), 4.0)
+check("Ch3 s (10, -2, 3s)", displacement_at(10, -2, 3), 21.0)
+check("Ch3 s from rest (0, 2, 3s)", displacement_at(0, 2, 3), 9.0)
+
+# --- Chapter 3: v-t graph area == displacement (the graph sim's identity) ---
+check("Ch3 v-t area (2, 1.5, 4s)", vt_graph_displacement(2, 1.5, 4), 20.0)
+check("Ch3 v-t area == s (5, -1, 6s)",
+      vt_graph_displacement(5, -1, 6), displacement_at(5, -1, 6), tol=0.01)
+
+# --- Chapter 3: free fall from 20 m ---
+check("Ch3 free-fall time (20 m)", free_fall_time_s(20), 2.02, tol=0.02)
+check("Ch3 free-fall speed (20 m)", free_fall_speed_ms(20), 19.80)
+
+# --- Chapter 3: river crossing, width 120 m, boat 5 m/s, current 3 m/s ---
+rc = river_crossing(120, 5, 3, 0)
+check("Ch3 river min-time crossing (head 0)", rc["crossing_time_s"], 24.0)
+check("Ch3 river drift at head 0", rc["drift_m"], 72.0)
+check("Ch3 river resultant at head 0", rc["resultant_ms"], 5.83)
+check("Ch3 shortest-path heading (5 vs 3)",
+      shortest_path_heading_deg(5, 3), 36.87, tol=0.02)
+rc2 = river_crossing(120, 5, 3, shortest_path_heading_deg(5, 3))
+check("Ch3 river zero-drift crossing time", rc2["crossing_time_s"], 30.0)
+check("Ch3 river zero drift", rc2["drift_m"], 0.0, tol=0.01)
+check("Ch3 river resultant on shortest path", rc2["resultant_ms"], 4.0)
+
+# --- Chapter 3: circular motion, v = 10 m/s, r = 20 m ---
+check("Ch3 centripetal accel (10, 20)", centripetal_accel_ms2(10, 20), 5.0)
+check("Ch3 circular period (10, 20)", circular_period_s(10, 20), 12.57, tol=0.02)
+
+# --- Chapter 3 CQ-1 (wall verdict): 18 m/s at 35 deg, wall at 30 m ---
+check("Ch3 CQ1 ball height at wall (30 m)", height_at_x(18, 35, 30), 0.72, tol=0.05)
+check("Ch3 CQ1 max height", max_height_m(18, 35), 5.44)
+check("Ch3 CQ1 flight time", flight_time_s(18, 35), 2.11, tol=0.02)
+
 print(f"\nAll {passed} checks passed.")

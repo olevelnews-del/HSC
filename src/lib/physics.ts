@@ -201,6 +201,58 @@ export interface PumpPower {
   requiredHp: number;
 }
 
+/* ---- Chapter 3: Kinematics (mirror of python/kinematics.py) ---- */
+
+export const velocityAt = (u: number, a: number, t: number) => u + a * t;
+
+export const displacementAt = (u: number, a: number, t: number) =>
+  u * t + 0.5 * a * t * t;
+
+/** Area under the v–t line from 0 to t — must equal displacementAt. */
+export const vtGraphDisplacement = (u: number, a: number, t: number) =>
+  0.5 * (u + velocityAt(u, a, t)) * t;
+
+export const freeFallTimeS = (h: number) => Math.sqrt((2 * h) / G);
+
+export const freeFallSpeedMs = (h: number) => Math.sqrt(2 * G * h);
+
+export interface RiverCrossing {
+  crossingTimeS: number;
+  driftM: number;
+  resultantMs: number;
+  acrossMs: number;
+  alongMs: number;
+}
+
+/** River crossing: heading 0 = bow straight across; positive = upstream. */
+export function riverCrossing(
+  widthM: number,
+  boatMs: number,
+  currentMs: number,
+  headingDeg: number,
+): RiverCrossing {
+  const th = rad(headingDeg);
+  const across = boatMs * Math.cos(th);
+  const along = currentMs - boatMs * Math.sin(th);
+  const t = widthM / across;
+  return {
+    crossingTimeS: t,
+    driftM: along * t,
+    resultantMs: Math.hypot(across, along),
+    acrossMs: across,
+    alongMs: along,
+  };
+}
+
+/** Heading that cancels drift: sinθ = vr/vb (needs vb > vr). */
+export const shortestPathHeadingDeg = (boatMs: number, currentMs: number) =>
+  (Math.asin(currentMs / boatMs) * 180) / Math.PI;
+
+export const centripetalAccelMs2 = (v: number, r: number) => (v * v) / r;
+
+export const circularPeriodS = (v: number, r: number) =>
+  (2 * Math.PI * r) / v;
+
 export function pumpPowerW(
   massKg: number,
   heightM: number,

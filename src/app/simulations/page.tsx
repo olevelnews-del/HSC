@@ -7,6 +7,37 @@ import { chapters1stPaper, bnDigits } from "@/lib/chapters";
 export const metadata: Metadata = { title: "সিমুলেশন লাইব্রেরি — Kinetics" };
 
 const CH5 = "/physics/work-power-energy";
+const CH3 = "/physics/dynamics";
+
+/* Chapter 3's real simulations — anchors on the (premium) chapter page.
+   The page's intro + first note are a free preview; the sims sit in the
+   locked part, so these entries say so honestly. */
+const chapter3Sims = [
+  {
+    name: "v–t লেখ ↔ গতি — ক্ষেত্রফলই সরণ",
+    teaches:
+      "লেখটা আঁকা হতে হতে নিচে বস্তুটা চলে — লেখের ক্ষেত্রফল আর সূত্রের সরণ যে হুবহু এক, চোখে দেখা যায়।",
+    formula: "ক্ষেত্রফল = (u + v)/2 × t = s",
+    href: `${CH3}#c3-sim-graph`,
+    note: "নোট ৪-এর পাশে · মেম্বারশিপে খুলবে",
+  },
+  {
+    name: "প্রাসের গতি — কোণ বদলালে পাল্লা বদলায়",
+    teaches:
+      "প্রাসের সিমের আসল বাড়ি এই অধ্যায় — পাশে ফুটবল CQ-সহ, যেখানে স্লাইডার বদলালে প্রশ্নের উত্তরও বদলায়।",
+    formula: "R = u² · sin2θ / g",
+    href: `${CH3}#c3-sim-projectile`,
+    note: "নোট ৬-এর পাশে · মেম্বারশিপে খুলবে",
+  },
+  {
+    name: "নদী-নৌকা — সময় বনাম পথের লড়াই",
+    teaches:
+      "ন্যূনতম সময় বনাম সোজা পথ — মুখ ঘোরালেই drift আর সময় দুটোই বদলে যায়; CQ-এর ঘ অংশের trade-off চোখে দেখা যায়।",
+    formula: "t = প্রস্থ/(vb·cosθ)",
+    href: `${CH3}#c3-sim-river`,
+    note: "নোট ৯-এর পাশে · মেম্বারশিপে খুলবে",
+  },
+];
 
 /* Chapter 5's real simulations — each entry lands on the sim's own anchor
    on the chapter page (ids live in SimShell in components/chapter5.tsx). */
@@ -76,7 +107,7 @@ export default function SimulationsPage() {
         no="০১"
         label="সিমুলেশন লাইব্রেরি"
         title="সিমুলেশন লাইব্রেরি — অধ্যায় ধরে সাজানো"
-        sub="ছাত্ররা যেভাবে পড়ে — অধ্যায় ধরে। এখন পর্যন্ত একটি মাত্র অধ্যায়ই পূর্ণাঙ্গ খোলা আছে — অধ্যায় ৫; সেখান থেকে সরাসরি সেই অধ্যায়ের সিমুলেশনগুলোতে পৌঁছে যাবে। বাকি অধ্যায়গুলো পর্যায়ক্রমে আসছে। আর হোম পেজে দুটি ডেমো সিমুলেশন লাইভ আছে — সেগুলো কোনো অধ্যায়ের অংশ নয়, আলাদা করে নিচে দেওয়া হলো।"
+        sub="ছাত্ররা যেভাবে পড়ে — অধ্যায় ধরে। অধ্যায় ৫ পূর্ণাঙ্গ খোলা আছে — সেখান থেকে সরাসরি সেই অধ্যায়ের সিমুলেশনগুলোতে পৌঁছে যাবে। অধ্যায় ৩ (গতিবিদ্যা) তৈরি — তার সিমুলেশনগুলো প্রিমিয়াম অংশে, মেম্বারশিপে খুলবে। বাকি অধ্যায়গুলো পর্যায়ক্রমে আসছে। আর হোম পেজে দুটি ডেমো সিমুলেশন লাইভ আছে — আলাদা করে নিচে দেওয়া হলো।"
       />
       <p className="annot mt-6 text-lg">
         অধ্যায় ৫-এর চারটে সিমুলেশনই এখন লাইভ — যেকোনো একটায় ক্লিক করলেই ঠিক
@@ -140,6 +171,16 @@ export default function SimulationsPage() {
                 >
                   পুরো অধ্যায়টি পড়ো →
                 </Link>
+              ) : c.status === "premium" ? (
+                <span className="flex shrink-0 items-center gap-2">
+                  <LockMark className="h-4 w-4 text-redpen" />
+                  <Link
+                    href={c.href!}
+                    className="font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
+                  >
+                    প্রিভিউ দেখো →
+                  </Link>
+                </span>
               ) : (
                 <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-navy/65">
                   <LockMark className="h-4 w-4 text-redpen" />
@@ -147,6 +188,37 @@ export default function SimulationsPage() {
                 </span>
               )}
             </div>
+
+            {c.no === 3 && (
+              <div className="mt-3 border-t border-line">
+                {chapter3Sims.map((s, i) => (
+                  <div
+                    key={s.href}
+                    className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-4 pl-4 sm:pl-8"
+                  >
+                    <span className="mono shrink-0 text-sm text-navy/50">
+                      ৩.{bnDigits(i + 1)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-bold">{s.name}</h4>
+                      <p className="mt-0.5 text-sm leading-relaxed text-navy/70">
+                        {s.teaches}{" "}
+                        <span className="text-navy/50">({s.note})</span>
+                      </p>
+                      <p className="mono mt-1 text-sm text-mustard-deep">
+                        {s.formula}
+                      </p>
+                    </div>
+                    <Link
+                      href={s.href}
+                      className="shrink-0 font-semibold text-mustard-deep underline underline-offset-4 hover:text-ink"
+                    >
+                      সিমুলেশনটি চালাও →
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {c.no === 5 && (
               <div className="mt-3 border-t border-line">
