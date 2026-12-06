@@ -273,3 +273,37 @@ def gravitational_work_j(mass_earth_kg: float, mass_kg: float,
     """Work to move a mass from r1 to r2 in Earth's gravity when g is NOT
     constant: W = GMm (1/r1 - 1/r2). Bank A-14 uses G = 6.673e-11."""
     return big_g * mass_earth_kg * mass_kg * (1.0 / r1_m - 1.0 / r2_m)
+
+
+# ---------------------------------------------------------------------------
+# Recheck additions (2026-12-06): the spring practical (ব্যবহারিক ৫.১১) and
+# SHM energy (book section 5.12.2.3), which the first build missed.
+# ---------------------------------------------------------------------------
+
+def spring_pe_from_hanging_load_j(mass_kg: float, extension_m: float) -> float:
+    """PE stored in a spring stretched by a hanging load (practical 5.11):
+    the pull is the weight, F = mg, so U = 1/2 F l = 1/2 m g l. Identical
+    to spring_potential_energy_j with k from spring_constant_from_load_npm
+    -- the practical measures l, never k directly."""
+    return 0.5 * mass_kg * G * extension_m
+
+
+def shm_angular_frequency_rad_s(spring_constant: float, mass_kg: float) -> float:
+    """Angular frequency of a spring-mass oscillator: omega = sqrt(k / m)."""
+    return math.sqrt(spring_constant / mass_kg)
+
+
+def shm_state(spring_constant: float, mass_kg: float, amplitude_m: float,
+              displacement_m: float) -> dict:
+    """Energy state of a spring-mass oscillator at displacement x from the
+    mean position (book 5.12.2.3): total E = 1/2 k A^2 is constant,
+    PE = 1/2 k x^2, KE = E - PE, and v = omega * sqrt(A^2 - x^2).
+    |x| is clamped to A so a slider can never produce an imaginary speed."""
+    omega = shm_angular_frequency_rad_s(spring_constant, mass_kg)
+    x = max(-amplitude_m, min(amplitude_m, displacement_m))
+    total = spring_potential_energy_j(spring_constant, amplitude_m)
+    pe = spring_potential_energy_j(spring_constant, x)
+    ke = total - pe
+    speed = omega * math.sqrt(max(amplitude_m ** 2 - x ** 2, 0.0))
+    return {"omega": omega, "total": total, "pe": pe, "ke": ke,
+            "speed": speed}

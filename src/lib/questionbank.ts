@@ -4356,12 +4356,14 @@ export const questionBank: BankItem[] = [
   "provenance": "Medical 12-13",
   "question": "২০. কোনটি শক্তির প্রকারভেদ নয়?",
   "related": {
-   "href": "#s4",
-   "label": "বিভব শক্তি"
+   "href": "#s5-forms",
+   "label": "শক্তির প্রকারভেদ ও রূপান্তর"
   },
   "solution": "উত্তরমালা অনুযায়ী 'আণবিক শক্তি' শক্তির প্রচলিত প্রকারভেদের তালিকায় পড়ে না।",
   "topic": "শক্তির প্রকারভেদ",
-  "topics": [],
+  "topics": [
+   "potential"
+  ],
   "type": "mcq"
  },
  {

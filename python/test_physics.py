@@ -31,7 +31,9 @@ from work_energy import (work_j, kinetic_energy_j, potential_energy_j,
                          spring_launch_speed_ms, spring_period_s,
                          mass_from_power_kg, hanging_spring_extension_m,
                          bullet_planks, falling_body_state_g,
-                         free_fall_time_g, gravitational_work_j)
+                         free_fall_time_g, gravitational_work_j,
+                         spring_pe_from_hanging_load_j,
+                         shm_angular_frequency_rad_s, shm_state)
 from kinematics import banked_curve_speed_ms
 
 passed = 0
@@ -380,5 +382,40 @@ check("QSim A-14 rocket work", gravitational_work_j(6e24, 2000, 6.4e6, 6.6e6),
 # --- Question-sim additions: banked curve (E-40) ---
 # r = 50 m, theta = 45 deg -> v = sqrt(50 * 9.8 * 1) ~ 22.14 m/s
 check("QSim E-40 banked speed", banked_curve_speed_ms(50, 45), 22.14, tol=0.02)
+
+# --- Recheck additions: spring practical 5.11 (U = 1/2 m g l) ---
+# Worked dataset in the note: a k = 49 N/m spring; l = mg/k for each load
+# and U = 1/2 m g l must equal 1/2 k l^2 for the same row.
+for _m, _l in [(0.05, 0.01), (0.10, 0.02), (0.15, 0.03), (0.20, 0.04),
+               (0.25, 0.05)]:
+    check(f"Practical 5.11 extension (m={_m} kg)",
+          hanging_spring_extension_m(_m, 49), _l, tol=0.001)
+    check(f"Practical 5.11 U = 1/2mgl (m={_m} kg)",
+          spring_pe_from_hanging_load_j(_m, _l),
+          spring_potential_energy_j(49, _l), tol=0.0001)
+check("Practical 5.11 U (m=0.20 kg, l=4 cm)",
+      spring_pe_from_hanging_load_j(0.20, 0.04), 0.0392, tol=0.0001)
+check("Practical 5.11 k from load (0.20 kg, 4 cm)",
+      spring_constant_from_load_npm(0.20, 0.04), 49.0, tol=0.01)
+
+# --- Recheck additions: SHM energy (book 5.12.2.3), the note/sim example ---
+# m = 0.5 kg, k = 20 N/m, A = 10 cm -> omega = sqrt(40), E = 0.10 J
+check("SHM omega (k=20, m=0.5)", shm_angular_frequency_rad_s(20, 0.5),
+      6.32, tol=0.01)
+_shm = shm_state(20, 0.5, 0.10, 0.06)
+check("SHM total E = 1/2 k A^2", _shm["total"], 0.10, tol=0.001)
+check("SHM PE at x=6 cm", _shm["pe"], 0.036, tol=0.001)
+check("SHM KE at x=6 cm", _shm["ke"], 0.064, tol=0.001)
+check("SHM v at x=6 cm", _shm["speed"], 0.51, tol=0.01)
+check("SHM KE = 1/2 m v^2 at x=6 cm", kinetic_energy_j(0.5, _shm["speed"]),
+      _shm["ke"], tol=0.001)
+_shm_end = shm_state(20, 0.5, 0.10, 0.10)
+check("SHM v at extreme x=A", _shm_end["speed"], 0.0, tol=0.001)
+check("SHM KE at extreme x=A", _shm_end["ke"], 0.0, tol=0.001)
+_shm_mid = shm_state(20, 0.5, 0.10, 0.0)
+check("SHM v at mean position = omega*A", _shm_mid["speed"], 0.63, tol=0.01)
+check("SHM KE at mean position = E", _shm_mid["ke"], 0.10, tol=0.001)
+_shm_eq = shm_state(20, 0.5, 0.10, 0.10 / math.sqrt(2))
+check("SHM KE = PE at x = A/sqrt(2)", _shm_eq["ke"], _shm_eq["pe"], tol=0.001)
 
 print(f"\nAll {passed} checks passed.")

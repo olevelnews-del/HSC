@@ -214,6 +214,38 @@ export const springLaunchSpeedMs = (k: number, xM: number, massKg: number) =>
 export const springPeriodS = (massKg: number, k: number) =>
   2 * Math.PI * Math.sqrt(massKg / k);
 
+/** PE stored in a spring stretched by a hanging load (practical 5.11):
+ *  the pull is the weight, F = mg, so U = ½Fl = ½mgl.
+ *  Mirror of spring_pe_from_hanging_load_j. */
+export const springPeFromHangingLoadJ = (massKg: number, extensionM: number) =>
+  0.5 * massKg * G * extensionM;
+
+export interface ShmState {
+  omega: number;
+  total: number;
+  pe: number;
+  ke: number;
+  speed: number;
+}
+
+/** Energy state of a spring–mass oscillator at displacement x from the
+ *  mean position (book 5.12.2.3): E = ½kA² constant, PE = ½kx²,
+ *  KE = E − PE, v = ω√(A²−x²) with ω = √(k/m). Mirror of shm_state. */
+export const shmState = (
+  k: number,
+  massKg: number,
+  amplitudeM: number,
+  displacementM: number,
+): ShmState => {
+  const omega = Math.sqrt(k / massKg);
+  const x = Math.max(-amplitudeM, Math.min(amplitudeM, displacementM));
+  const total = springPotentialEnergyJ(k, amplitudeM);
+  const pe = springPotentialEnergyJ(k, x);
+  const ke = total - pe;
+  const speed = omega * Math.sqrt(Math.max(amplitudeM * amplitudeM - x * x, 0));
+  return { omega, total, pe, ke, speed };
+};
+
 /** Reverse pump problem: mass a motor can raise, m = η·P·t/(g·h).
  *  Mirror of mass_from_power_kg. */
 export const massFromPowerKg = (

@@ -26,6 +26,7 @@ import {
   speedAfterWork,
   springLaunchSpeedMs,
   springPeriodS,
+  shmState,
   massFromPowerKg,
   outputPowerW,
   bulletPlanks,
@@ -1176,6 +1177,195 @@ export function SpringSim() {
         CQ-তে &quot;সাম্যাবস্থানে বেগ কত&quot; মানেই এই হিসাব: টানা স্প্রিং ছেড়ে
         দিলে ½kx² পুরোটাই ½mv² হয়ে যায়, তাই v = x√(k/m)।
       </p>
+    </SimShell>
+  );
+}
+
+/* ---------- 2b) SHM energy: KE <-> PE exchange in one oscillation ---------- */
+
+export function ShmSim() {
+  const [k, setK] = useState(20);
+  const [m, setM] = useState(0.5);
+  const [aCm, setACm] = useState(10);
+  const loop = useSimLoopState(2600);
+  // One loop = one full oscillation; the mass starts at the +A extreme.
+  const A = aCm / 100;
+  const x = A * Math.cos(2 * Math.PI * loop.phase);
+  const st = shmState(k, m, A, x);
+  const cx = 200;
+  const pxPerCm = 4;
+  const blockCx = cx + x * 100 * pxPerCm;
+  const coils = 9;
+  const springW = Math.max(blockCx - 18 - 22, 12);
+
+  return (
+    <SimShell id="sim-shm" title="দোলনে শক্তি রূপ বদলায় — যোগফল বদলায় না" loop={loop}>
+      <svg viewBox="0 0 340 120" className="w-full rounded-md border border-line bg-cream-2">
+        <rect x="8" y="25" width="8" height="60" fill="#17233B" />
+        <line x1="16" y1="92" x2="330" y2="92" stroke="#17233B" strokeWidth="1.5" />
+        <line
+          x1={cx - A * 100 * pxPerCm}
+          y1="18"
+          x2={cx - A * 100 * pxPerCm}
+          y2="92"
+          stroke="#C93A2E"
+          strokeWidth="1"
+          strokeDasharray="4 3"
+        />
+        <line
+          x1={cx + A * 100 * pxPerCm}
+          y1="18"
+          x2={cx + A * 100 * pxPerCm}
+          y2="92"
+          stroke="#C93A2E"
+          strokeWidth="1"
+          strokeDasharray="4 3"
+        />
+        <line
+          x1={cx}
+          y1="18"
+          x2={cx}
+          y2="92"
+          stroke="#17233B"
+          strokeWidth="1"
+          strokeDasharray="2 3"
+          opacity="0.5"
+        />
+        {Array.from({ length: coils }).map((_, i) => {
+          const x1 = 22 + (springW / coils) * i;
+          const x2 = 22 + (springW / coils) * (i + 1);
+          const yTop = i % 2 === 0 ? 42 : 68;
+          const yBot = i % 2 === 0 ? 68 : 42;
+          return (
+            <line
+              key={i}
+              x1={x1}
+              y1={yTop}
+              x2={x2}
+              y2={yBot}
+              stroke="#17233B"
+              strokeWidth="2"
+            />
+          );
+        })}
+        <rect
+          x={blockCx - 18}
+          y="40"
+          width="36"
+          height="30"
+          rx="3"
+          fill="#E3A008"
+          stroke="#17233B"
+          strokeWidth="1.5"
+        />
+        <text x={cx} y="110" fontSize="11" fill="#17233B" textAnchor="middle">
+          মাঝের ছেঁড়া রেখা = সাম্যাবস্থান (x = 0) · পাশের দুই লাল রেখা = প্রান্ত (±A)
+        </text>
+        <text x="20" y="110" fontSize="11" fill="#17233B">
+          x = {fmt(x * 100, 1)} cm
+        </text>
+      </svg>
+      <div className="mt-3 space-y-2">
+        <div className="flex items-center gap-2">
+          <span className="w-28 shrink-0 text-xs font-bold text-navy/60">
+            বিভব শক্তি U
+          </span>
+          <div className="h-3.5 flex-1 border border-line bg-white">
+            <div
+              className="h-full bg-mustard"
+              style={{ width: `${st.total > 0 ? (st.pe / st.total) * 100 : 0}%` }}
+            />
+          </div>
+          <span className="w-16 shrink-0 text-right font-mono text-sm font-bold">
+            {fmt(st.pe, 3)} J
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="w-28 shrink-0 text-xs font-bold text-navy/60">
+            গতিশক্তি K
+          </span>
+          <div className="h-3.5 flex-1 border border-line bg-white">
+            <div
+              className="h-full bg-navy"
+              style={{ width: `${st.total > 0 ? (st.ke / st.total) * 100 : 0}%` }}
+            />
+          </div>
+          <span className="w-16 shrink-0 text-right font-mono text-sm font-bold">
+            {fmt(st.ke, 3)} J
+          </span>
+        </div>
+        <p className="text-xs font-semibold text-navy/60">
+          দুই বারের যোগফল সবসময় E = {fmt(st.total, 3)} J — একটা বাড়লে অন্যটা
+          ঠিক ততটাই কমে।
+        </p>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <Slider
+          label="স্প্রিং ধ্রুবক k"
+          value={k}
+          min={10}
+          max={100}
+          step={5}
+          unit="N/m"
+          onChange={setK}
+        />
+        <Slider
+          label="বস্তুর ভর m"
+          value={m}
+          min={0.2}
+          max={2}
+          step={0.1}
+          unit="kg"
+          onChange={setM}
+        />
+        <Slider
+          label="বিস্তার A"
+          value={aCm}
+          min={4}
+          max={16}
+          step={1}
+          unit="cm"
+          onChange={setACm}
+        />
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <Stat label="মোট শক্তি E = ½kA² (ধ্রুব)" value={`${fmt(st.total, 3)} J`} accent />
+        <Stat label="এখন বেগ v = ω√(A²−x²)" value={`${fmt(st.speed)} m/s`} />
+        <Stat
+          label="কৌণিক কম্পাঙ্ক ω = √(k/m)"
+          value={`${fmt(st.omega)} rad/s`}
+        />
+        <Stat label="দোলনকাল T = 2π√(m/k)" value={`${fmt(springPeriodS(m, k))} s`} />
+      </div>
+      <SubstLine
+        formula="E = ½kA² · U = ½kx² · K = E − U · v = ω√(A²−x²)"
+        lines={[
+          `ω = √(k/m) = √(${k} / ${m}) = ${fmt(st.omega)} rad/s`,
+          `E = ½kA² = ½ × ${k} × ${fmt(A)}² = ${fmt(st.total, 3)} J — পুরো দোলনে এই মানটাই থাকে`,
+          `এখন x = ${fmt(x, 3)} m → U = ½ × ${k} × (${fmt(x, 3)})² = ${fmt(st.pe, 3)} J`,
+          `K = E − U = ${fmt(st.total, 3)} − ${fmt(st.pe, 3)} = ${fmt(st.ke, 3)} J`,
+          `v = ω√(A²−x²) = ${fmt(st.omega)} × √(${fmt(A)}² − (${fmt(x, 3)})²) = ${fmt(st.speed)} m/s`,
+        ]}
+      />
+      <ExampleBox
+        source="উদাহরণ — এই সিমের default মান (নোট ৫-এর হিসাব)"
+        problem="0.5 kg ভরের বস্তু k = 20 N/m স্প্রিংয়ে 10 cm বিস্তার নিয়ে দুলছে। মোট শক্তি কত? সাম্যাবস্থান থেকে 6 cm দূরে বেগ কত?"
+        steps={[
+          "E = ½kA² = ½ × 20 × 0.10² = 0.10 J",
+          "ω = √(k/m) = √(20 / 0.5) = 6.32 rad/s",
+          "v = ω√(A²−x²) = 6.32 × √(0.10² − 0.06²) = 6.32 × 0.08 = 0.51 m/s",
+          "ওই বিন্দুতে U = ½ × 20 × 0.06² = 0.036 J, K = 0.10 − 0.036 = 0.064 J",
+        ]}
+        live={
+          <>
+            সিমটা চালিয়ে ঠিক <span className="font-mono font-bold">x = 6 cm</span>{" "}
+            মুহূর্তে থামাও — রিডআউটে U ={" "}
+            <span className="font-mono font-bold">{fmt(st.pe, 3)} J</span>, K ={" "}
+            <span className="font-mono font-bold">{fmt(st.ke, 3)} J</span> দেখা
+            উচিত (default মানে)।
+          </>
+        }
+      />
     </SimShell>
   );
 }
