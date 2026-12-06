@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Dark mode is class-based: the inline script in layout.tsx puts `.dark`
+   on <html> before first paint (localStorage → prefers-color-scheme). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Design tokens — see DESIGN.md. One direction: printed guidebook / khata. */
 @theme {
   /* Flat palette */
@@ -226,3 +230,176 @@ input[type="range"] {
   background: var(--color-mustard);
   color: var(--color-ink);
 }
+
+/* ================= Dark mode (additive — light theme untouched) ======
+   Mechanism: the same @theme tokens are redefined under `html.dark`.
+   Every utility that reads a token (bg-paper, text-ink, border-line,
+   bg-white, bg-navy…) flips with it. These rules are unlayered, so they
+   win over the `@layer theme` defaults Tailwind emits. Colour map is
+   documented in DESIGN.md ("Dark mode" table).
+
+   Three tokens keep their light value on purpose:
+   - cream (#F7F3EA): it is the light text colour on navy surfaces,
+     and navy surfaces stay dark in both modes.
+   - mustard (#E3A008) and the progress blue (#2563EB): brand/functional
+     colours the founder asked to keep identical. */
+html.dark {
+  color-scheme: dark;
+
+  --color-paper: #141c2e;
+  --color-paper-deep: #0c1220;
+  --color-card: #1b2740;
+  --color-ink: #f3efe3;
+  --color-ink-2: #3a4e7a;
+  --color-line: #2e3a55;
+  /* mustard-deep is mostly *text* on paper (82 uses) — on dark paper the
+     deep tone fails contrast, so it rises to full mustard (7.5:1). Its
+     one background role (hover:bg-mustard-deep under cream text) is
+     pinned back to the deep tone by the rule below. */
+  --color-mustard-deep: #e3a008;
+  /* Plan value #E8604F measured 4.41:1 on the dark card — one step
+     brighter so red-pen annotations clear 4.5:1 in both modes. */
+  --color-redpen: #ee7462;
+
+  /* Legacy aliases */
+  --color-navy: #26355a;
+  --color-navy-2: #31456f;
+  --color-cream-2: #0c1220;
+  --color-mustard-2: #e3a008;
+  --color-white: #1b2740;
+}
+
+/* `text-navy` is the legacy muted-text role (ink at an opacity). The
+   navy token itself must stay a mid-dark blue for bg-navy surfaces,
+   so in dark mode the text role is re-based on cream instead. */
+html.dark .text-navy {
+  color: #f3efe3;
+}
+html.dark .text-navy\/40 {
+  color: color-mix(in oklab, #f3efe3 40%, transparent);
+}
+html.dark .text-navy\/50 {
+  color: color-mix(in oklab, #f3efe3 50%, transparent);
+}
+html.dark .text-navy\/55 {
+  color: color-mix(in oklab, #f3efe3 55%, transparent);
+}
+html.dark .text-navy\/60 {
+  color: color-mix(in oklab, #f3efe3 60%, transparent);
+}
+html.dark .text-navy\/65 {
+  color: color-mix(in oklab, #f3efe3 65%, transparent);
+}
+html.dark .text-navy\/70 {
+  color: color-mix(in oklab, #f3efe3 70%, transparent);
+}
+html.dark .text-navy\/75 {
+  color: color-mix(in oklab, #f3efe3 75%, transparent);
+}
+html.dark .text-navy\/80 {
+  color: color-mix(in oklab, #f3efe3 80%, transparent);
+}
+html.dark .text-navy\/85 {
+  color: color-mix(in oklab, #f3efe3 85%, transparent);
+}
+
+/* text-white is a text role (one disabled button); --color-white itself
+   flips to the dark card tone because bg-white is a surface role. */
+html.dark .text-white {
+  color: #f3efe3;
+}
+
+/* Hover pairings that put light text on mustard: keep the ink-dark
+   text / deep-mustard ground they were designed with. */
+html.dark .hover\:bg-mustard:hover {
+  color: #17233b;
+}
+html.dark .hover\:bg-mustard-deep:hover {
+  background-color: #8a5e06;
+}
+
+/* bg-cream as a *surface* (sim readout strips, small buttons): the
+   cream token must stay light because it is also the on-navy text
+   colour, so cream surfaces get the dark card tone directly. (The
+   progress track's `dark:bg-cream` is a different class token and
+   still gets real cream — the founder's white-line track.) */
+html.dark .bg-cream {
+  background-color: #1b2740;
+}
+
+/* Form fields: several use bg-cream, whose token must stay light (it is
+   also the on-navy text colour), so fields get the dark card surface
+   directly. Range/checkbox/radio keep their own rendering. */
+html.dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html.dark textarea,
+html.dark select {
+  background-color: #1b2740;
+  color: #f3efe3;
+}
+html.dark ::placeholder {
+  color: #8b94a7;
+  opacity: 1;
+}
+
+html.dark ::selection {
+  color: #17233b;
+}
+
+/* The khata note cards' paper-stack offset shadow, in the dark line tone */
+html.dark [class*="shadow-[5px_5px_0_0_#E3DCC8]"] {
+  box-shadow: 5px 5px 0 0 #2e3a55;
+}
+
+/* Hand-drawn red underline + the student's own red underline, brightened */
+html.dark .red-underline {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='6' viewBox='0 0 60 6'%3E%3Cpath d='M1 4 C 15 2, 30 5, 45 3 S 58 3, 59 4' fill='none' stroke='%23EE7462' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+html.dark .ul-user {
+  text-decoration-color: #ee7462;
+}
+
+/* Inline SVG sim scenes carry literal hex presentation attributes.
+   A CSS fill/stroke beats a presentation attribute, so each scene
+   colour is remapped here, one rule per role — the scenes themselves
+   (chapter sims, AnswerSim, home sims) need no edits and flip the
+   moment the class lands. Chalk-on-board mapping:
+   ink drawing/text → cream, secondary blue → slate blue,
+   paper surfaces → card, recessed beds → line tone, red pen → bright. */
+html.dark svg [fill="#17233B" i] {
+  fill: #f3efe3;
+}
+html.dark svg [stroke="#17233B" i] {
+  stroke: #f3efe3;
+}
+html.dark svg [fill="#22304F" i] {
+  fill: #6e87b8;
+}
+html.dark svg [stroke="#22304F" i] {
+  stroke: #6e87b8;
+}
+html.dark svg [fill="#C93A2E" i] {
+  fill: #ee7462;
+}
+html.dark svg [stroke="#C93A2E" i] {
+  stroke: #ee7462;
+}
+html.dark svg [stroke="#8A5E06" i] {
+  stroke: #e3a008;
+}
+html.dark svg [fill="#8A5E06" i] {
+  fill: #e3a008;
+}
+html.dark svg [fill="#FFFCF6" i] {
+  fill: #1b2740;
+}
+html.dark svg [stroke="#FFFCF6" i] {
+  stroke: #1b2740;
+}
+html.dark svg [fill="#EFE8D8" i] {
+  fill: #2e3a55;
+}
+html.dark svg [fill="#E3DCC8" i] {
+  fill: #2e3a55;
+}
+/* Mustard #E3A008, wood #B08968 and water #7FB3D5 are identical in both
+   modes, so they need no rule. */

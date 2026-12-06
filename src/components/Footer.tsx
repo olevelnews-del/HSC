@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AtomMark from "@/components/AtomMark";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Footer() {
   return (
@@ -88,6 +89,7 @@ export default function Footer() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-cream/15 px-4 py-4 text-xs text-cream/60 sm:px-6">
         <span>© ২০২৬ Kinetics</span>
+        <ThemeToggle className="hover:text-mustard" />
         <span>
           সর্বশেষ হালনাগাদ: <span className="mono">ডিসেম্বর ২০২৬</span>
         </span>

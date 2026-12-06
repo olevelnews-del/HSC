@@ -21,6 +21,33 @@ the same book, it is wrong.
 | `mustard-deep` | `#8A5E06` | Mustard when it must be *text* on paper (small labels, links). Darkened from #A8740A after an audit found the old value only reached 3.67:1 contrast on paper; #8A5E06 reaches ≈5.2:1 |
 | `redpen` | `#C93A2E` | The human element: margin annotations, hand underlines, correction marks, the projectile in the sim |
 
+## Dark mode (same book, lamp off)
+
+Additive: the light theme above is untouched. A `.dark` class on `<html>`
+(set before first paint from localStorage / `prefers-color-scheme`,
+toggled by the text button "অন্ধকার মোড / আলো মোড" in nav + footer)
+redefines the same tokens in `globals.css` — every token-based utility
+flips with them. Inline SVG sim scenes carry literal hex attributes, so
+their colours are remapped by CSS attribute rules in the same block
+(CSS fill/stroke beats a presentation attribute). Photo-card PNGs are
+exported images and stay in the light guidebook style by design.
+
+| Token | Light | Dark | Note |
+|---|---|---|---|
+| `paper` | `#F7F3EA` | `#141C2E` | page ground |
+| `paper-deep` / `cream-2` | `#EFE8D8` | `#0C1220` | recessed = darker than the page |
+| `card` / `white` | `#FFFCF6` | `#1B2740` | raised surfaces |
+| `ink` (text) | `#17233B` | `#F3EFE3` | 14.8:1 on dark paper |
+| `ink-2` | `#22304F` | `#3A4E7A` | navbar rule only |
+| `line` | `#E3DCC8` | `#2E3A55` | |
+| `navy` / `navy-2` (surfaces) | `#17233B` / `#22304F` | `#26355A` / `#31456F` | dark sections stay dark, raised one step so buttons/panels read on the dark page. `text-navy` (the muted-text role) is separately re-based on cream in `globals.css` |
+| `cream` | `#F7F3EA` | `#F7F3EA` | **unchanged** — it is the light text on navy surfaces, which stay dark |
+| `mustard` | `#E3A008` | `#E3A008` | **unchanged** (brand) |
+| `mustard-deep` | `#8A5E06` | `#E3A008` | it is mostly *text*; the deep tone fails on dark paper (its hover-background role is pinned to `#8A5E06` by a dedicated rule) |
+| `redpen` | `#C93A2E` | `#EE7462` | brightened for contrast: 5.9:1 on dark paper, 5.2:1 on dark card |
+| progress blue | `#2563EB` | `#2563EB` | **unchanged** (founder's call); its track stays cream in both modes so the fill keeps ≥5:1 |
+| SVG scene ink / secondary | `#17233B` / `#22304F` | `#F3EFE3` / `#6E87B8` | chalk-on-board mapping; mustard, wood `#B08968`, water `#7FB3D5` unchanged |
+
 Rules:
 - Flat fills only. No `bg-gradient-*`, no glass/blur, no colored glows.
 - Mustard is rationed: one primary action per view, one highlight per view.

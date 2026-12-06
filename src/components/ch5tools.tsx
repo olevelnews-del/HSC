@@ -337,7 +337,7 @@ export function ChapterProgress({ bankCount }: { bankCount: number }) {
       </div>
       <div
         aria-hidden
-        className="mt-2 h-3 w-full border border-line bg-white"
+        className="mt-2 h-3 w-full border border-line bg-white dark:bg-cream"
       >
         <div
           className="h-full bg-[#2563EB] transition-all duration-500"

@@ -29,13 +29,22 @@ export const metadata: Metadata = {
     "HSC বিজ্ঞান বিভাগের শিক্ষার্থীদের জন্য Kinetics — বইয়ের ধারণা interactive simulation-এ নিজে পরীক্ষা করে শেখো। CQ-কেন্দ্রিক অনুশীলন, অধ্যায়ভিত্তিক notes ও board question-এর সমাধান।",
 };
 
+/* Runs before first paint: applies the saved theme (or the device's
+   prefers-color-scheme on a first visit) as a `.dark` class on <html>,
+   so there is never a flash of the wrong theme. Keep in sync with
+   ThemeToggle.tsx (same localStorage key, same class). */
+const themeScript = `(function(){try{var t=localStorage.getItem("kinetics-theme");if(t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="bn">
+    <html lang="bn" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
         className={`${hindSiliguri.variable} ${tiroBangla.variable} ${plexMono.variable} flex min-h-screen flex-col`}
       >

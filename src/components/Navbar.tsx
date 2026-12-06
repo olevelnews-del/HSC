@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AtomMark from "@/components/AtomMark";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const links = [
   { href: "/", label: "হোম" },
@@ -34,6 +35,7 @@ export default function Navbar() {
           >
             লগইন
           </Link>
+          <ThemeToggle className="px-1 py-1 hover:text-mustard" />
           <Link
             href="/simulations"
             className="rounded-md bg-mustard px-4 py-1.5 font-semibold text-navy hover:bg-mustard-deep hover:text-cream"
