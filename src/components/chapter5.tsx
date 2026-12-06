@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import AnswerSim from "@/components/AnswerSim";
+import { chapterMcqSims } from "@/lib/answersims";
 import {
   workWithFriction,
   kineticEnergyJ,
@@ -1856,9 +1858,11 @@ export function RefLink({
 /* ---------- CQ practice (linked numbers) ---------- */
 
 export function CqPractice() {
-  // CQ-1 (pump pattern) — numbers update live with sliders
+  // CQ-1 (pump pattern) — numbers update live with sliders; the well
+  // scene drains as the loop plays
   const [depth, setDepth] = useState(12);
   const [mins, setMins] = useState(24);
+  const cq1Loop = useSimLoopState(5200);
   const radius = 1;
   const waterMass = 1000 * Math.PI * radius * radius * depth;
   const comH = depth / 2;
@@ -1869,11 +1873,13 @@ export function CqPractice() {
   const t2min = W / P2 / 60;
   const saved = mins - t2min;
 
-  // CQ-2 (incline verdict) — fixed stimulus, computed live from the shared
-  // falling-body model in lib/physics.ts (single source of truth)
-  const L = 10,
-    ang = 30,
-    mm = 0.5;
+  // CQ-2 (incline verdict) — the stimulus numbers are sliders now; every
+  // answer below is computed live from the shared falling-body model in
+  // lib/physics.ts (single source of truth)
+  const [L, setL] = useState(10);
+  const [ang, setAng] = useState(30);
+  const [mm, setMm] = useState(0.5);
+  const cq2Loop = useSimLoopState(3400);
   const hTop = L * Math.sin((ang * Math.PI) / 180);
   const vBottom = fallingBodyState(mm, hTop, 0).speed;
   const midH = hTop / 2;
@@ -1881,8 +1887,9 @@ export function CqPractice() {
   const eTop = potentialEnergyJ(mm, hTop);
   const eMid = potentialEnergyJ(mm, midH) + kineticEnergyJ(mm, vMid);
 
-  // CQ-3 (falling verdict)
-  const Hdrop = 30;
+  // CQ-3 (falling verdict) — drop height is a slider too
+  const [Hdrop, setHdrop] = useState(30);
+  const cq3Loop = useSimLoopState(3000);
   const vGround = fallingBodyState(1, Hdrop, 0).speed;
   const yStar = heightWhereKeIsMultipleOfPe(Hdrop, 2);
 
@@ -1925,6 +1932,34 @@ export function CqPractice() {
             unit="min"
             onChange={setMins}
           />
+        </div>
+        <div ref={cq1Loop.rootRef} className="mt-3 border border-line bg-cream-2 p-3">
+          <svg viewBox="0 0 320 110" className="w-full" role="img" aria-label="কুয়া থেকে পানি তোলার দৃশ্য">
+            {(() => {
+              const fullH = Math.min(64, 14 + depth * 2.2);
+              const waterH = fullH * (1 - cq1Loop.phase * 0.92);
+              return (
+                <>
+                  <line x1={70} y1={18} x2={70} y2={96} stroke="#17233B" strokeWidth={2} />
+                  <line x1={118} y1={18} x2={118} y2={96} stroke="#17233B" strokeWidth={2} />
+                  <rect x={72} y={96 - waterH} width={44} height={waterH} fill="#7FB3D5" opacity={0.8} />
+                  <path d="M 118 26 L 226 26 L 226 48" fill="none" stroke="#17233B" strokeWidth={2} />
+                  <rect x={52} y={10} width={30} height={14} fill="#E3A008" stroke="#17233B" />
+                  <path d="M 212 48 L 240 48 L 234 68 L 218 68 Z" fill="none" stroke="#17233B" strokeWidth={1.5} />
+                  <rect x={219} y={52 + cq1Loop.phase * 8} width={14} height={9} fill="#E3A008" stroke="#17233B" />
+                  <line x1={8} y1={96} x2={312} y2={96} stroke="#17233B" strokeWidth={1.5} />
+                  <text x={128} y={60} fontSize={11} fill="#17233B">
+                    গভীরতা {depth} m — ভারকেন্দ্র ওঠে {fmt(comH)} m
+                  </text>
+                </>
+              );
+            })()}
+          </svg>
+          <div className="mt-1 flex gap-1.5 text-xs font-bold">
+            <button type="button" onClick={cq1Loop.play} className="rounded border border-ink/30 px-2 py-1">চালাও</button>
+            <button type="button" onClick={cq1Loop.pause} className="rounded border border-ink/30 px-2 py-1">থামাও</button>
+            <button type="button" onClick={cq1Loop.restart} className="rounded border border-ink/30 px-2 py-1">আবার শুরু</button>
+          </div>
         </div>
         <p className="mt-3 font-semibold">
           খ. কুয়ার পানি তোলার হিসাবে গভীরতার অর্ধেক নেওয়া হয় কেন? ব্যাখ্যা
@@ -1989,9 +2024,42 @@ export function CqPractice() {
           ২০২১ (দুই বিন্দুতে মোট শক্তির রায়), কুমিল্লা বোর্ড ২০১৯ (হেলানো তল)
         </p>
         <p className="mt-2 leading-relaxed">
-          <b>উদ্দীপক:</b> 0.5 kg ভরের একটি ব্লক ঘর্ষণহীন একটি হেলানো তলের শীর্ষ থেকে
-          ছেড়ে দেওয়া হলো। তলটি অনুভূমিকের সঙ্গে 30° কোণে আনত এবং এর দৈর্ঘ্য 10 m।
+          <b>উদ্দীপক:</b> {fmt(mm)} kg ভরের একটি ব্লক ঘর্ষণহীন একটি হেলানো তলের শীর্ষ থেকে
+          ছেড়ে দেওয়া হলো। তলটি অনুভূমিকের সঙ্গে {ang}° কোণে আনত এবং এর দৈর্ঘ্য {L} m।
+          <span className="text-navy/60"> (সংখ্যাগুলো বদলালে নিচের গ ও ঘ-এর উত্তরও বদলে যাবে।)</span>
         </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <Slider label="তলের দৈর্ঘ্য L" value={L} min={4} max={20} unit="m" onChange={setL} />
+          <Slider label="কোণ" value={ang} min={15} max={60} unit="°" onChange={setAng} />
+          <Slider label="ব্লকের ভর" value={mm} min={0.1} max={2} step={0.1} unit="kg" onChange={setMm} />
+        </div>
+        <div ref={cq2Loop.rootRef} className="mt-3 border border-line bg-cream-2 p-3">
+          <svg viewBox="0 0 320 110" className="w-full" role="img" aria-label="হেলানো তলে ব্লক নামার দৃশ্য">
+            {(() => {
+              const t = Math.tan((ang * Math.PI) / 180);
+              const topY = Math.max(96 - t * 190, 16);
+              const bx = 58 + cq2Loop.phase * cq2Loop.phase * 168;
+              const by = 96 - t * (bx - 42) - 12;
+              return (
+                <>
+                  <path d={`M 42 96 L 232 96 L 232 ${topY} Z`} fill="none" stroke="#17233B" strokeWidth={1.5} />
+                  <g transform={`rotate(${-ang} ${bx} ${by})`}>
+                    <rect x={bx - 11} y={by - 10} width={22} height={15} fill="#E3A008" stroke="#17233B" />
+                  </g>
+                  <line x1={8} y1={96} x2={312} y2={96} stroke="#17233B" strokeWidth={1.5} />
+                  <text x={240} y={40} fontSize={11} fill="#17233B">
+                    h = {fmt(hTop)} m → v = {fmt(vBottom)} m/s
+                  </text>
+                </>
+              );
+            })()}
+          </svg>
+          <div className="mt-1 flex gap-1.5 text-xs font-bold">
+            <button type="button" onClick={cq2Loop.play} className="rounded border border-ink/30 px-2 py-1">চালাও</button>
+            <button type="button" onClick={cq2Loop.pause} className="rounded border border-ink/30 px-2 py-1">থামাও</button>
+            <button type="button" onClick={cq2Loop.restart} className="rounded border border-ink/30 px-2 py-1">আবার শুরু</button>
+          </div>
+        </div>
         <p className="mt-3 font-semibold">
           খ. ব্লকটির পাদদেশের বেগ তলের দৈর্ঘ্যের ওপর নির্ভর করে না কেন?
           ব্যাখ্যা করো।
@@ -2013,7 +2081,7 @@ export function CqPractice() {
           নোট ৬-এর Formula Lab-এ: h = s·sinα দিয়ে শীর্ষের উচ্চতা বের করা
         </RefLink>
         <Ans>
-          শীর্ষের উচ্চতা, h = L·sin30° = 10 × 0.5 = <b>{fmt(hTop)} m</b>। শক্তির
+          শীর্ষের উচ্চতা, h = L·sin{ang}° = {L} × {fmt(Math.sin((ang * Math.PI) / 180))} = <b>{fmt(hTop)} m</b>। শক্তির
           নিত্যতা থেকে: ½mv² = mgh → v = √(2gh) = √(2 × 9.8 × {fmt(hTop)}) ={" "}
           <b>{fmt(vBottom)} m/s</b>। লক্ষ্য করো — উত্তর তলের দৈর্ঘ্য বা কোণের ওপর
           আলাদা করে নির্ভর করে না, শুধু <b>উচ্চতার</b> ওপর!
@@ -2046,8 +2114,37 @@ export function CqPractice() {
           বস্তু), ঢাকা·দিনাজপুর·সিলেট·যশোর বোর্ড ২০১৮ (ছাদ থেকে ফেলা বল)
         </p>
         <p className="mt-2 leading-relaxed">
-          <b>উদ্দীপক:</b> একটি বস্তুকে 30 m উঁচু ছাদ থেকে বিনা বাধায় পড়তে দেওয়া হলো।
+          <b>উদ্দীপক:</b> একটি বস্তুকে {Hdrop} m উঁচু ছাদ থেকে বিনা বাধায় পড়তে দেওয়া হলো।
+          <span className="text-navy/60"> (উচ্চতা বদলালে নিচের গ ও ঘ-এর উত্তরও বদলে যাবে।)</span>
         </p>
+        <div className="mt-3">
+          <Slider label="ছাদের উচ্চতা H" value={Hdrop} min={10} max={60} unit="m" onChange={setHdrop} />
+        </div>
+        <div ref={cq3Loop.rootRef} className="mt-3 border border-line bg-cream-2 p-3">
+          <svg viewBox="0 0 320 110" className="w-full" role="img" aria-label="ছাদ থেকে পড়ন্ত বস্তুর দৃশ্য">
+            {(() => {
+              const y = 16 + cq3Loop.phase * cq3Loop.phase * 68;
+              const yStarPx = 96 - (yStar / Math.max(Hdrop, 1)) * 80;
+              return (
+                <>
+                  <line x1={52} y1={12} x2={52} y2={96} stroke="#17233B" strokeWidth={2} />
+                  <line x1={52} y1={14} x2={150} y2={14} stroke="#17233B" strokeDasharray="3 3" />
+                  <line x1={150} y1={yStarPx} x2={250} y2={yStarPx} stroke="#C93A2E" strokeDasharray="4 3" />
+                  <text x={254} y={yStarPx + 4} fontSize={11} fill="#C93A2E">
+                    y = {fmt(yStar)} m (KE = 2×PE)
+                  </text>
+                  <circle cx={110} cy={y} r={8} fill="#E3A008" stroke="#17233B" />
+                  <line x1={8} y1={96} x2={312} y2={96} stroke="#17233B" strokeWidth={1.5} />
+                </>
+              );
+            })()}
+          </svg>
+          <div className="mt-1 flex gap-1.5 text-xs font-bold">
+            <button type="button" onClick={cq3Loop.play} className="rounded border border-ink/30 px-2 py-1">চালাও</button>
+            <button type="button" onClick={cq3Loop.pause} className="rounded border border-ink/30 px-2 py-1">থামাও</button>
+            <button type="button" onClick={cq3Loop.restart} className="rounded border border-ink/30 px-2 py-1">আবার শুরু</button>
+          </div>
+        </div>
         <p className="mt-3 font-semibold">
           খ. বস্তুটির ভূমিতে আঘাতের বেগ তার ভরের ওপর নির্ভর করে না কেন?
           ব্যাখ্যা করো।
@@ -2068,7 +2165,7 @@ export function CqPractice() {
           নিজে দেখো
         </RefLink>
         <Ans>
-          ½mv² = mgH → v = √(2 × 9.8 × 30) = <b>{fmt(vGround)} m/s</b>। ভর কেটে
+          ½mv² = mgH → v = √(2 × 9.8 × {Hdrop}) = <b>{fmt(vGround)} m/s</b>। ভর কেটে
           গেছে — ভূমিতে বেগ ভরের ওপর নির্ভর করে না।
         </Ans>
         <p className="mt-3 font-semibold">
@@ -2080,7 +2177,7 @@ export function CqPractice() {
         </RefLink>
         <Ans>
           ধরি y উচ্চতায় KE = 2·PE। নিত্যতা থেকে: mgH = PE + KE = PE + 2PE = 3·mgy
-          → y = H/3 = <b>{fmt(yStar)} m</b>। ওপরের Energy Simulation-এ H = 30
+          → y = H/3 = <b>{fmt(yStar)} m</b>। ওপরের Energy Simulation-এ H = {Hdrop}
           বসিয়ে y = {fmt(yStar)} করে নিজে যাচাই করে নাও — KE-এর বারটা PE-এর ঠিক
           দ্বিগুণ লম্বা হবে।
         </Ans>
@@ -2380,6 +2477,13 @@ export function McqQuiz() {
                 );
               })}
             </div>
+            {chapterMcqSims[i] && (
+              <AnswerSim
+                spec={chapterMcqSims[i]}
+                noteHref={mc.ref.href}
+                noteLabel={mc.ref.label}
+              />
+            )}
             {p !== undefined && (
               <p
                 className={`mt-3 border-l-4 px-3 py-2 text-sm ${p === mc.answer ? "border-l-mustard bg-mustard/10" : "border-l-redpen bg-redpen/5"}`}

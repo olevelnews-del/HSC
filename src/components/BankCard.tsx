@@ -4,11 +4,15 @@ import {
   type BankItem,
 } from "@/lib/questionbank";
 import { bnDigits } from "@/lib/chapters";
+import { bankAnswerSims } from "@/lib/answersims";
+import AnswerSim from "@/components/AnswerSim";
 
 /**
  * One question-bank item, rendered identically on the bank index page and
- * on the per-topic pages. Server component (no client JS): the answer
- * stays behind a native <details> reveal.
+ * on the per-topic pages. The answer stays behind a native <details>
+ * reveal. Items with an answer-sim spec in src/lib/answersims.ts also
+ * render the compact AnswerSim (question's own numbers, live answer,
+ * নোটে দেখো button) under the question.
  *
  * সম্পর্কিত অংশ links: the item's primary `related` link first, then one
  * link per additional tagged topic (multi-tagged questions point at every
@@ -92,6 +96,14 @@ export default function BankCard({
             </p>
           ))}
         </div>
+      )}
+
+      {bankAnswerSims[q.id] && (
+        <AnswerSim
+          spec={bankAnswerSims[q.id]}
+          noteHref={`${CH}${q.related.href}`}
+          noteLabel={q.related.label}
+        />
       )}
 
       <p className="mt-2">

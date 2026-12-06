@@ -243,3 +243,33 @@ def pump_power_w(mass_kg: float, height_m: float, time_s: float,
     required = required_input_power_w(useful, efficiency_pct)
     return {"useful_power": useful, "required_power": required,
             "required_hp": watts_to_hp(required)}
+
+
+# ---------------------------------------------------------------------------
+# Question-side answer-sim additions (bank items whose stimulus states a
+# different g, or a formula the chapter model set did not cover yet).
+# ---------------------------------------------------------------------------
+
+def falling_body_state_g(mass_kg: float, drop_height_m: float, height_m: float,
+                         g: float) -> dict:
+    """falling_body_state with an explicit g — several bank stimuli state
+    g = 10 m/s^2 outright (E-16, E-18, D-22, D-30), and their printed
+    answers only match with that g."""
+    fallen = max(drop_height_m - height_m, 0.0)
+    speed = math.sqrt(2 * g * fallen)
+    pe = mass_kg * g * height_m
+    ke = kinetic_energy_j(mass_kg, speed)
+    return {"speed": speed, "ke": ke, "pe": pe, "total": pe + ke}
+
+
+def free_fall_time_g(height_m: float, g: float) -> float:
+    """Time to fall height_m from rest with an explicit g: t = sqrt(2h/g)."""
+    return math.sqrt(2 * height_m / g)
+
+
+def gravitational_work_j(mass_earth_kg: float, mass_kg: float,
+                         r1_m: float, r2_m: float,
+                         big_g: float = 6.673e-11) -> float:
+    """Work to move a mass from r1 to r2 in Earth's gravity when g is NOT
+    constant: W = GMm (1/r1 - 1/r2). Bank A-14 uses G = 6.673e-11."""
+    return big_g * mass_earth_kg * mass_kg * (1.0 / r1_m - 1.0 / r2_m)

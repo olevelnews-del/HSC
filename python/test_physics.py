@@ -13,7 +13,8 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from projectile import (range_m, max_height_m, flight_time_s,
-                        height_at_x, football_cq, trajectory_points)
+                        height_at_x, football_cq, trajectory_points,
+                        height_at_time, vy_at_time)
 from work_energy import (work_j, kinetic_energy_j, potential_energy_j,
                          spring_potential_energy_j, power_w,
                          efficiency_percent, net_work_from_speed_change_j,
@@ -29,7 +30,9 @@ from work_energy import (work_j, kinetic_energy_j, potential_energy_j,
                          output_power_w, required_input_power_w, pump_power_w,
                          spring_launch_speed_ms, spring_period_s,
                          mass_from_power_kg, hanging_spring_extension_m,
-                         bullet_planks)
+                         bullet_planks, falling_body_state_g,
+                         free_fall_time_g, gravitational_work_j)
+from kinematics import banked_curve_speed_ms
 
 passed = 0
 
@@ -351,5 +354,31 @@ check("Ch2 rain sim default speed (12, 6)", rain2["relative_speed_ms"], 13.42, t
 d = displacement((2, 3), (8, 11))
 check("Ch2 displacement magnitude", d["magnitude"], 10.0, tol=0.01)
 check("Ch2 displacement direction", d["direction_deg"], 53.13, tol=0.02)
+
+# --- Question-sim additions: projectile state at time t (bank F-115) ---
+# m = 2 kg, u = 30 m/s at 60 deg, t = 2 s -> KE 265.72 J, PE 634.29 J
+_y115 = height_at_time(30, 60, 2)
+_vy115 = vy_at_time(30, 60, 2)
+_v115 = math.hypot(30 * math.cos(math.radians(60)), _vy115)
+check("QSim F-115 height at 2 s", _y115, 32.36, tol=0.05)
+check("QSim F-115 KE at 2 s", kinetic_energy_j(2, _v115), 265.72, tol=0.5)
+check("QSim F-115 PE at 2 s", potential_energy_j(2, _y115), 634.29, tol=0.5)
+
+# --- Question-sim additions: fall with the stimulus's own g = 10 ---
+# Bank D-22: H = 20 m, g = 10 -> ground speed exactly 20 m/s
+st_g = falling_body_state_g(1, 20, 0, 10)
+check("QSim D-22 ground speed (g=10)", st_g["speed"], 20.0, tol=0.01)
+check("QSim D-22 fall time (g=10)", free_fall_time_g(20, 10), 2.0, tol=0.01)
+# Bank E-18: g = 10, h = 5 m -> free-fall time exactly 1 s
+check("QSim E-18 fall time (g=10)", free_fall_time_g(5, 10), 1.0, tol=0.01)
+
+# --- Question-sim additions: gravitational work, g not constant (A-14) ---
+# Rocket 2000 kg to 200 km: W = GMm(1/r1 - 1/r2) ~ 3.79e9 J
+check("QSim A-14 rocket work", gravitational_work_j(6e24, 2000, 6.4e6, 6.6e6),
+      3.79e9, tol=3e7)
+
+# --- Question-sim additions: banked curve (E-40) ---
+# r = 50 m, theta = 45 deg -> v = sqrt(50 * 9.8 * 1) ~ 22.14 m/s
+check("QSim E-40 banked speed", banked_curve_speed_ms(50, 45), 22.14, tol=0.02)
 
 print(f"\nAll {passed} checks passed.")

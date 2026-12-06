@@ -89,3 +89,10 @@ def centripetal_accel_ms2(v: float, r: float) -> float:
 def circular_period_s(v: float, r: float) -> float:
     """T = 2 * pi * r / v."""
     return 2 * math.pi * r / v
+
+
+def banked_curve_speed_ms(radius_m: float, angle_deg: float) -> float:
+    """Frictionless banked curve: tan(theta) = v^2/(r g), so
+    v = sqrt(r g tan(theta)). Bank E-40: r = 50 m, theta = 45 deg."""
+    import math
+    return math.sqrt(radius_m * G * math.tan(math.radians(angle_deg)))

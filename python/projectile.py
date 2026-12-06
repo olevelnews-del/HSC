@@ -70,3 +70,16 @@ def football_cq(u: float, angle_deg: float, post_distance: float = 30.0,
         "flight_time": flight_time_s(u, angle_deg),
         "range": range_m(u, angle_deg),
     }
+
+
+def height_at_time(u: float, angle_deg: float, t: float) -> float:
+    """Height at time t after launch: y = u sin(theta) t - 1/2 g t^2.
+    Used by the question-side sims (bank F-115 / G-38 family)."""
+    theta = math.radians(angle_deg)
+    return u * math.sin(theta) * t - 0.5 * G * t * t
+
+
+def vy_at_time(u: float, angle_deg: float, t: float) -> float:
+    """Vertical velocity component at time t: vy = u sin(theta) - g t."""
+    theta = math.radians(angle_deg)
+    return u * math.sin(theta) - G * t

@@ -35,6 +35,18 @@ export function timeAtX(u: number, angleDeg: number, x: number): number {
   return x / (u * Math.cos(rad(angleDeg)));
 }
 
+/** Height at time t after launch: y = u·sinθ·t − ½gt².
+ *  Mirror of python height_at_time (bank F-115 / G-38 family). */
+export function heightAtTime(u: number, angleDeg: number, t: number): number {
+  return u * Math.sin(rad(angleDeg)) * t - 0.5 * G * t * t;
+}
+
+/** Vertical velocity component at time t: vy = u·sinθ − gt.
+ *  Mirror of python vy_at_time. */
+export function vyAtTime(u: number, angleDeg: number, t: number): number {
+  return u * Math.sin(rad(angleDeg)) - G * t;
+}
+
 export interface FootballCQ {
   heightAtPost: number;
   timeAtPost: number;
@@ -96,6 +108,12 @@ export interface FrictionWork {
   netWork: number;
 }
 
+/** W = F · s for 3-component vectors. Mirror of python work_dot_product_j. */
+export const workDotProductJ = (
+  f: [number, number, number],
+  d: [number, number, number],
+) => f[0] * d[0] + f[1] * d[1] + f[2] * d[2];
+
 export function workWithFriction(
   forceN: number,
   angleDeg: number,
@@ -137,6 +155,37 @@ export function fallingBodyState(
 export interface FallingBodyV0 extends FallingBody {
   fallTime: number;
 }
+
+/** fallingBodyState with an explicit g — several bank stimuli state
+ *  g = 10 m/s² outright (E-16, E-18, D-22, D-30) and their printed
+ *  answers only match with that g. Mirror of falling_body_state_g. */
+export function fallingBodyStateG(
+  massKg: number,
+  dropHeightM: number,
+  heightM: number,
+  g: number,
+): FallingBody {
+  const speed = Math.sqrt(2 * g * Math.max(dropHeightM - heightM, 0));
+  const pe = massKg * g * heightM;
+  const ke = kineticEnergyJ(massKg, speed);
+  return { speed, ke, pe, total: pe + ke };
+}
+
+/** Time to fall h from rest with an explicit g: t = √(2h/g).
+ *  Mirror of python free_fall_time_g. */
+export const freeFallTimeG = (heightM: number, g: number) =>
+  Math.sqrt((2 * heightM) / g);
+
+/** Work against Earth's gravity when g is not constant:
+ *  W = GMm(1/r₁ − 1/r₂). Mirror of python gravitational_work_j
+ *  (bank A-14, G = 6.673×10⁻¹¹). */
+export const gravitationalWorkJ = (
+  massEarthKg: number,
+  massKg: number,
+  r1M: number,
+  r2M: number,
+  bigG = 6.673e-11,
+) => bigG * massEarthKg * massKg * (1 / r1M - 1 / r2M);
 
 /** Thrown body (initial speed v0 at the drop height): total energy is
  *  mgH + ½mv₀²; speed at height y is √(v₀² + 2g(H−y)); fall time solves
@@ -254,6 +303,11 @@ export const shortestPathHeadingDeg = (boatMs: number, currentMs: number) =>
   (Math.asin(currentMs / boatMs) * 180) / Math.PI;
 
 export const centripetalAccelMs2 = (v: number, r: number) => (v * v) / r;
+
+/** Frictionless banked curve: v = √(r·g·tanθ).
+ *  Mirror of python banked_curve_speed_ms (bank E-40). */
+export const bankedCurveSpeedMs = (radiusM: number, angleDeg: number) =>
+  Math.sqrt(radiusM * G * Math.tan(rad(angleDeg)));
 
 export const circularPeriodS = (v: number, r: number) =>
   (2 * Math.PI * r) / v;
