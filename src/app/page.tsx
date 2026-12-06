@@ -40,6 +40,63 @@ const chapterContents: Record<number, string> = {
   5: chapter5Contents,
 };
 
+/* All HSC science books — only Physics 1st Paper is built; the rest are
+   honestly marked "শীঘ্রই আসছে" (the founder's plan: finish Physics
+   first, then the other books one by one). */
+const allBooks: {
+  name: string;
+  detail: string;
+  status: "live" | "coming";
+  href?: string;
+}[] = [
+  {
+    name: "পদার্থবিজ্ঞান ১ম পত্র",
+    detail: "৩টি অধ্যায় তৈরি — নোট, সিমুলেশন আর প্রশ্নব্যাংকসহ। অধ্যায় ৫ পুরোটা ফ্রি ডেমো।",
+    status: "live",
+    href: "#chapters",
+  },
+  {
+    name: "পদার্থবিজ্ঞান ২য় পত্র",
+    detail: "১ম পত্রের সব অধ্যায় শেষ হলে এই বইয়ের কাজ শুরু হবে।",
+    status: "coming",
+  },
+  {
+    name: "রসায়ন ১ম পত্র",
+    detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
+    status: "coming",
+  },
+  {
+    name: "রসায়ন ২য় পত্র",
+    detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
+    status: "coming",
+  },
+  {
+    name: "উচ্চতর গণিত ১ম পত্র",
+    detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
+    status: "coming",
+  },
+  {
+    name: "উচ্চতর গণিত ২য় পত্র",
+    detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
+    status: "coming",
+  },
+  {
+    name: "জীববিজ্ঞান ১ম পত্র",
+    detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
+    status: "coming",
+  },
+  {
+    name: "জীববিজ্ঞান ২য় পত্র",
+    detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
+    status: "coming",
+  },
+  {
+    name: "তথ্য ও যোগাযোগ প্রযুক্তি",
+    detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
+    status: "coming",
+  },
+];
+
 /* Featured simulations — the site's real sims. Name, description and
    formula are the /simulations library's own entries; `art` picks the
    schematic preview drawn by SimArt. */
@@ -282,6 +339,44 @@ export default function Home() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* 2B — ALL BOOKS (the full HSC science shelf; only Physics 1st
+          Paper is built, the rest honestly marked coming) */}
+      <section className="mx-auto max-w-6xl px-4 py-14">
+        <p className="lab-label">বই</p>
+        <h2 className="mt-2 text-2xl leading-snug sm:text-3xl">
+          সব বই এক জায়গায়
+        </h2>
+        <p className="mt-2 max-w-3xl leading-relaxed text-[#33506e]">
+          এখন তৈরি শুধু পদার্থবিজ্ঞান ১ম পত্র। বাকি বইগুলো ধাপে ধাপে
+          আসবে — যেটা তৈরি হয়নি, সেটা পরিষ্কার করে লেখা আছে।
+        </p>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {allBooks.map((b) => (
+            <div key={b.name} className="lab-card flex flex-col gap-2 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                {b.status === "live" ? (
+                  <span className="lab-chip">তৈরি আছে</span>
+                ) : (
+                  <span className="lab-chip lab-chip-muted">শীঘ্রই আসছে</span>
+                )}
+              </div>
+              <h3 className="text-lg font-bold leading-snug">{b.name}</h3>
+              <p className="leading-relaxed text-[#33506e]">{b.detail}</p>
+              {b.href && (
+                <p className="mt-auto pt-1">
+                  <a
+                    href={b.href}
+                    className="font-semibold text-[#1d4ed8] underline underline-offset-4"
+                  >
+                    অধ্যায়গুলো দেখো ↓
+                  </a>
+                </p>
+              )}
+            </div>
+          ))}
         </div>
       </section>
 
