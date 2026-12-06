@@ -52,6 +52,45 @@ export const fears = [
   "CQ-এর ঘ নম্বর প্রশ্নে যুক্তি দিয়ে উত্তর দিতে সমস্যা হচ্ছে?",
 ];
 
+/**
+ * The original five fears (founder's v2 copy) — each now paired with the
+ * specific Kinetics feature that answers it, so the fears section flows
+ * into the offer instead of just describing pain. Nothing promised that
+ * isn't built.
+ */
+export const fearAnswers = [
+  {
+    answer:
+      "Kinetics-এর উত্তর: প্রতিটি নোটের Formula Lab-এ সূত্রটা ভেঙে দেখানো — কোন মান কোথায় বসে, কোন শর্তে সূত্রটা খাটে। মুখস্থ না, চোখে দেখে বেছে নেওয়া।",
+    href: "/physics/work-power-energy#lab-work",
+    link: "Formula Lab-এ সূত্র ভেঙে দেখো",
+  },
+  {
+    answer:
+      "Kinetics-এর উত্তর: উদ্দীপকটাই সিমুলেশন হয়ে চোখের সামনে জীবন্ত হয় — ঘটনাটা আগে দেখো, তারপর প্রশ্নটা পড়ো। স্লাইডার বদলালে উদ্দীপকের সংখ্যাও বদলে যায়।",
+    href: "/physics/work-power-energy#cq",
+    link: "উদ্দীপক-সিমুলেশনটা দেখো",
+  },
+  {
+    answer:
+      "Kinetics-এর উত্তর: আটকালে একা ঘুরতে হবে না — প্রতিটি প্রশ্নের পাশে ‘সম্পর্কিত অংশ’ লিংক আছে; এক ক্লিকে ঠিক নোটের ওই অংশটায় ফিরে যাওয়া যায়। ৩৯১টি প্রশ্নের ব্যাংকের প্রতিটিতেই এই লিংক আছে।",
+    href: "/physics/work-power-energy/questions",
+    link: "প্রশ্ন ব্যাংকটা দেখো",
+  },
+  {
+    answer:
+      "Kinetics-এর উত্তর: দুটি অবস্থা সিমুলেশনে পাশাপাশি বদলে দেখো — যেমন শক্তির সিমুলেশনে দুই উচ্চতায় PE আর KE-র বার পাশাপাশি বদলায়; তুলনাটা তখন মুখস্থ না, চোখে দেখা।",
+    href: "/physics/work-power-energy#sim-energy",
+    link: "দুই অবস্থা পাশাপাশি দেখো",
+  },
+  {
+    answer:
+      "Kinetics-এর উত্তর: প্রতিটি CQ অনুশীলনীতে ঘ-এর রায় ধাপে ধাপে সাজানো — কোন মান বের করে, কোন শর্তে, কোন সিদ্ধান্ত। আর সিমুলেশনে মান বদলালে রায়টা কীভাবে বদলে যায়, সেটাও নিজে দেখে নেওয়া যায়।",
+    href: "/physics/work-power-energy#cq",
+    link: "ঘ-এর রায়ের অনুশীলন দেখো",
+  },
+];
+
 const bnDigits = ["১", "২", "৩", "৪", "৫", "৬", "৭", "৮"];
 
 /**
@@ -95,7 +134,18 @@ export function FearsList() {
           <span className="mono shrink-0 text-lg text-redpen">
             ০{bnDigits[i]}
           </span>
-          <p className="text-lg font-medium leading-relaxed">{f}</p>
+          <div>
+            <p className="text-lg font-medium leading-relaxed">{f}</p>
+            <p className="mt-1.5 max-w-3xl leading-relaxed text-navy/75">
+              {fearAnswers[i].answer}{" "}
+              <Link
+                href={fearAnswers[i].href}
+                className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
+              >
+                {fearAnswers[i].link} →
+              </Link>
+            </p>
+          </div>
         </div>
       ))}
       {moreFears.map((f, i) => (
