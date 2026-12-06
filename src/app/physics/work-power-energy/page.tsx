@@ -19,7 +19,18 @@ import {
   SanityCheck,
   McqQuiz,
   QuestionJump,
+  MicroTopic,
 } from "@/components/chapter5";
+import {
+  ChapterGate,
+  ChapterProgress,
+  StartCardButton,
+  SaveLinks,
+  NoteTools,
+  HighlightManager,
+  ChapterTest,
+  type TestItem,
+} from "@/components/ch5tools";
 
 export const metadata: Metadata = {
   title: "কাজ, শক্তি ও ক্ষমতা — পূর্ণাঙ্গ ডেমো অধ্যায় — Kinetics",
@@ -62,6 +73,23 @@ const topicLink = (id: string) => ({
   label: `প্রশ্ন দেখুন — ${bnDigits(topicCount(id))}টি`,
 });
 
+/* Chapter-test pool (server-built): every bank MCQ whose printed answer
+   exactly matches one of its options, so the correct index is certain.
+   The client test shuffles this pool and slices the student's target. */
+const testPool: TestItem[] = questionBank
+  .filter((q) => q.type === "mcq" && q.options && !q.incomplete)
+  .map((q) => ({
+    id: q.id,
+    question: q.question,
+    options: q.options as string[],
+    answerIndex: (q.options as string[]).indexOf(q.answer),
+    solution: q.solution,
+    relatedHref: q.related.href,
+    relatedLabel: q.related.label,
+    provenance: q.provenance,
+  }))
+  .filter((t) => t.answerIndex >= 0);
+
 export default function WorkPowerEnergyPage() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
@@ -82,9 +110,9 @@ export default function WorkPowerEnergyPage() {
         শেষ করলেই পরেরটা সহজ লাগবে।
       </p>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-navy/70">
-        এই অধ্যায়টি (ডেমো) সবার জন্য খোলা — লগইন বা মেম্বারশিপ ছাড়াই
-        পুরোটা পড়া যায়। পরের অধ্যায়গুলো তৈরি হলে সেগুলো মেম্বারশিপে
-        খুলবে।
+        এই অধ্যায়টি (ডেমো) সবার জন্য ফ্রি — প্রথমবার শুধু নাম, স্কুল/কলেজ
+        আর মোবাইল নম্বরটা দিলেই পুরোটা খুলে যাবে। কোনো লগইন বা মেম্বারশিপ
+        লাগবে না। পরের অধ্যায়গুলো তৈরি হলে সেগুলো মেম্বারশিপে খুলবে।
       </p>
       <p className="annot mt-4 text-lg">
         নোট ৭-এর পাম্পের হিসাবটা বোর্ডে বারবার এসেছে →
@@ -93,6 +121,11 @@ export default function WorkPowerEnergyPage() {
           reading flow — notes in sequence, CQ, MCQ, and the question bank
           as the chapter's last part. No other-chapter menu here: this page
           is one chapter of the book, not a hub. */}
+      <ChapterGate>
+      <div className="mt-8 space-y-5">
+        <ChapterProgress bankCount={questionBank.length} />
+        <StartCardButton />
+      </div>
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-12">
         <nav className="border border-line bg-white px-5 py-4 lg:col-span-7">
           <div className="flex items-start justify-between gap-4">
@@ -123,9 +156,15 @@ export default function WorkPowerEnergyPage() {
         </div>
       </div>
 
+      <div className="mt-6">
+        <SaveLinks />
+      </div>
+
       <div className="mt-10 space-y-12">
         {/* ---------------- S1 ---------------- */}
         <SectionGrid>
+          <div>
+          <div data-note-body="s1">
           <NotePanel
             id="s1"
             step="নোট ১ · কাজ (WORK)"
@@ -133,6 +172,7 @@ export default function WorkPowerEnergyPage() {
             next={{ href: "#s2", label: "নিট কাজ ও উপপাদ্য" }}
             related={{ href: "#s7", label: "কাজ জানলে ক্ষমতা সহজ হবে" }}
           >
+            <MicroTopic title="কাজ কাকে বলে — সরণ ছাড়া কাজ নেই">
             <p>
               দেয়ালে যত জোরেই ধাক্কা দাও, দেয়াল না সরলে পদার্থবিজ্ঞানে তোমার কাজ{" "}
               <Mark>শূন্য</Mark>। কাজ হতে হলে বলের দিকে বস্তুর সরণ হতেই হবে।
@@ -142,6 +182,8 @@ export default function WorkPowerEnergyPage() {
               কাজ করে। ট্রলি টানার ছবিটা মনে করো — দড়ি কোণে টানলে F-এর F·cosθ
               অংশটা ট্রলিকে এগিয়ে নেয়, F·sinθ অংশটা শুধু ট্রলিকে হালকা করে।
             </p>
+            </MicroTopic>
+            <MicroTopic title="চিহ্নের খেলা — কাজ ধনাত্মক, শূন্য, না ঋণাত্মক">
             <p>চিহ্নের খেলা (MCQ-তে সবচেয়ে বেশি আসে):</p>
             <p>
               · θ &lt; 90° → কাজ <b>ধনাত্মক</b> (বল সাহায্য করছে)
@@ -150,6 +192,8 @@ export default function WorkPowerEnergyPage() {
               <br />· θ &gt; 90° → কাজ <b>ঋণাত্মক</b> (ব্রেকের ঘর্ষণ, ওপরে উঠতে
               অভিকর্ষ)
             </p>
+            </MicroTopic>
+            <MicroTopic id="s1-units" title="একক ও মাত্রা — MCQ-এর জন্য">
             <p>
               <b>একক ও মাত্রা</b> — MCQ-তে আসে। কাজের মাত্রা [W] =
               ML²T⁻²। ক্ষমতার [P] = ML²T⁻³। স্প্রিং ধ্রুবকের [k] = MT⁻²। CGS
@@ -159,22 +203,30 @@ export default function WorkPowerEnergyPage() {
               N·m, W·s, kW-h, eV — সবই শক্তির একক। কিন্তু kg·m·s⁻¹ নয়। ওটা
               ভরবেগের একক।
             </p>
+            </MicroTopic>
+            <MicroTopic title="ভেক্টরে কাজ — ডট প্রোডাক্ট">
             <Tip>
               ভেক্টরে বল ও সরণ দিলে W = F⃗·s⃗ ধরো। î·î = 1, কিন্তু î·ĵ = 0। তাই লম্ব উপাংশগুলো
               নিজে থেকেই বাদ পড়ে। দুই বিন্দুর অবস্থান দিলে আগে সরণ বের করো:
               s⃗ = r⃗₂ − r⃗₁। উল্টো প্রশ্নও আসে। cosθ = (F⃗·s⃗)/(Fs) ধরে কোণ বের
               করতে হয়।
             </Tip>
+            </MicroTopic>
+            <MicroTopic title="লিফট ও টানের কাজ">
             <Tip>
               সুতায় ঝুলিয়ে তুললে বা লিফটে তুললে টান বদলে যায়। ওপরে
               উঠতে T = m(g + a)। নামতে T = m(g − a)। টানের কাজ = T × সরণ।
               নামার সময় সরণ টানের বিপরীতে। তাই টানের কাজ ঋণাত্মক।
             </Tip>
+            </MicroTopic>
             <Warn>
               θ সবসময় বল ও সরণের <b>মধ্যের</b> কোণ — অনুভূমিকের সঙ্গে কোণ নয়।
               উদ্দীপকের ছবিটা ভালো করে দেখে নাও।
             </Warn>
           </NotePanel>
+          </div>
+          <NoteTools noteId="s1" />
+          </div>
           <div className="space-y-5">
             <FormulaLab
               id="lab-work"
@@ -218,6 +270,8 @@ export default function WorkPowerEnergyPage() {
 
         {/* ---------------- S2 ---------------- */}
         <SectionGrid>
+          <div>
+          <div data-note-body="s2">
           <NotePanel
             id="s2"
             step="নোট ২ · নিট কাজ ও কাজ-শক্তি উপপাদ্য"
@@ -229,6 +283,13 @@ export default function WorkPowerEnergyPage() {
               label: "ঘর্ষণ কেন অসংরক্ষণশীল, সেটা নোট ৮-এ",
             }}
           >
+            <MicroTopic
+              title="নিট কাজ — সব বলের কাজের যোগ"
+              seeAlso={{
+                href: "#sim-work",
+                label: "Work সিমুলেশনে ঘর্ষণ চালু করে এই হিসাবটাই দেখো",
+              }}
+            >
             <p>
               একটা বস্তুর ওপর একসঙ্গে অনেক বল কাজ করতে পারে। টান, ঘর্ষণ, ওজন — এমন সব বল।
               প্রতিটা বলের কাজ <Mark>আলাদা করে হিসাব করে যোগ</Mark> করলেই নিট
@@ -242,6 +303,8 @@ export default function WorkPowerEnergyPage() {
               এটা কোথায় লাগে? ব্রেক করে গাড়ি থামাতে (ঘর্ষণের কাজ = হারানো KE)। হাতুড়ি
               দিয়ে পেরেক ঢোকাতে (KE = F·s)। গুলি তক্তা ভেদ করতেও। সব জায়গায় একই সূত্র।
             </p>
+            </MicroTopic>
+            <MicroTopic id="s2-stop" title="থামা ও ঢুকে যাওয়ার কৌশল">
             <p>
               <b>থামা ও ঢুকে যাওয়ার দুটো বাড়তি কৌশল</b> (ভর্তি পরীক্ষায় প্রায়ই আসে):
               (১) ধ্রুব বাধায় বেগ <i>অর্ধেক</i> হারালে KE থাকে মাত্র ¼। অর্থাৎ
@@ -251,11 +314,14 @@ export default function WorkPowerEnergyPage() {
               <Mark>mg(h + d) = F·d</Mark> — শুধু h নিলে উত্তর ছোট হবে। বাধা
               kg-wt-এ দেওয়া থাকলে আগে 9.8 দিয়ে গুণ করে Newton বানিয়ে নাও।
             </p>
+            </MicroTopic>
+            <MicroTopic title="ঢাল বেয়ে নামার সময় ব্রেক">
             <p>
               ঢাল বেয়ে নামার সময় ব্রেক করলেও একই উপপাদ্য। তবে এখানে দুটো শক্তি
               খরচ হয়: F·s = ½mv² + mg·s·sinθ। শুধু ½mv² ধরলে বাধাদানকারী বল
               ছোট আসবে। ঢালের হিসাব নোট ৬-এ আছে।
             </p>
+            </MicroTopic>
             <Tip>
               বস্তু থেমে গেলে ΔK = −½mv²। "থামাতে কত কাজ লাগবে" মানেই আদি KE-টাই
               উত্তর।
@@ -265,6 +331,9 @@ export default function WorkPowerEnergyPage() {
               কাজ ধরলে পুরো CQ ভুল হবে।
             </Warn>
           </NotePanel>
+          </div>
+          <NoteTools noteId="s2" />
+          </div>
           <FormulaLab
             id="lab-net-work"
             formula="W(net) = ΔK = ½mv² − ½mu²"
@@ -309,6 +378,8 @@ export default function WorkPowerEnergyPage() {
 
         {/* ---------------- S3 ---------------- */}
         <SectionGrid>
+          <div>
+          <div data-note-body="s3">
           <NotePanel
             id="s3"
             step="নোট ৩ · গতিশক্তি (KINETIC ENERGY)"
@@ -320,6 +391,13 @@ export default function WorkPowerEnergyPage() {
               label: "KE এখানে, PE পরের নোটে — দুটো মিললেই নিত্যতা",
             }}
           >
+            <MicroTopic
+              title="গতিশক্তি কাকে বলে — বেগের বর্গের খেলা"
+              seeAlso={{
+                href: "#sim-energy",
+                label: "Energy সিমুলেশনে KE বাড়তে-কমতে দেখো",
+              }}
+            >
             <p>
               চলন্ত বস্তু থামার আগে যতটা কাজ করতে পারে, সেটাই তার গতিশক্তি।
               হাতুড়ি জোরে মারলে পেরেক বেশি ঢোকে। কারণ বেগ বাড়লে KE বাড়ে{" "}
@@ -330,10 +408,14 @@ export default function WorkPowerEnergyPage() {
               → KE <b>৯ গুণ</b>। একটা গুলি একটা তক্তা ভেদ করতে পারলে দ্বিগুণ বেগে সে ভেদ
               করবে ৪টা তক্তা।
             </p>
+            </MicroTopic>
+            <MicroTopic title="ভরবেগের সঙ্গে সম্পর্ক — K = P²/2m">
             <p id="s3-momentum" className="scroll-mt-24">
               ভরবেগের সঙ্গে সম্পর্কটাও বোর্ডে আসে: K = P²/2m। দুটো বস্তুর ভরবেগ সমান
               হলে <Mark>হালকাটার KE বেশি</Mark>। কারণ ভাগের নিচে m আছে।
             </p>
+            </MicroTopic>
+            <MicroTopic id="s3-two-body" title="দুই বস্তু — ভরবেগ সংরক্ষিত, KE নয়">
             <p>
               দুই বস্তুর ক্ষেত্রে (স্প্রিং ছেড়ে দেওয়া, ধাক্কা, ভর ফেলে দেওয়া)
               বাইরের বল না থাকলে <Mark>মোট ভরবেগ সংরক্ষিত</Mark> থাকে:
@@ -342,6 +424,7 @@ export default function WorkPowerEnergyPage() {
               হালকাটা পায় বেশি গতি, বেশি KE (K₁/K₂ = m₂/m₁)। K = P²/2m দিয়েই
               এটা বোঝা যায়। কারণ দুজনের P সমান।
             </p>
+            </MicroTopic>
             <Tip>
               KE কখনো ঋণাত্মক হয় না — m-ও ধনাত্মক, v²-ও ধনাত্মক। অনুধাবনমূলক প্রশ্নে
               এটাই উত্তরের মূল লাইন।
@@ -356,6 +439,9 @@ export default function WorkPowerEnergyPage() {
               শতকরার প্রশ্নে এই ফাঁদটা বারবার আসে।
             </Warn>
           </NotePanel>
+          </div>
+          <NoteTools noteId="s3" />
+          </div>
           <FormulaLab
             id="lab-ke"
             formula="K = ½ m v² = P² / 2m"
@@ -395,6 +481,8 @@ export default function WorkPowerEnergyPage() {
 
         {/* ---------------- S4 ---------------- */}
         <SectionGrid>
+          <div>
+          <div data-note-body="s4">
           <NotePanel
             id="s4"
             step="নোট ৪ · স্প্রিং (ELASTIC / SPRING ENERGY)"
@@ -406,16 +494,21 @@ export default function WorkPowerEnergyPage() {
               label: "স্প্রিং বল সংরক্ষণশীল — প্রমাণের আইডিয়া নোট ৮-এ",
             }}
           >
+            <MicroTopic title="প্রত্যায়নী বল — F = −kx">
             <p>
               স্প্রিং টানলে সে আগের অবস্থায় ফিরতে চায়। এই বলটাই প্রত্যায়নী বল
               (restoring force)। এটা সবসময় প্রসারণের <Mark>বিপরীত দিকে</Mark> কাজ করে। তাই
               সূত্রে মাইনাস: F = −kx।
             </p>
+            </MicroTopic>
+            <MicroTopic title="শক্তি কেন ½kx²">
             <p>
               শক্তি কেন ½kx²? স্প্রিং টানার সময় বল শূন্য থেকে kx পর্যন্ত{" "}
               <i>ধীরে ধীরে</i> বাড়ে। তাই গড় বল = অর্ধেক। গড় বল × সরণ = ½kx × x =
               ½kx²। ত্রিভুজের ক্ষেত্রফল দিয়েও একই উত্তর পাওয়া যায়। ক্যালকুলাস লাগে না।
             </p>
+            </MicroTopic>
+            <MicroTopic id="s4-join" title="k বের করা, স্প্রিং জোড়া দেওয়া ও কাটা">
             <p>
               k বের করার সহজ পথ: জানা ভর ঝুলিয়ে প্রসারণ মাপো। k = mg/x। দুটি স্প্রিং
               জুড়লে নিয়মটা এমন: পাশাপাশি (সমান্তরাল) থাকলে k যোগ হয়। একটার পর একটা (শ্রেণি) থাকলে 1/k
@@ -423,10 +516,13 @@ export default function WorkPowerEnergyPage() {
               প্রতিটি কুণ্ডলীকে আগের চেয়ে বেশি টানতে হয়। তাই ছোট স্প্রিংয়ের k
               বড় হয়। ঠিক অর্ধেক কাটলে k দ্বিগুণ।
             </p>
+            </MicroTopic>
+            <MicroTopic title="লেখচিত্র থেকে k পড়া">
             <p>
               লেখ থেকেও k পড়া যায়: F–x লেখের <b>ঢালই</b> k। U–x লেখ পরাবৃত্ত।
               যেকোনো একটা বিন্দু জানলে k = 2U/x²।
             </p>
+            </MicroTopic>
             <Tip>
               স্প্রিং ছেড়ে দিলে জমানো শক্তি KE হয়: ½kx² = ½mv²। CQ-তে "সাম্যাবস্থানে
               বেগ কত" মানেই এই সমীকরণ।
@@ -441,6 +537,9 @@ export default function WorkPowerEnergyPage() {
               গুণ ভুল হবে।
             </Warn>
           </NotePanel>
+          </div>
+          <NoteTools noteId="s4" />
+          </div>
           <div className="space-y-5">
             <FormulaLab
               id="lab-spring"
@@ -485,6 +584,8 @@ export default function WorkPowerEnergyPage() {
 
         {/* ---------------- S5 ---------------- */}
         <SectionGrid>
+          <div>
+          <div data-note-body="s5">
           <NotePanel
             id="s5"
             step="নোট ৫ · বিভব শক্তি ও শক্তির নিত্যতা"
@@ -496,6 +597,7 @@ export default function WorkPowerEnergyPage() {
               label: "এখানকার PE পড়ে গিয়ে নোট ৩-এর KE হয়",
             }}
           >
+            <MicroTopic title="বিভব শক্তি — উচ্চতায় জমানো শক্তি">
             <p>
               বস্তুকে ওপরে তুলতে অভিকর্ষের বিরুদ্ধে যে কাজ করো, সেটা হারিয়ে যায় না।
               বস্তুর ভেতর <Mark>বিভব শক্তি (PE) হয়ে জমা</Mark> থাকে। ছেড়ে দিলে
@@ -507,10 +609,14 @@ export default function WorkPowerEnergyPage() {
               <Mark>মোট যান্ত্রিক শক্তি E = PE + KE ধ্রুব থাকে</Mark> (ঘর্ষণ না
               থাকলে)। ওপরে PE বেশি, KE কম। নিচে উল্টোটা। যোগফল সব জায়গায় এক।
             </p>
+            </MicroTopic>
+            <MicroTopic title="CQ-এর ঘ-তে নিত্যতা যাচাই">
             <p>
               CQ-এর ঘ অংশে এভাবে করো: দুটো বিন্দুতে E হিসাব করো। সমান হলে "নিত্যতা
               মেনেছে"। কম হলে "ঘর্ষণে শক্তি গেছে"।
             </p>
+            </MicroTopic>
+            <MicroTopic title="ছুড়ে দিলে — আদি বেগ থাকলে">
             <p>
               ছেড়ে না দিয়ে <b>ছুড়ে দিলে</b>: আদি বেগ v₀ থাকলে ভূমিতে
               KE = ½mv₀² + mgh। যেকোনো বিন্দুতে বেগ বের করতে দুই উপাংশ লাগে:
@@ -519,6 +625,8 @@ export default function WorkPowerEnergyPage() {
               আসে, তাহলে t সেকেন্ডে পড়া দূরত্ব ½gt²। বেগ v = gt। বাকি উচ্চতা
               H − ½gt² ধরে PE বের করো। KE = E − PE।
             </p>
+            </MicroTopic>
+            <MicroTopic id="s5-bounce" title="বল বাউন্স করলে">
             <p>
               বল <b>বাউন্স</b> করলে যত উঁচুতে ফিরে ওঠে, যান্ত্রিক শক্তি থাকে
               ঠিক সেই অনুপাতে। হারানো অংশ = mg × (আদি উচ্চতা − ফেরার
@@ -526,6 +634,8 @@ export default function WorkPowerEnergyPage() {
               কিন্তু হারানো অংশ আঘাতের শব্দ ও তাপে গেছে। <i>মোট</i> শক্তি
               একই আছে।
             </p>
+            </MicroTopic>
+            <MicroTopic id="s5-com" title="ভারকেন্দ্র — বিস্তৃত বস্তুর PE">
             <p>
               বিস্তৃত বস্তুর PE মাপতে হয় <b>ভারকেন্দ্র</b> দিয়ে। মিটার স্কেল
               খাড়া করলে ওপরের মাথা 1 m উঠলেও ভারকেন্দ্র ওঠে প্রায় 0.5 m।
@@ -533,6 +643,7 @@ export default function WorkPowerEnergyPage() {
               কাজ = mg × ভারকেন্দ্রের ওঠা। কুয়ার পানির "গভীরতার অর্ধেক"
               (নোট ৭) এই ধারণা থেকেই আসে।
             </p>
+            </MicroTopic>
             <Tip id="s5-pattern">
               একটা প্যাটার্ন মনে রাখো: KE = PE হয় y = h/2-তে। KE = 2×PE হয় y = h/3-তে।
               সাধারণভাবে KE = n×PE হয় y = h/(n+1)-তে।
@@ -542,6 +653,9 @@ export default function WorkPowerEnergyPage() {
               সাপেক্ষে শূন্য। কিন্তু মাটির সাপেক্ষে নয়। তবে ΔPE সব তলেই এক।
             </Warn>
           </NotePanel>
+          </div>
+          <NoteTools noteId="s5" />
+          </div>
           <div className="space-y-5">
             <FormulaLab
               id="lab-pe"
@@ -584,6 +698,8 @@ export default function WorkPowerEnergyPage() {
 
         {/* ---------------- S6 ---------------- */}
         <SectionGrid>
+          <div>
+          <div data-note-body="s6">
           <NotePanel
             id="s6"
             step="নোট ৬ · হেলানো তল (INCLINED PLANE)"
@@ -592,6 +708,10 @@ export default function WorkPowerEnergyPage() {
             next={{ href: "#s7", label: "ক্ষমতা ও দক্ষতা" }}
             related={{ href: "#cq", label: "CQ ২-তে এই নোটের পূর্ণ প্রয়োগ" }}
           >
+            <MicroTopic
+              title="মূল কথা — উচ্চতাই আসল, পথ নয়"
+              seeAlso={{ href: "#cq", label: "CQ ২-তে এই নোটের পূর্ণ প্রয়োগ দেখো" }}
+            >
             <p>
               বোর্ড CQ-তে হেলানো তল প্রায়ই আসে। কথাটা আগেই বলে
               দিই — তল যত লম্বাই হোক, কাজ আর শেষ বেগ নির্ভর করে শুধু{" "}
@@ -601,10 +721,14 @@ export default function WorkPowerEnergyPage() {
               নামার সময় ত্বরণ a = g·sinθ। ঘর্ষণ থাকলে a = g·sinθ − f/m। ওজনের
               বাকি উপাংশ mg·cosθ তলটাকে চাপ দেয়। কোনো কাজ করে না।
             </p>
+            </MicroTopic>
+            <MicroTopic title="তল সমান ভাগে ভাগ করা থাকলে">
             <p>
               তল সমান ভাগে ভাগ করা থাকলে (AB = BC = CD…) প্রতিটা বিন্দুর উচ্চতা
               অনুপাতে ভাগ করে নাও। ঘ অংশে দুই বিন্দুর মোট শক্তি মেলালেই রায় পাবে।
             </p>
+            </MicroTopic>
+            <MicroTopic title="ঘর্ষণ থাকলে">
             <p>
               ঘর্ষণ থাকলে ঘর্ষণ বল <Mark>f = μmg·cosθ</Mark>। কারণ তলের অভিলম্ব
               প্রতিক্রিয়া mg·cosθ। ঘর্ষণের কাজ W<sub>f</sub> = f ×
@@ -613,6 +737,7 @@ export default function WorkPowerEnergyPage() {
               পতনের সমান। তবু তলে <b>বেশি সময়</b>{" "}
               লাগে। কারণ পথ লম্বা, আর ত্বরণ কম।
             </p>
+            </MicroTopic>
             <Tip id="s6-tip">
               পাদদেশের বেগ বের করার সবচেয়ে ছোট রাস্তা: v = √(2gh)। তলের
               দৈর্ঘ্য-কোণ লাগে না। শুধু h লাগে।
@@ -622,6 +747,9 @@ export default function WorkPowerEnergyPage() {
               ছবি দেখে নিশ্চিত হও। sin আর cos এখানেই বদলে যায়।
             </Warn>
           </NotePanel>
+          </div>
+          <NoteTools noteId="s6" />
+          </div>
           <FormulaLab
             id="lab-incline"
             formula="W = m g s · sinα · a = g·sinα"
@@ -661,6 +789,8 @@ export default function WorkPowerEnergyPage() {
 
         {/* ---------------- S7 ---------------- */}
         <SectionGrid>
+          <div>
+          <div data-note-body="s7">
           <NotePanel
             id="s7"
             step="নোট ৭ · ক্ষমতা ও কর্মদক্ষতা (POWER & EFFICIENCY)"
@@ -669,11 +799,14 @@ export default function WorkPowerEnergyPage() {
             next={{ href: "#s8", label: "সংরক্ষণশীল বল" }}
             related={{ href: "#cq", label: "CQ ১-এ পাম্পের পূর্ণ হিসাব" }}
           >
+            <MicroTopic title="ক্ষমতা কাকে বলে">
             <p>
               দুজন একই বোঝা একই ছাদে তুলল। দুজনের কাজ সমান। কিন্তু যে ৫ সেকেন্ডে তুলল, তার
               ক্ষমতা বেশি। <Mark>ক্ষমতা = কাজ ÷ সময়</Mark>। আর ধ্রুব বেগে চললে
               ক্ষমতার আরেক রূপ: P = F·v।
             </p>
+            </MicroTopic>
+            <MicroTopic title="কুয়ার পাম্প — তিন ধাপ ও তিন মোড়">
             <p id="s7-pump" className="scroll-mt-24">
               কুয়ার পাম্পের CQ-তে তিন ধাপ: (১) পানির ভর m = ρ × আয়তন, (২) ভারকেন্দ্র
               ওঠে <Mark>গভীরতার অর্ধেক</Mark>, (৩) P = mgh/t। দুটো পাম্প একসঙ্গে
@@ -684,6 +817,8 @@ export default function WorkPowerEnergyPage() {
               ভারকেন্দ্রের গভীরতা + ট্যাংকের উচ্চতা। আর পানি পাইপ দিয়ে বেগে
               ছিটকে বের হলে প্রতি কেজিতে শক্তি লাগে gh + ½v²। শুধু mgh নয়।
             </p>
+            </MicroTopic>
+            <MicroTopic id="s7-ladder" title="মই ও সিঁড়ির রায়">
             <p>
               <b>মই/সিঁড়ির রায়</b> (ঘ অংশে এভাবে লিখবে): দুটো মই-ই একই ছাদে ওঠে।
               তাই কাজ দুটোতেই সমান — mgh। কিন্তু তল বরাবর টানতে হয় mg·sinθ
@@ -692,11 +827,14 @@ export default function WorkPowerEnergyPage() {
               <Mark>বলে</Mark>। সিঁড়ির ক্ষেত্রে h = ধাপের সংখ্যা × এক ধাপের
               উচ্চতা। ওঠার মানুষের সঙ্গে বোঝার ভরটাও যোগ হয়।
             </p>
+            </MicroTopic>
+            <MicroTopic title="দক্ষতা — কত দিলে, কত পেলে">
             <p>
               দক্ষতা (η) মানে: কত দিলে, কত পেলে। 100 J দিলে 80 J কাজ পেলে η =
               80%। বাকি 20 J তাপ/শব্দ হয়ে গেছে। হারায়নি। রূপ বদলেছে (নোট ৫-এর
               নিত্যতা)।
             </p>
+            </MicroTopic>
             <Tip>
               এককগুলো হাতের কাছে রাখো: 1 HP = 746 W, 1 kW-h = 3.6 × 10⁶ J। HP-তে
               উত্তর চাইলে শেষে 746 দিয়ে ভাগ।
@@ -717,6 +855,9 @@ export default function WorkPowerEnergyPage() {
               কার্যকর ÷ η। কোনটা দেওয়া আছে, কোনটা চাওয়া — আগে সেটা ঠিক করো।
             </Warn>
           </NotePanel>
+          </div>
+          <NoteTools noteId="s7" />
+          </div>
           <div className="space-y-5">
             <FormulaLab
               id="lab-power"
@@ -760,12 +901,21 @@ export default function WorkPowerEnergyPage() {
 
         {/* ---------------- S8 ---------------- */}
         <SectionGrid>
+          <div>
+          <div data-note-body="s8">
           <NotePanel
             id="s8"
             step="নোট ৮ · সংরক্ষণশীল বল + বাকি ছোট্ট অংশগুলো"
             title="যে বল রাউন্ড-ট্রিপে কাজ শূন্য দেয়, সে-ই সংরক্ষণশীল"
             prev={{ href: "#s7", label: "ক্ষমতা ও দক্ষতা" }}
           >
+            <MicroTopic
+              title="সংরক্ষণশীল বলের পরীক্ষা — বদ্ধ পথে কাজ"
+              seeAlso={{
+                href: "#sim-spring",
+                label: "স্প্রিং বল সংরক্ষণশীল — Spring সিমুলেশনে দেখো",
+              }}
+            >
             <p>
               পরীক্ষা একটাই: বস্তুটাকে এক চক্র ঘুরিয়ে আগের জায়গায় ফেরত আনো। কাজ{" "}
               <Mark>শূন্য হলে সংরক্ষণশীল</Mark> (অভিকর্ষ, স্প্রিং বল, তড়িৎ বল)। না হলে
@@ -777,6 +927,8 @@ export default function WorkPowerEnergyPage() {
               থাকলে যান্ত্রিক শক্তি কমে যায়। শক্তিটা তাপ হয়ে যায়। নোট ২ ও ৫-এর সঙ্গে মিলিয়ে
               পড়ো।
             </p>
+            </MicroTopic>
+            <MicroTopic title="ছোট্ট অংশ — ঘূর্ণন, পরিবর্তনশীল বল, মহাকর্ষ, দোলক">
             <p>
               <b>বাকি ছোট্ট কিন্তু প্রশ্ন-আসা অংশ:</b>
             </p>
@@ -798,6 +950,8 @@ export default function WorkPowerEnergyPage() {
               হতে হলে কোণ ছোট থাকতে হয় (প্রায় 10°-এর কম)। চিত্রে কোণ না দিয়ে
               খণ্ডের দৈর্ঘ্য দেওয়া থাকলে সেখান থেকেই উল্লম্ব পতন Δh বের করো।
             </p>
+            </MicroTopic>
+            <MicroTopic id="s8-loop" title="লুপ ও গড়ানো">
             <p>
               <b>লুপ ও গড়ানো</b> (বিশেষ গাণিতিকের দুটো প্যাটার্ন): বৃত্তাকার
               লুপের শীর্ষে টিকে থাকতে হলে অভিকেন্দ্র বল হিসেবে অন্তত ওজনটুকু
@@ -807,11 +961,15 @@ export default function WorkPowerEnergyPage() {
               নিরেট সিলিন্ডারের I = ½MR² বসালে পতনের বেগ হয় √(4gh/3)। শুধু
               ½Mv² ধরলে বেগ বেশি আসবে।
             </p>
+            </MicroTopic>
             <Tip>
               "সংরক্ষণশীল বলের ক্ষেত্রেই বিভব শক্তি সংজ্ঞায়িত করা যায়" — এই এক লাইন
               অনেক অনুধাবনমূলক প্রশ্নের উত্তর।
             </Tip>
           </NotePanel>
+          </div>
+          <NoteTools noteId="s8" />
+          </div>
           <FormulaLab
             id="lab-conservative"
             formula="∮ F·dr = 0 · W = τ·Δθ · K = ½ I ω²"
@@ -891,6 +1049,9 @@ export default function WorkPowerEnergyPage() {
         <div className="mt-6">
           <McqQuiz />
         </div>
+        <div className="mt-8">
+          <ChapterTest pool={testPool} />
+        </div>
       </div>
 
       {/* The chapter's last part — the question bank belongs to this
@@ -923,6 +1084,8 @@ export default function WorkPowerEnergyPage() {
           </Link>
         </div>
       </div>
+      <HighlightManager />
+      </ChapterGate>
     </section>
   );
 }

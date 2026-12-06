@@ -94,6 +94,49 @@ export function Stat({
   );
 }
 
+/**
+ * The founder's sim standard: every simulation shows (a) the formula it
+ * runs on and (b) a LIVE SUBSTITUTION — the same formula with the current
+ * slider values plugged in, ending in the computed result. The lines are
+ * rebuilt from the sim's own state on every render, so they change as the
+ * student drags the sliders. `warning` renders in red-pen style when the
+ * current values are physically implausible for the scene.
+ */
+export function SubstLine({
+  formula,
+  lines,
+  warning,
+}: {
+  formula: string;
+  lines: string[];
+  warning?: string;
+}) {
+  return (
+    <div className="mt-4 border border-line bg-cream-2 px-4 py-3">
+      <p className="leading-relaxed">
+        <span className="annot mr-1">সূত্র →</span>
+        <span className="font-mono font-bold">{formula}</span>
+      </p>
+      <p className="mt-2 text-xs font-bold text-navy/60">
+        মান বসিয়ে দেখো — স্লাইডার বদলালেই এই হিসাবটাও বদলে যায়:
+      </p>
+      <div className="mt-1 space-y-1">
+        {lines.map((l) => (
+          <p key={l} className="font-mono text-sm leading-relaxed">
+            {l}
+          </p>
+        ))}
+      </div>
+      {warning && (
+        <p className="mt-3 border-l-4 border-redpen bg-redpen/5 px-3 py-2 text-sm leading-relaxed">
+          <span className="font-bold text-redpen">✗ সাবধান: </span>
+          {warning}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Handwritten-note style panel: paper card, ruled lines, marker highlight. */
 export function NotePanel({
   id,
@@ -152,6 +195,48 @@ export function NotePanel({
           </Link>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Micro-topic block inside a note (Stage 6): every distinct small topic
+ * gets its own headed block — even if it is only 2–3 lines — so the note
+ * reads like the student's own book, topic by topic. `id` gives the block
+ * its own anchor; old in-note anchors keep working because they stay on
+ * the elements inside the blocks. `seeAlso` links to the nearest relevant
+ * simulation/CQ on the page when the block has no sim of its own.
+ */
+export function MicroTopic({
+  id,
+  title,
+  children,
+  seeAlso,
+}: {
+  id?: string;
+  title: string;
+  children: ReactNode;
+  seeAlso?: { href: string; label: string };
+}) {
+  return (
+    <div id={id} className={id ? "scroll-mt-24" : undefined}>
+      <h4 className="font-bold">
+        <span aria-hidden className="mr-1.5 text-mustard-deep">
+          —
+        </span>
+        {title}
+      </h4>
+      <div className="mt-1.5 space-y-2.5">{children}</div>
+      {seeAlso && (
+        <p className="mt-2">
+          <Link
+            href={seeAlso.href}
+            className="annot text-base underline-offset-4 hover:underline"
+          >
+            → {seeAlso.label}
+          </Link>
+        </p>
+      )}
     </div>
   );
 }
@@ -637,6 +722,13 @@ export function WorkSim() {
               }
             />
           </div>
+          <SubstLine
+            formula="KE = ½mv² · ভেদ করা তক্তা = KE ÷ E (প্রতিটি তক্তা)"
+            lines={[
+              `KE = ½ × ${fmt(bMassKg, 3)} × ${bv}² = ${fmt(bKe, 0)} J`,
+              `তক্তা = ${fmt(bKe, 0)} ÷ ${bE} = ${fmt(bPlanks)} টি`,
+            ]}
+          />
           <ExampleBox
             source="উদাহরণ — ব্যাংকের প্রশ্ন F-108"
             problem="একটি রাইফেলের গুলি নির্দিষ্ট পুরুত্বের দুটি তক্তা ভেদ করতে পারে। গুলির বেগ তিনগুণ করা হলে অনুরূপ কয়টি তক্তা ভেদ করতে পারবে?"
@@ -864,6 +956,22 @@ export function WorkSim() {
         <Stat label="নিট কাজ = ΔKE" value={`${fmt(res.netWork)} J`} accent />
         <Stat label="শেষ বেগ v" value={`${fmt(vFinal)} m/s`} />
       </div>
+      <SubstLine
+        formula="W = F·s·cosθ · W(net) = সব বলের কাজের যোগ = ΔK · v = √(u² + 2·W(net)/m)"
+        lines={[
+          `W(বল) = F·s·cosθ = ${F} × ${s} × cos${theta}° = ${fmt(res.appliedWork)} J`,
+          frictionOn
+            ? `W(ঘর্ষণ) = −f·s = −${fk} × ${s} = ${fmt(res.frictionWork)} J`
+            : `W(ঘর্ষণ) = 0 J (ঘর্ষণ বন্ধ আছে)`,
+          `W(net) = ${fmt(res.appliedWork)} + (${fmt(res.frictionWork)}) = ${fmt(res.netWork)} J`,
+          `v = √(${fmt(u)}² + 2 × ${fmt(res.netWork)} / ${m}) = ${fmt(vFinal)} m/s`,
+        ]}
+        warning={
+          wouldStop
+            ? `এই মানগুলোতে নিট কাজ এতটাই ঋণাত্মক যে ব্লকটা ${s} m পৌঁছানোর আগেই থেমে যাবে — তাই শেষ বেগ 0 ধরা হয়েছে। ঘর্ষণ কমিয়ে বা বল বাড়িয়ে আবার দেখো।`
+            : undefined
+        }
+      />
       <ExampleBox
         source="উদাহরণ — বইয়ের প্রশ্ন (উদাহরণ ৫.৬)"
         problem="40 N বল 30° কোণে টেনে একটি ব্লককে 5 m সরানো হলো। ঘর্ষণ বল 8 N। নিট কাজ কত?"
@@ -881,12 +989,6 @@ export function WorkSim() {
           </>
         }
       />
-      {wouldStop && (
-        <p className="mt-2 text-sm leading-relaxed text-navy/75">
-          এই ঘর্ষণে ব্লকটা s পৌঁছানোর আগেই থেমে যেত — থামার দূরত্ব = ½mu² ÷ নিট
-          বাধা (নিট বাধা মানে সরণের বিপরীতে কাজ করা মোট বল)।
-        </p>
-      )}
       <p className="mt-3 text-sm leading-relaxed text-navy/75">
         θ = 90° করে দেখো — কাজ <b>শূন্য</b>! θ 90° পেরোলেই কাজ ঋণাত্মক। আর ঘর্ষণের
         কাজ সবসময় ঋণাত্মক, কারণ ঘর্ষণ সবসময় গতির বিপরীতে। নিট কাজই বস্তুর গতিশক্তির
@@ -1041,6 +1143,14 @@ export function SpringSim() {
           value={`${fmt(springPeriodS(m, k))} s`}
         />
       </div>
+      <SubstLine
+        formula="F = kx · U = ½kx² · v = x√(k/m) · T = 2π√(m/k)"
+        lines={[
+          `এখন পর্দায় প্রসারণ x = ${fmt(x, 3)} m (সর্বোচ্চ ${fmt(xCm / 100, 2)} m)`,
+          `F = kx = ${k} × ${fmt(x, 3)} = ${fmt(force)} N`,
+          `U = ½kx² = ½ × ${k} × ${fmt(x, 3)}² = ${fmt(energy)} J`,
+        ]}
+      />
       <ExampleBox
         source="উদাহরণ — বোর্ড প্রশ্ন (চট্টগ্রাম বোর্ড ২০১৯)"
         problem="কোনো স্প্রিংকে 5 N বল দ্বারা টেনে 10 cm প্রসারিত করা হলে, স্প্রিং ধ্রুবক কত? ওই প্রসারণে সঞ্চিত শক্তিই বা কত?"
@@ -1302,6 +1412,25 @@ export function EnergySim() {
           <Stat label="ভূমিতে বেগ" value={`${fmt(groundSpeed)} m/s`} accent />
         )}
       </div>
+      <SubstLine
+        formula={
+          v0 > 0
+            ? "E = ½mv₀² + mgH · PE = mgy · KE = E − PE"
+            : "E = mgH · PE = mgy · KE = E − PE · v = √(2g(H−y))"
+        }
+        lines={[
+          v0 > 0
+            ? `E = ½ × ${m} × ${fmt(v0)}² + ${m} × 9.8 × ${H} = ${fmt(st.total)} J`
+            : `E = mgH = ${m} × 9.8 × ${H} = ${fmt(st.total)} J`,
+          `PE = mgy = ${m} × 9.8 × ${fmt(yy, 1)} = ${fmt(st.pe)} J`,
+          `KE = E − PE = ${fmt(st.total)} − ${fmt(st.pe)} = ${fmt(st.ke)} J`,
+        ]}
+        warning={
+          yy > H
+            ? `উচ্চতা y (${fmt(yy, 1)} m) ফেলার উচ্চতা H (${H} m)-এর বেশি হতে পারে না।`
+            : undefined
+        }
+      />
       <ExampleBox
         source="উদাহরণ — ছাদের প্রশ্ন (CQ ধাঁচ)"
         problem="2 kg ভরের একটি বস্তু 30 m উঁচু ছাদ থেকে ছেড়ে দেওয়া হলো। ভূমি থেকে 10 m উচ্চতায় বস্তুটির বিভব শক্তি ও গতিশক্তি কত?"
@@ -1520,6 +1649,19 @@ export function PowerSim() {
                   accent
                 />
               </div>
+              <SubstLine
+                formula="W = mgh · P(কার্যকর) = W ÷ t · P(মোটর) = P(কার্যকর) ÷ η"
+                lines={[
+                  `W = mgh = ${mass} × 9.8 × ${height} = ${fmt(potentialEnergyJ(mass, height), 0)} J`,
+                  `P(কার্যকর) = ${fmt(potentialEnergyJ(mass, height), 0)} ÷ ${time} = ${fmt(pump.usefulPower, 0)} W`,
+                  `P(মোটর) = ${fmt(pump.usefulPower, 0)} ÷ ${fmt(eta / 100)} = ${fmt(pump.requiredPower, 0)} W ≈ ${fmt(pump.requiredHp)} HP`,
+                ]}
+                warning={
+                  eta > 100
+                    ? `দক্ষতা η কখনো 100%-এর বেশি হতে পারে না — পাওয়া শক্তি দেওয়া শক্তির বেশি হওয়া অসম্ভব।`
+                    : undefined
+                }
+              />
               <ExampleBox
                 source="উদাহরণ — ব্যাংকের প্রশ্ন A-02"
                 problem="একটি মোটর দ্বারা 100 m গভীর কুয়া থেকে প্রতি মিনিটে 1200 kg পানি উঠানো হয়। মোটরের ক্ষমতা নির্ণয় করো।"
@@ -1594,6 +1736,18 @@ export function PowerSim() {
                   value={`${fmt(revWork, 0)} J`}
                 />
               </div>
+              <SubstLine
+                formula="কার্যকর কাজ = η·P·t · m = ηPt ÷ (gh)"
+                lines={[
+                  `কার্যকর কাজ = ${fmt(revEta / 100)} × ${revP} × ${revTime} = ${fmt(revWork, 0)} J`,
+                  `m = ${fmt(revWork, 0)} ÷ (9.8 × ${revHeight}) = ${fmt(revMass, 0)} kg`,
+                ]}
+                warning={
+                  revEta > 100
+                    ? `দক্ষতা η কখনো 100%-এর বেশি হতে পারে না — পাওয়া শক্তি দেওয়া শক্তির বেশি হওয়া অসম্ভব।`
+                    : undefined
+                }
+              />
               <p className="mt-3 text-sm leading-relaxed text-navy/75">
                 উল্টো প্রশ্নে ক্ষমতা দেওয়া থাকে, ভর বের করতে হয়: মোটরের কাজের
                 মাত্র η অংশই পানি তোলায় লাগে, তাই m = ηPt/(gh)। পানির ক্ষেত্রে
@@ -1657,6 +1811,13 @@ export function PowerSim() {
               value={`${fmt(pFv * 60, 0)} J`}
             />
           </div>
+          <SubstLine
+            formula="P = F·v (ধ্রুব বেগে)"
+            lines={[
+              `P = F·v = ${force} × ${fmt(vel, 1)} = ${fmt(pFv, 0)} W`,
+              `১ মিনিটে কাজ = P × t = ${fmt(pFv, 0)} × 60 = ${fmt(pFv * 60, 0)} J`,
+            ]}
+          />
           <p className="mt-3 text-sm leading-relaxed text-navy/75">
             ধ্রুব বেগে বোঝা উঠলে ত্বরণ নেই, তাই টান বল = ওজন (mg)। বইয়ের উদাহরণ:
             250 kg বোঝা 0.1 m/s বেগে উঠলে ক্রেনের ক্ষমতা 2450 × 0.1 = <b>245 W</b>{" "}
