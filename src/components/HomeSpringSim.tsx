@@ -142,7 +142,7 @@ export default function HomeSpringSim() {
         সিমুলেশন · নিজে বদলে দেখো
       </p>
       <h4 className="mt-1 text-lg font-bold">
-        স্প্রিং নিক্তি — ভর ঝুলালে কতটা বাড়ে?
+        স্প্রিং নিক্তিতে ভর ঝুলালে কতটা বাড়ে?
       </h4>
 
       {/* The formulas this sim actually runs on */}
@@ -373,7 +373,7 @@ export default function HomeSpringSim() {
         <Stat label="দোলনকাল T = 2π√(m/k)" value={`${fmt(period)} s`} />
       </div>
       <p className="mt-3 text-sm leading-relaxed text-navy/75">
-        ভর বাড়ালে প্রসারণ বাড়ে ঠিক mg/k হারে; k বাড়ালে একই ভরে প্রসারণ কমে।
+        ভর বাড়লে প্রসারণ বাড়ে, ঠিক mg/k অনুপাতে; k বাড়লে একই ভরে প্রসারণ কমে।
       </p>
     </div>
   );

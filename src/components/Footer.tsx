@@ -13,11 +13,11 @@ export default function Footer() {
             </span>
           </p>
           <p className="mt-3 text-sm text-cream/80">
-            পড়ো বুঝে, পরীক্ষা করো নিজে।
+            বুঝে পড়ো, নিজেরা পরীক্ষা করে দেখো।
           </p>
           <p className="mt-1 text-sm text-cream/80">
-            HSC বিজ্ঞান বিভাগের শিক্ষার্থীদের জন্য — সিমুলেশনের মাধ্যমে বইয়ের ধারণা
-            নিজে পরীক্ষা করে শেখো।
+            HSC বিজ্ঞান বিভাগের শিক্ষার্থীদের জন্য, সিমুলেশনের সাহায্যে বইয়ের ধারণা
+            নিজেরা পরীক্ষা করে শিখো।
           </p>
           <p className="mt-4 text-sm text-cream/85">
             WhatsApp:{" "}

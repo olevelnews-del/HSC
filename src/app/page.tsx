@@ -35,15 +35,15 @@ export default function Home() {
             <p className="annot mt-3 text-lg">✎ HSC 2027 ব্যাচের জন্য</p>
             <h1 className="mt-4 text-3xl leading-snug sm:text-4xl">
               HSC 2027: বিজ্ঞান কি <span className="red-underline">কঠিন</span>{" "}
-              মনে হয়?
+              লাগে?
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-cream/90">
-              বিজ্ঞানে ভালো ফল করতে হলে, শুধু পড়লে হবে না।{" "}
-              <span className="font-semibold">বুঝতে হয়।</span>
+              বিজ্ঞানে ভালো ফল করতে হলে শুধু পড়া যথেষ্ট নয়।{" "}
+              <span className="font-semibold">বুঝতে হবে।</span>
             </p>
             <p className="mt-4 leading-relaxed text-cream/85">
-              ঘটনা দেখে, মান বদলিয়ে, কেন হলো তা বোঝার মাধ্যমে, তারপর সেটা
-              প্রশ্নে প্রয়োগ করেই ভালো ফল পাওয়া যায়।
+              ঘটনা দেখে, মান বদলায়, কেন হলো তা বোঝে, তারপর সেটা প্রশ্নে
+              প্রয়োগ করলে ভালো ফল পাওয়া যায়।
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <Link
@@ -91,7 +91,7 @@ export default function Home() {
           <SectionTitle
             no="০২"
             label="সমস্যা"
-            title="পরীক্ষার হলে এই সমস্যাগুলো কি তোমারও হয়?"
+            title="পরীক্ষার হলে তোমারও কি এই সমস্যাগুলো হয়?"
           />
           <div className="max-w-4xl">
             <FearsList />
@@ -114,8 +114,8 @@ export default function Home() {
         <SectionTitle
           no="০৩"
           label="পদ্ধতি"
-          title="এবার একটু অন্যভাবে পড়ে দেখো।"
-          sub="বইয়ের যে বিষয়টা বুঝতে সমস্যা হচ্ছে, সেটার সিমুলেশন চালাও।"
+          title="এবার একটু ভিন্নভাবে পড়ে দেখো।"
+          sub="বইয়ের যে অংশটা বুঝতে পারছ না, সেটা সিমুলেশন করে দেখো।"
         />
         <StepsList />
       </section>
@@ -128,7 +128,7 @@ export default function Home() {
             no="০৪"
             label="যা যা পাচ্ছো"
             title="কথা না — হিসাবটা দেখো"
-            sub="আজকের দিনে সাইটে যা যা সত্যিই আছে, সংখ্যাসহ। প্রতিটা সংখ্যা লিংকে গিয়ে নিজে গুনে যাচাই করতে পারবে।"
+            sub="আজকের দিনে সাইটে যেসব কিছু আছে, ঠিক কতগুলো আছে তার সংখ্যা দিয়েছি। প্রতিটি সংখ্যার পাশে লিংক আছে, সেখানে গিয়ে নিজে গুনে দেখতে পারবে।"
           />
           <div className="mt-8 max-w-4xl border-t-2 border-ink">
             <div className="grid gap-2 border-b border-line py-5 sm:grid-cols-12 sm:items-baseline">
@@ -143,7 +143,7 @@ export default function Home() {
                 অনুশীলন ·{" "}
                 <span className="mono font-semibold text-ink">৮টি</span> MCQ ·{" "}
                 <span className="mono font-semibold text-ink">৩৯১টি</span>{" "}
-                প্রশ্নের ব্যাংক, টপিক ধরে সাজানো
+                প্রশ্নের ব্যাংক, টপিক অনুযায়ী সাজানো
               </p>
               <p className="sm:col-span-2 sm:text-right">
                 <span className="font-semibold text-mustard-deep">
@@ -170,6 +170,9 @@ export default function Home() {
                 ভূমিকা আর প্রথম নোট ফ্রি প্রিভিউ
               </p>
               <p className="sm:col-span-2 sm:text-right">
+                <span className="font-semibold text-mustard-deep">
+                  মেম্বারশিপে খুলবে
+                </span>{" "}
                 <Link
                   href="/physics/dynamics"
                   className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
@@ -183,16 +186,16 @@ export default function Home() {
                 দুই দিকের লিংক
               </p>
               <p className="leading-relaxed text-navy/80 sm:col-span-6">
-                প্রতিটা প্রশ্ন থেকে তার নোটের ঠিক ওই অংশে, আবার নোট থেকে
-                "প্রশ্ন দেখুন" চাপলেই ওই টপিকের সব প্রশ্ন — একটা প্রশ্ন যত
-                টপিকের, তত জায়গায়।
+                প্রতিটি প্রশ্ন থেকে তার নোটের সেই অংশে যাবে, আবার নোটে
+                "প্রশ্ন দেখুন" চাপলে ওই টপিকের সব প্রশ্ন দেখাবে। একটা প্রশ্ন
+                যত টপিকে আছে, তত জায়গায় থাকবে।
               </p>
               <p className="sm:col-span-2 sm:text-right">
                 <Link
                   href="/physics/work-power-energy/questions"
                   className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
                 >
-                  ব্যাংক দেখো →
+                  ব্যাংকে দেখো →
                 </Link>
               </p>
             </div>
@@ -201,17 +204,17 @@ export default function Home() {
                 পরীক্ষার হলের প্রস্তুতি
               </p>
               <p className="leading-relaxed text-navy/80 sm:col-span-6">
-                উত্তর যাচাই (Sanity Check) — প্রশ্নে ভুল থাকলে ধরার উপায় · CQ
-                সময়-পরিকল্পনা (প্রতি CQ প্রায়{" "}
+                উত্তর যাচাই (Sanity Check), প্রশ্নে ভুল থাকলে চিনতে শেখা · CQ
+                সময় ঠিক রাখা (প্রতি CQ মোটামুটি{" "}
                 <span className="mono font-semibold text-ink">৩০</span> মিনিট,
-                ক/খ/গ/ঘ ভাগসহ) · টাইমারসহ MCQ অনুশীলন
+                ক/খ/গ/ঘ ভাগসহ) · টাইমার দিয়ে MCQ অনুশীলন
               </p>
               <p className="sm:col-span-2 sm:text-right">
                 <Link
                   href="/physics/work-power-energy#sanity-check"
                   className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
                 >
-                  যাচাই শেখো →
+                  যাচাই করা শিখে নাও →
                 </Link>
               </p>
             </div>
@@ -226,23 +229,23 @@ export default function Home() {
             dark
             no="০৫"
             label="CQ অনুশীলন — আমাদের মূল ফোকাস"
-            title="CQ দেখেই ঘাবড়ে যেও না। আগে উদ্দীপকটা বোঝো।"
+            title="CQ দেখলে ভয় পেও না। আগে উদ্দীপকটা বুঝে নাও।"
           />
           <p className="mt-4 max-w-3xl leading-relaxed text-cream/85">
-            একটি সৃজনশীল প্রশ্নে কী দেওয়া আছে, কী জানতে চেয়েছে এবং কোন
-            ধারণাটি ব্যবহার করতে হবে — এসব বুঝে তারপর সমাধান শুরু করো।
-            Kinetics-এ উদ্দীপকটাই সিমুলেশন হয়ে চোখের সামনে জীবন্ত হয়, আর
-            স্লাইডার বদলালে প্রশ্নের সংখ্যা আর সমাধানও সঙ্গে সঙ্গে বদলে যায়।
-            MCQ অনুশীলনও থাকছে — তবে মূল জোর CQ-তেই।
+            একটি সৃজনশীল প্রশ্নে কী আছে, কী জানতে চায় এবং কোন ধারণা লাগবে,
+            আগে সেটা বোঝো তারপর সমাধান শুরু করো। Kinetics-এ উদ্দীপকটাই
+            সিমুলেশনে সামনে আসে, আর স্লাইডার বদলালে প্রশ্ন আর সমাধান সঙ্গে
+            সঙ্গে বদলে যায়। MCQ অনুশীলনও আছে, কিন্তু মূল জোর CQ-তে।
           </p>
           <p className="mt-4 text-cream/85">
-            মনে রাখো: <span className="mono text-mustard">প্রতিটি CQ = ১০ নম্বর</span> —
-            ক, খ, গ, ঘ মিলিয়ে। উদ্দীপকটা বোঝা মানেই অর্ধেক কাজ এগিয়ে যাওয়া।
+            মনে রাখো, প্রতিটি CQ-তে ক, খ, গ, ঘ মিলিয়ে{" "}
+            <span className="mono text-mustard">মোট ১০ নম্বর</span> থাকে।
+            উদ্দীপকটা বুঝলে অর্ধেক কাজ হয়ে যাবে।
           </p>
           <p className="annot mt-5 text-lg">
-            Kinetics ‘কমন’ আসার গ্যারান্টি বিক্রি করে না — আমরা শেখাই উদ্দীপক
-            ডিকোড আর উত্তর যাচাই, যাতে নতুন বা কঠিন প্রশ্ন এলেও নিজে সামলাতে
-            পারো →
+            Kinetics ‘কমন’ হবে বলে কথা দেয় না। আমরা শেখাই কিভাবে উদ্দীপক
+            বুঝে নিতে হয় আর কিভাবে উত্তর ঠিক আছে কিনা যাচাই করতে হয়। নতুন
+            বা কঠিন প্রশ্ন এলেও এইভাবে নিজেই ম্যানেজ করতে পারবে।
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -308,11 +311,11 @@ export default function Home() {
       <section className="border-t-2 border-ink">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="max-w-3xl text-2xl leading-snug sm:text-3xl">
-            বুঝে পড়ো। নিজে করে দেখো। আত্মবিশ্বাস নিয়ে পরীক্ষায় বসো।
+            বুঝে পড়ো। নিজে চেষ্টা করো। আত্মবিশ্বাস নিয়ে পরীক্ষায় যাও।
           </h2>
           <p className="mt-4 max-w-2xl leading-relaxed text-navy/75">
-            বিজ্ঞানের বিষয়গুলো কঠিন মনে হলে থেমে যেয়ো না। যে জায়গায় আটকে
-            যাচ্ছ, সেখান থেকেই আবার শুরু করো।
+            বিজ্ঞানের বিষয়গুলো কঠিন লাগলে থেমো না। যেখানে আটকে যাচ্ছ,
+            সেখান থেকেই আবার শুরু করো।
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Link
@@ -323,8 +326,8 @@ export default function Home() {
             </Link>
           </div>
           <p className="mt-10 text-sm text-navy/60">
-            <span className="font-display text-lg text-ink">Kinetics</span> —
-            পড়ো বুঝে, পরীক্ষা করো নিজে।
+            <span className="font-display text-lg text-ink">Kinetics</span>,
+            পড়ে বুঝো আর নিজেরা পরীক্ষা করে দেখো।
           </p>
         </div>
       </section>
