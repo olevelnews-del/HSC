@@ -52,12 +52,6 @@ export default function Home() {
               >
                 ডেমো চালাও
               </Link>
-              <Link
-                href="/membership"
-                className="font-semibold text-cream/85 underline underline-offset-4 hover:text-mustard"
-              >
-                প্রিমিয়াম
-              </Link>
             </div>
           </div>
           <div className="text-ink lg:col-span-7">
@@ -109,12 +103,6 @@ export default function Home() {
                 className="rounded-md bg-navy px-6 py-3 font-bold text-cream hover:bg-navy-2"
               >
                 ডেমো চালাও
-              </Link>
-              <Link
-                href="/membership"
-                className="font-semibold text-mustard-deep underline underline-offset-4"
-              >
-                প্রিমিয়াম
               </Link>
             </div>
           </div>
@@ -182,9 +170,6 @@ export default function Home() {
                 ভূমিকা আর প্রথম নোট ফ্রি প্রিভিউ
               </p>
               <p className="sm:col-span-2 sm:text-right">
-                <span className="font-semibold text-mustard-deep">
-                  মেম্বারশিপে খুলবে
-                </span>{" "}
                 <Link
                   href="/physics/dynamics"
                   className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
@@ -231,10 +216,6 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <p className="annot mt-5 max-w-2xl text-lg">
-            আর অধ্যায় আসছে পর্যায়ক্রমে — নতুন অধ্যায় এলেই এই একই
-            মেম্বারশিপে খুলবে, বাড়তি খরচ ছাড়া →
-          </p>
         </div>
       </section>
 
@@ -286,55 +267,22 @@ export default function Home() {
         <SubjectsGrid />
       </section>
 
-      {/* OFFER — the natural conclusion of the fears section above. */}
+      {/* PRICING — home keeps only this one compact pricing button;
+          all membership selling lives on the chapter pages and /membership. */}
       <section className="border-y border-line bg-paper-deep/50">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <SectionTitle
-            no="০৭"
-            label="প্রিমিয়াম"
-            title="ভয়গুলোর উত্তর এক জায়গায় — পুরো ব্যবস্থাটা"
-            sub="ফ্রি ডেমোতে অধ্যায় ৫ দিয়ে শুরু করেছ। মেম্বারশিপে বাকি অধ্যায়গুলোও একইভাবে খুলবে — নোটের পাশে সিমুলেশন, প্রশ্নের পাশে নোট, সব লিংক করা। এককালীন পেমেন্ট, মাসে মাসে নয়।"
-          />
-          <div className="mt-8 max-w-3xl">
-            <ul className="border-t border-line">
-              <li className="border-b border-line py-3 leading-relaxed">
-                <span className="font-semibold">অধ্যায় ৩ (গতিবিদ্যা) পুরোটা</span>{" "}
-                — ৯টি নোট, ৩টি সিমুলেশন, CQ ও MCQ; এখন শুধু প্রিভিউ খোলা
-              </li>
-              <li className="border-b border-line py-3 leading-relaxed">
-                <span className="font-semibold">এরপরের প্রতিটা নতুন অধ্যায়</span>{" "}
-                — প্রকাশের সঙ্গে সঙ্গে একই মেম্বারশিপে, বাড়তি খরচ ছাড়া
-              </li>
-              <li className="border-b border-line py-3 leading-relaxed">
-                <span className="font-semibold">অধ্যায় ৫ সবসময় ফ্রি</span> —
-                মেম্বারশিপ না নিলেও ডেমো অধ্যায়টা সবার জন্য খোলা থাকবে
-              </li>
-            </ul>
-          </div>
-          <div className="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        <div className="mx-auto max-w-6xl px-4 py-10">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <span className="mono text-lg text-navy/50 line-through">৳১,২০০</span>
             <span className="mono text-4xl font-semibold">৳১৯৯</span>
             <span className="font-semibold">
               স্বাধীনতার মাস উপলক্ষে — পুরো ডিসেম্বর জুড়ে এই অফার
             </span>
-          </div>
-          <p className="mt-3 max-w-2xl leading-relaxed text-navy/75">
-            অনলাইন পেমেন্ট এখনো সক্রিয় হয়নি — আপাতত WhatsApp-এ মেসেজ করলেই
-            মেম্বারশিপ নেওয়া যাবে।
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/membership"
               className="rounded-md bg-navy px-6 py-3 font-bold text-cream hover:bg-navy-2"
             >
-              প্রিমিয়াম
+              প্রাইসিং
             </Link>
-            <a
-              href="https://wa.me/8801616200174"
-              className="rounded-md border border-ink px-6 py-3 font-bold text-ink hover:bg-mustard hover:text-navy"
-            >
-              WhatsApp: 01616200174
-            </a>
           </div>
         </div>
       </section>
@@ -373,19 +321,6 @@ export default function Home() {
             >
               ডেমো চালাও
             </Link>
-            <p className="leading-relaxed">
-              <span className="mono text-navy/50 line-through">৳১,২০০</span>{" "}
-              <span className="mono text-xl font-semibold">৳১৯৯</span>{" "}
-              <span className="text-navy/75">
-                — স্বাধীনতার মাস উপলক্ষে, পুরো ডিসেম্বর জুড়ে।
-              </span>{" "}
-              <Link
-                href="/membership"
-                className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
-              >
-                প্রিমিয়াম
-              </Link>
-            </p>
           </div>
           <p className="mt-10 text-sm text-navy/60">
             <span className="font-display text-lg text-ink">Kinetics</span> —
