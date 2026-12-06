@@ -258,6 +258,123 @@ export const centripetalAccelMs2 = (v: number, r: number) => (v * v) / r;
 export const circularPeriodS = (v: number, r: number) =>
   (2 * Math.PI * r) / v;
 
+/* ---- Chapter 2: Vectors (mirror of python/vectors.py) ---- */
+
+export interface Vec {
+  x: number;
+  y: number;
+}
+
+export const vecComponents = (magnitude: number, angleDeg: number): Vec => ({
+  x: magnitude * Math.cos(rad(angleDeg)),
+  y: magnitude * Math.sin(rad(angleDeg)),
+});
+
+export const vecMagnitude = (v: Vec) => Math.hypot(v.x, v.y);
+
+export const vecDirectionDeg = (v: Vec) =>
+  (Math.atan2(v.y, v.x) * 180) / Math.PI;
+
+export const vecAdd = (a: Vec, b: Vec): Vec => ({ x: a.x + b.x, y: a.y + b.y });
+
+export const vecSubtract = (a: Vec, b: Vec): Vec => ({
+  x: a.x - b.x,
+  y: a.y - b.y,
+});
+
+export interface Resultant {
+  magnitude: number;
+  directionFromADeg: number;
+}
+
+/** Parallelogram law: R = √(A² + B² + 2AB·cosθ); φ from A. */
+export function vecResultant(
+  aMag: number,
+  bMag: number,
+  angleBetweenDeg: number,
+): Resultant {
+  const t = rad(angleBetweenDeg);
+  return {
+    magnitude: Math.sqrt(
+      aMag * aMag + bMag * bMag + 2 * aMag * bMag * Math.cos(t),
+    ),
+    directionFromADeg:
+      (Math.atan2(bMag * Math.sin(t), aMag + bMag * Math.cos(t)) * 180) /
+      Math.PI,
+  };
+}
+
+/** (min, max) a resultant can ever take: (|A−B|, A+B). */
+export const vecResultantBounds = (aMag: number, bMag: number): [number, number] => [
+  Math.abs(aMag - bMag),
+  aMag + bMag,
+];
+
+export const vecUnit = (v: Vec): Vec => {
+  const m = vecMagnitude(v);
+  return { x: v.x / m, y: v.y / m };
+};
+
+export const vecDot = (a: Vec, b: Vec) => a.x * b.x + a.y * b.y;
+
+export function vecAngleBetweenDeg(a: Vec, b: Vec): number {
+  const c = Math.max(
+    -1,
+    Math.min(1, vecDot(a, b) / (vecMagnitude(a) * vecMagnitude(b))),
+  );
+  return (Math.acos(c) * 180) / Math.PI;
+}
+
+/** z-component of A × B in the plane: Ax·By − Ay·Bx (= parallelogram area). */
+export const vecCrossZ = (a: Vec, b: Vec) => a.x * b.y - a.y * b.x;
+
+/** Velocity of the object as seen by the observer: v_obj − v_obs. */
+export const vecRelativeVelocity = (vObject: Vec, vObserver: Vec): Vec =>
+  vecSubtract(vObject, vObserver);
+
+export interface RiverResultant extends RiverCrossing {
+  resultantDirFromAcrossDeg: number;
+}
+
+/** Chapter 2 framing of the river model: v_resultant = v_boat + v_current. */
+export function riverResultant(
+  widthM: number,
+  boatMs: number,
+  currentMs: number,
+  headingDeg: number,
+): RiverResultant {
+  const base = riverCrossing(widthM, boatMs, currentMs, headingDeg);
+  return {
+    ...base,
+    resultantDirFromAcrossDeg:
+      (Math.atan2(base.alongMs, base.acrossMs) * 180) / Math.PI,
+  };
+}
+
+export interface RainRelative {
+  tiltFromVerticalDeg: number;
+  relativeSpeedMs: number;
+}
+
+/** Rain falls vertically; the walker sees it tilted by atan(vm/vr). */
+export function rainRelative(rainMs: number, personMs: number): RainRelative {
+  return {
+    tiltFromVerticalDeg: (Math.atan2(personMs, rainMs) * 180) / Math.PI,
+    relativeSpeedMs: Math.hypot(rainMs, personMs),
+  };
+}
+
+export interface Displacement {
+  vector: Vec;
+  magnitude: number;
+  directionDeg: number;
+}
+
+export function vecDisplacement(r1: Vec, r2: Vec): Displacement {
+  const d = vecSubtract(r2, r1);
+  return { vector: d, magnitude: vecMagnitude(d), directionDeg: vecDirectionDeg(d) };
+}
+
 export function pumpPowerW(
   massKg: number,
   heightM: number,

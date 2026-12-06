@@ -16,7 +16,12 @@ export const bnDigits = (n: number | string): string =>
 
 export const chapters1stPaper: PaperChapter[] = [
   { no: 1, name: "ভৌত জগৎ ও পরিমাপ", status: "coming" },
-  { no: 2, name: "ভেক্টর (Vector)", status: "coming" },
+  {
+    no: 2,
+    name: "ভেক্টর (Vector)",
+    status: "premium",
+    href: "/physics/vector",
+  },
   {
     no: 3,
     name: "গতিবিদ্যা (Dynamics)",
@@ -45,4 +50,9 @@ export const chapter5Contents =
 /* Chapter 3's real contents — counted from the chapter page itself:
    9 notes (নোট ১–৯), 3 simulations, 3 CQ practices, 8 MCQ questions. */
 export const chapter3Contents =
+  "৯টি নোট · ৩টি সিমুলেশন · ৩টি CQ অনুশীলন · ৮টি MCQ";
+
+/* Chapter 2's real contents — counted from the chapter page itself:
+   9 notes (নোট ১–৯), 3 simulations, 3 CQ practices, 8 MCQ questions. */
+export const chapter2Contents =
   "৯টি নোট · ৩টি সিমুলেশন · ৩টি CQ অনুশীলন · ৮টি MCQ";

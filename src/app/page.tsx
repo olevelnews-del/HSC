@@ -183,6 +183,30 @@ export default function Home() {
             </div>
             <div className="grid gap-2 border-b border-line py-5 sm:grid-cols-12 sm:items-baseline">
               <p className="font-display text-xl leading-snug sm:col-span-4">
+                অধ্যায় ২ — ভেক্টর
+              </p>
+              <p className="leading-relaxed text-navy/80 sm:col-span-6">
+                <span className="mono font-semibold text-ink">৯টি</span> নোট ·{" "}
+                <span className="mono font-semibold text-ink">৩টি</span>{" "}
+                সিমুলেশন (লব্ধি, নদী-নৌকা, বৃষ্টি-ছাতা) ·{" "}
+                <span className="mono font-semibold text-ink">৩টি</span> CQ ·{" "}
+                <span className="mono font-semibold text-ink">৮টি</span> MCQ —
+                ভূমিকা আর প্রথম নোট ফ্রি প্রিভিউ
+              </p>
+              <p className="sm:col-span-2 sm:text-right">
+                <span className="font-semibold text-mustard-deep">
+                  মেম্বারশিপে খুলবে
+                </span>{" "}
+                <Link
+                  href="/physics/vector"
+                  className="font-semibold whitespace-nowrap text-mustard-deep underline underline-offset-4"
+                >
+                  প্রিভিউ দেখো →
+                </Link>
+              </p>
+            </div>
+            <div className="grid gap-2 border-b border-line py-5 sm:grid-cols-12 sm:items-baseline">
+              <p className="font-display text-xl leading-snug sm:col-span-4">
                 দুই দিকের লিংক
               </p>
               <p className="leading-relaxed text-navy/80 sm:col-span-6">

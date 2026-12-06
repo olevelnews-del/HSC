@@ -261,4 +261,95 @@ check("A-02 pump power in HP", watts_to_hp(19600.0), 26.27, tol=0.01)
 check("Energy example PE (2 kg at 10 m)", falling_body_state(2, 30, 10)["pe"], 196.0, tol=0.1)
 check("Energy example KE (2 kg, H=30, y=10)", falling_body_state(2, 30, 10)["ke"], 392.0, tol=0.1)
 
+# --- Chapter 2 (Vectors) ---
+from vectors import (components, magnitude, direction_deg, add, subtract,
+                     resultant, resultant_bounds, unit_vector, dot,
+                     angle_between_deg, cross_z, relative_velocity,
+                     river_resultant, rain_relative, displacement)
+
+# Components: the 3-4-5 triangle, both ways
+cx, cy = components(5, 53.13)
+check("Ch2 components of 5 at 53.13 deg (x)", cx, 3.0, tol=0.01)
+check("Ch2 components of 5 at 53.13 deg (y)", cy, 4.0, tol=0.01)
+check("Ch2 magnitude of (3, 4)", magnitude((3, 4)), 5.0, tol=0.01)
+check("Ch2 direction of (3, 4)", direction_deg((3, 4)), 53.13, tol=0.02)
+check("Ch2 magnitude of (6, 8)", magnitude((6, 8)), 10.0, tol=0.01)
+
+# Unit vector of (3, 4) is (0.6, 0.8) and has magnitude 1
+ux, uy = unit_vector((3, 4))
+check("Ch2 unit vector x of (3,4)", ux, 0.6, tol=0.01)
+check("Ch2 unit vector y of (3,4)", uy, 0.8, tol=0.01)
+check("Ch2 unit vector magnitude", magnitude((ux, uy)), 1.0, tol=0.001)
+
+# Addition/subtraction sanity: (3,4) + (1,-1) = (4,3); relative velocity
+s = add((3, 4), (1, -1))
+check("Ch2 add x", s[0], 4.0, tol=0.01)
+check("Ch2 add y", s[1], 3.0, tol=0.01)
+check("Ch2 relative speed, same direction (20 vs 14)",
+      magnitude(relative_velocity((20, 0), (14, 0))), 6.0, tol=0.01)
+check("Ch2 relative speed, opposite (20 vs -14)",
+      magnitude(relative_velocity((20, 0), (-14, 0))), 34.0, tol=0.01)
+
+# Resultant sim worked example: A=8, B=6, theta=60 -> R=12.17, phi=25.28
+r1 = resultant(8, 6, 60)
+check("Ch2 resultant R (8, 6, 60 deg)", r1["magnitude"], 12.17, tol=0.01)
+check("Ch2 resultant phi (8, 6, 60 deg)", r1["direction_from_a_deg"], 25.28, tol=0.02)
+# CQ-1 verdict case: same vectors at 120 deg -> R drops to 7.21, phi 46.10
+r2 = resultant(8, 6, 120)
+check("Ch2 CQ1 resultant R (8, 6, 120 deg)", r2["magnitude"], 7.21, tol=0.01)
+check("Ch2 CQ1 resultant phi (8, 6, 120 deg)", r2["direction_from_a_deg"], 46.10, tol=0.02)
+# Perpendicular case: 3 and 4 at 90 deg -> R = 5
+check("Ch2 resultant R (3, 4, 90 deg)", resultant(3, 4, 90)["magnitude"], 5.0, tol=0.01)
+# Resultant sim default: A=10, B=7, theta=50 -> R=15.46, phi=20.30
+r3 = resultant(10, 7, 50)
+check("Ch2 sim default R (10, 7, 50 deg)", r3["magnitude"], 15.46, tol=0.01)
+check("Ch2 sim default phi (10, 7, 50 deg)", r3["direction_from_a_deg"], 20.30, tol=0.02)
+
+# Verification CQ (CQ-3): A=10, B=6 at 60 deg -> true R=14.00, phi=21.79;
+# the stimulus claims R=18, which the bounds (4, 16) prove impossible.
+r4 = resultant(10, 6, 60)
+check("Ch2 CQ3 true R (10, 6, 60 deg)", r4["magnitude"], 14.0, tol=0.01)
+check("Ch2 CQ3 true phi (10, 6, 60 deg)", r4["direction_from_a_deg"], 21.79, tol=0.02)
+bmin, bmax = resultant_bounds(10, 6)
+check("Ch2 CQ3 resultant lower bound", bmin, 4.0, tol=0.01)
+check("Ch2 CQ3 resultant upper bound", bmax, 16.0, tol=0.01)
+print(f"{'PASS' if 18 > bmax else 'FAIL'}  Ch2 CQ3 claim R=18 exceeds A+B=16 -> inconsistent")
+assert 18 > bmax
+passed += 1
+
+# Dot product: A=(2,3), B=(1,-1) -> -1, angle 101.31 deg (obtuse)
+check("Ch2 dot (2,3).(1,-1)", dot((2, 3), (1, -1)), -1.0, tol=0.01)
+check("Ch2 angle between (2,3) and (1,-1)",
+      angle_between_deg((2, 3), (1, -1)), 101.31, tol=0.02)
+# Perpendicular vectors: dot = 0 exactly
+check("Ch2 dot of perpendicular (1,2).(2,-1)", dot((1, 2), (2, -1)), 0.0, tol=0.001)
+
+# Cross product: A=(2,3), B=(1,4) -> z = 5 (parallelogram area)
+check("Ch2 cross z (2,3)x(1,4)", cross_z((2, 3), (1, 4)), 5.0, tol=0.01)
+check("Ch2 cross of parallel (2,3)x(4,6)", cross_z((2, 3), (4, 6)), 0.0, tol=0.001)
+
+# River (Ch2 framing of the Ch3 model): width 200, boat 4, current 3
+rr = river_resultant(200, 4, 3, 0)
+check("Ch2 river min-time crossing", rr["crossing_time_s"], 50.0, tol=0.01)
+check("Ch2 river drift at head 0", rr["drift_m"], 150.0, tol=0.01)
+check("Ch2 river resultant at head 0", rr["resultant_ms"], 5.0, tol=0.01)
+rr2 = river_resultant(200, 4, 3, 48.59)
+check("Ch2 river shortest-path time", rr2["crossing_time_s"], 75.59)
+check("Ch2 river shortest-path drift ~ 0", rr2["drift_m"], 0.0, tol=0.5)
+check("Ch2 river shortest-path resultant", rr2["resultant_ms"], 2.65, tol=0.01)
+
+# Rain-umbrella: worked example rain 10, person 4 -> tilt 21.80, speed 10.77
+rain = rain_relative(10, 4)
+check("Ch2 rain tilt (10, 4)", rain["tilt_from_vertical_deg"], 21.80, tol=0.02)
+check("Ch2 rain relative speed (10, 4)", rain["relative_speed_ms"], 10.77, tol=0.01)
+# Rain sim default: rain 12, person 6 -> tilt 26.57, speed 13.42
+rain2 = rain_relative(12, 6)
+check("Ch2 rain sim default tilt (12, 6)", rain2["tilt_from_vertical_deg"], 26.57, tol=0.02)
+check("Ch2 rain sim default speed (12, 6)", rain2["relative_speed_ms"], 13.42, tol=0.01)
+
+# Displacement: (2,3) -> (8,11) gives (6,8), magnitude 10
+d = displacement((2, 3), (8, 11))
+check("Ch2 displacement magnitude", d["magnitude"], 10.0, tol=0.01)
+check("Ch2 displacement direction", d["direction_deg"], 53.13, tol=0.02)
+
 print(f"\nAll {passed} checks passed.")
