@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PhysicsBg from "@/components/PhysicsBg";
 import HomeSpringSim from "@/components/HomeSpringSim";
 import HomeHeroPredict from "@/components/HomeHeroPredict";
 import HomeProgress from "@/components/HomeProgress";
@@ -264,7 +265,12 @@ export default function Home() {
       {/* 1 — HERO = THE SIM ITSELF (PhET pattern). Short descriptive
           headline, one line of sub-copy, then the live spring sim with
           its prediction prompt, usable immediately. */}
-      <section className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:pt-14">
+      <section className="relative mx-auto max-w-6xl overflow-hidden px-4 pb-14 pt-10 sm:pt-14">
+        {/* Pointer-reactive physics field behind the hero content —
+            fingertouch / mouse cursor pushes the particles around.
+            pointer-events: none; the sim below stays fully usable. */}
+        <PhysicsBg />
+        <div className="relative">
         <p className="lab-label">HSC 2027 · পদার্থবিজ্ঞান ১ম পত্র</p>
         <h1 className="mt-3 max-w-3xl text-3xl leading-tight sm:text-4xl">
           পদার্থবিজ্ঞান শেখো সিমুলেশন চালিয়ে
@@ -291,6 +297,7 @@ export default function Home() {
         >
           <HomeHeroPredict />
           <HomeSpringSim />
+        </div>
         </div>
       </section>
 
