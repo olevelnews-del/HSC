@@ -30,6 +30,24 @@ export default function Footer() {
               01616200174
             </a>
           </p>
+          <p className="mt-2 text-sm">
+            <a
+              href="https://www.facebook.com/KineticsEducationBD"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-mustard hover:underline"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4 shrink-0"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M13.5 21.9v-7.2h2.42l.36-2.8H13.5V10.1c0-.81.23-1.36 1.39-1.36h1.49V6.23c-.26-.03-1.14-.11-2.16-.11-2.14 0-3.6 1.3-3.6 3.7v2.08H8.2v2.8h2.42v7.2a10 10 0 0 0 2.88 0Z" />
+              </svg>
+              Facebook পেজ
+            </a>
+          </p>
         </div>
         <div className="text-sm">
           <p className="mb-2 font-semibold text-mustard">পেজসমূহ</p>
