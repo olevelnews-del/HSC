@@ -102,6 +102,57 @@ export const springConstantFromLoad = (massKg: number, xM: number) =>
 export const hangingSpringExtensionM = (massKg: number, k: number) =>
   (massKg * G) / k;
 
+export interface TwoSpringsSeries {
+  kEq: number;
+  x1: number;
+  x2: number;
+  xTotal: number;
+  forceEach: number;
+}
+
+/** Two springs end to end (series): the tension is mg in BOTH springs,
+ *  so x1 = mg/k1, x2 = mg/k2, x = x1 + x2, and the pair acts like one
+ *  spring with 1/k = 1/k1 + 1/k2. Mirror of two_springs_series. */
+export function twoSpringsSeries(
+  massKg: number,
+  k1: number,
+  k2: number,
+): TwoSpringsSeries {
+  const weight = massKg * G;
+  const x1 = weight / k1;
+  const x2 = weight / k2;
+  return {
+    kEq: (k1 * k2) / (k1 + k2),
+    x1,
+    x2,
+    xTotal: x1 + x2,
+    forceEach: weight,
+  };
+}
+
+export interface TwoSpringsParallel {
+  kEq: number;
+  x: number;
+  f1: number;
+  f2: number;
+  forceTotal: number;
+}
+
+/** Two springs side by side (parallel): both stretch by the same x,
+ *  x = mg/(k1 + k2), and the weight splits F1 = k1·x, F2 = k2·x with
+ *  F1 + F2 = mg. Mirror of two_springs_parallel. */
+export function twoSpringsParallel(
+  massKg: number,
+  k1: number,
+  k2: number,
+): TwoSpringsParallel {
+  const kEq = k1 + k2;
+  const x = (massKg * G) / kEq;
+  const f1 = k1 * x;
+  const f2 = k2 * x;
+  return { kEq, x, f1, f2, forceTotal: f1 + f2 };
+}
+
 export interface FrictionWork {
   appliedWork: number;
   frictionWork: number;

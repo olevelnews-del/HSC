@@ -161,7 +161,7 @@ export default function PhysicsPage() {
           href="/#spring-sim"
           className="font-semibold text-mustard-deep underline underline-offset-4"
         >
-          স্প্রিং
+          দুটো স্প্রিংয়ের সিম
         </Link>{" "}
         — দিয়ে শুরু করতে পারো।
       </p>

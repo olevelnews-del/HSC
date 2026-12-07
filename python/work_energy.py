@@ -293,6 +293,36 @@ def shm_angular_frequency_rad_s(spring_constant: float, mass_kg: float) -> float
     return math.sqrt(spring_constant / mass_kg)
 
 
+def two_springs_series(mass_kg: float, k1: float, k2: float) -> dict:
+    """Two springs joined end to end (series — একের নিচে আরেকটা) with a
+    mass hanging from the bottom one. The tension is the same in both
+    springs — the full weight mg — so each stretches by mg / its own k:
+    x1 = mg/k1, x2 = mg/k2, and the total stretch is the sum. The pair
+    behaves like one spring with 1/k = 1/k1 + 1/k2, i.e.
+    k = k1*k2 / (k1 + k2) — always softer than either spring alone.
+    This is the home page's two-spring simulation, series mode."""
+    weight = mass_kg * G
+    x1 = weight / k1
+    x2 = weight / k2
+    return {"k_eq": k1 * k2 / (k1 + k2), "x1": x1, "x2": x2,
+            "x_total": x1 + x2, "force_each": weight}
+
+
+def two_springs_parallel(mass_kg: float, k1: float, k2: float) -> dict:
+    """Two springs side by side (parallel — পাশাপাশি) sharing one hanging
+    mass. Both stretch by the SAME amount x, and the forces add:
+    (k1 + k2) * x = mg, so x = mg / (k1 + k2) and the weight splits as
+    F1 = k1 * x, F2 = k2 * x with F1 + F2 = mg — the stiffer spring
+    carries the bigger share. The pair behaves like one spring with
+    k = k1 + k2. Home page two-spring simulation, parallel mode."""
+    k_eq = k1 + k2
+    x = mass_kg * G / k_eq
+    f1 = k1 * x
+    f2 = k2 * x
+    return {"k_eq": k_eq, "x": x, "f1": f1, "f2": f2,
+            "force_total": f1 + f2}
+
+
 def shm_state(spring_constant: float, mass_kg: float, amplitude_m: float,
               displacement_m: float) -> dict:
     """Energy state of a spring-mass oscillator at displacement x from the

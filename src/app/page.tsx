@@ -1,6 +1,6 @@
 import Link from "next/link";
 import PhysicsBg from "@/components/PhysicsBg";
-import HomeSpringSim from "@/components/HomeSpringSim";
+import TwoSpringSim from "@/components/TwoSpringSim";
 import HomeHeroPredict from "@/components/HomeHeroPredict";
 import HomeProgress from "@/components/HomeProgress";
 import HomeMcqTry from "@/components/HomeMcqTry";
@@ -263,8 +263,8 @@ export default function Home() {
   return (
     <div>
       {/* 1 — HERO = THE SIM ITSELF (PhET pattern). Short descriptive
-          headline, one line of sub-copy, then the live spring sim with
-          its prediction prompt, usable immediately. */}
+          headline, one line of sub-copy, then the compact two-spring
+          sim with its prediction prompt, usable immediately. */}
       <section className="relative mx-auto max-w-6xl overflow-hidden px-4 pb-14 pt-10 sm:pt-14">
         {/* Pointer-reactive physics field behind the hero content —
             fingertouch / mouse cursor pushes the particles around.
@@ -277,7 +277,7 @@ export default function Home() {
         </h1>
         <p className="mt-3 max-w-3xl text-lg leading-relaxed text-[#33506e]">
           নোটের ঠিক পাশে লাইভ সিমুলেশন — মান বদলাও, রিডআউট দেখো, সূত্রে
-          মিলিয়ে নাও। নিচের স্প্রিং সিমটা এখনই চালানো যাচ্ছে।
+          মিলিয়ে নাও। নিচের দুই-স্প্রিং সিমটা এখনই চালানো যাচ্ছে।
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link href={CH5} className="lab-btn">
@@ -296,7 +296,7 @@ export default function Home() {
           className="mt-10 grid max-w-4xl scroll-mt-24 gap-4"
         >
           <HomeHeroPredict />
-          <HomeSpringSim />
+          <TwoSpringSim />
         </div>
         </div>
       </section>

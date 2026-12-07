@@ -3,16 +3,18 @@
 import { useState } from "react";
 
 /**
- * Prediction prompt above the hero spring sim — Predict → Run → Compare
- * (Physics Aviary "with Prediction" / TeachSimLab pattern from the
- * 2026-12-06 simulation-sites study). Lab-styled sibling of the chapter
- * pages' PredictBox: the sim below is never locked; picking an answer
- * only reveals the compare line. The physics is the hero sim's own:
- * x = mg/k, so doubling m doubles the equilibrium stretch.
+ * Prediction prompt above the hero two-spring sim — Predict → Run →
+ * Compare (Physics Aviary "with Prediction" / TeachSimLab pattern from
+ * the 2026-12-06 simulation-sites study). Lab-styled sibling of the
+ * chapter pages' PredictBox: the sim below is never locked; picking an
+ * answer only reveals the compare line. The physics is the hero sim's
+ * own series mode: the tension is mg in BOTH springs, so each one
+ * stretches and the total stretch is the sum — more than a single
+ * spring alone would give.
  */
 export default function HomeHeroPredict() {
-  const options = ["একই থাকবে", "দ্বিগুণ হবে", "চার গুণ হবে"];
-  const answer = 1;
+  const options = ["বাড়বে", "কমবে", "একই থাকবে"];
+  const answer = 0;
   const [picked, setPicked] = useState<number | null>(null);
   const correct = picked !== null && picked === answer;
 
@@ -20,8 +22,8 @@ export default function HomeHeroPredict() {
     <div className="lab-card p-4 sm:p-5">
       <p className="lab-label">আগে অনুমান করো</p>
       <p className="mt-1.5 font-semibold leading-relaxed">
-        সিমটা চালানোর আগে বলো: ঝোলানো ভর m দ্বিগুণ করলে সাম্য প্রসারণ x
-        কত হবে?
+        সিমটা চালানোর আগে বলো: দুটো স্প্রিং একটার নিচে আরেকটা জুড়লে
+        (series) মোট প্রসারণ একটা স্প্রিংয়ের তুলনায় কেমন হবে?
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {options.map((opt, i) => {
@@ -57,9 +59,11 @@ export default function HomeHeroPredict() {
               ? "অনুমান মিলেছে। "
               : "অনুমানটা মেলেনি — ভুল অনুমানটাই বেশি মনে থাকে। "}
           </span>
-          x = mg/k — প্রসারণ ভরের সমানুপাতিক। এবার নিচের সিমে m = 0.6 kg
-          থেকে 1.2 kg করে রিডআউটে মেলাও; তারপর k দ্বিগুণ করে দেখো প্রসারণ
-          অর্ধেক হয় কিনা।
+          series-এ দুটো স্প্রিংয়ের প্রতিটার ওপর দিয়েই পুরো টান mg যায়,
+          তাই দুটোই নিজে নিজে বাড়ে — মোট প্রসারণ দুটোর যোগফল। নিচের সিমে
+          k₁ = k₂ = 100 রেখে মিলিয়ে দেখো: মোট প্রসারণ একটা স্প্রিংয়ের
+          ঠিক দ্বিগুণ। তারপর “পাশাপাশি (parallel)” মোডে গিয়ে উল্টোটা
+          দেখো — সেখানে প্রসারণ কমে যায়, বল ভাগ হয়ে যায়।
         </p>
       )}
     </div>

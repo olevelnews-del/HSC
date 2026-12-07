@@ -33,7 +33,8 @@ from work_energy import (work_j, kinetic_energy_j, potential_energy_j,
                          bullet_planks, falling_body_state_g,
                          free_fall_time_g, gravitational_work_j,
                          spring_pe_from_hanging_load_j,
-                         shm_angular_frequency_rad_s, shm_state)
+                         shm_angular_frequency_rad_s, shm_state,
+                         two_springs_series, two_springs_parallel)
 from kinematics import banked_curve_speed_ms
 
 passed = 0
@@ -417,5 +418,41 @@ check("SHM v at mean position = omega*A", _shm_mid["speed"], 0.63, tol=0.01)
 check("SHM KE at mean position = E", _shm_mid["ke"], 0.10, tol=0.001)
 _shm_eq = shm_state(20, 0.5, 0.10, 0.10 / math.sqrt(2))
 check("SHM KE = PE at x = A/sqrt(2)", _shm_eq["ke"], _shm_eq["pe"], tol=0.001)
+
+# --- Two springs (home hero sim): k1 = 100, k2 = 50 N/m, m = 2 kg ---
+# By hand: mg = 19.6 N.
+# Series: x1 = 19.6/100 = 0.196 m, x2 = 19.6/50 = 0.392 m,
+# total = 0.588 m; k = 100*50/150 = 33.33 N/m.
+_ser = two_springs_series(2, 100, 50)
+check("Two springs series k_eq (100, 50)", _ser["k_eq"], 33.33, tol=0.01)
+check("Two springs series x1 (m=2, k1=100)", _ser["x1"], 0.196, tol=0.001)
+check("Two springs series x2 (m=2, k2=50)", _ser["x2"], 0.392, tol=0.001)
+check("Two springs series total = x1 + x2", _ser["x_total"], 0.588, tol=0.001)
+check("Two springs series total = mg/k_eq",
+      _ser["x_total"], hanging_spring_extension_m(2, _ser["k_eq"]),
+      tol=0.001)
+# Equal springs in series: each stretches like the single spring, so the
+# total is exactly double and k_eq is half of one spring.
+_ser_eq = two_springs_series(1, 100, 100)
+check("Two springs series x1 (equal k)", _ser_eq["x1"], 0.098, tol=0.001)
+check("Two springs series x2 (equal k)", _ser_eq["x2"], 0.098, tol=0.001)
+check("Two springs series total (equal k)", _ser_eq["x_total"], 0.196,
+      tol=0.001)
+check("Two springs series k_eq (equal k)", _ser_eq["k_eq"], 50.0, tol=0.01)
+# Parallel: k = 150 N/m, x = 19.6/150 = 0.1307 m;
+# F1 = 100x = 13.07 N, F2 = 50x = 6.53 N, and F1 + F2 = mg = 19.6 N.
+_par = two_springs_parallel(2, 100, 50)
+check("Two springs parallel k_eq (100, 50)", _par["k_eq"], 150.0, tol=0.01)
+check("Two springs parallel x (m=2)", _par["x"], 0.1307, tol=0.001)
+check("Two springs parallel F1", _par["f1"], 13.07, tol=0.01)
+check("Two springs parallel F2", _par["f2"], 6.53, tol=0.01)
+check("Two springs parallel F1 + F2 = mg", _par["f1"] + _par["f2"], 19.6,
+      tol=0.001)
+# Equal springs in parallel: half the single-spring stretch, load shared
+# evenly — F1 = F2 = mg/2 = 4.9 N.
+_par_eq = two_springs_parallel(1, 100, 100)
+check("Two springs parallel x (equal k)", _par_eq["x"], 0.049, tol=0.001)
+check("Two springs parallel F1 (equal k)", _par_eq["f1"], 4.9, tol=0.01)
+check("Two springs parallel F2 (equal k)", _par_eq["f2"], 4.9, tol=0.01)
 
 print(f"\nAll {passed} checks passed.")
