@@ -178,55 +178,52 @@ export default function MembershipPage() {
       {/* ০৩ — Plans */}
       <div id="plans" className="mt-16 scroll-mt-24">
         <SectionTitle no="০৩" label="প্ল্যান" title="নিজের জন্য, নাকি বন্ধুদের সঙ্গে" />
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          {/* Individual — the ink panel */}
-          <div className="flex flex-col border border-ink bg-navy text-cream">
+        <div className="mt-8 grid gap-6 lg:grid-cols-3">
+          {/* Individual */}
+          <div className="flex flex-col border border-line bg-white">
             <p className="bg-mustard px-6 py-2.5 text-sm font-bold text-navy">
               স্বাধীনতার মাস উপলক্ষে — ডিসেম্বরে ৮০% ছাড়
             </p>
             <div className="flex flex-1 flex-col p-6 sm:p-8">
               <h3 className="font-display text-xl">একক মেম্বারশিপ</h3>
               <p className="mt-3 flex flex-wrap items-baseline gap-x-4">
-                <span className="mono text-lg text-cream/60 line-through">
+                <span className="mono text-lg text-navy/40 line-through">
                   ৳১,২০০
                 </span>
-                <span className="mono text-4xl font-semibold text-mustard">
-                  ৳১৯৯
-                </span>
+                <span className="mono text-4xl font-semibold">৳১৯৯</span>
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-cream/80">
-                একবারের পেমেন্ট। কোনো মাসিক ফি নেই। অ্যাক্সেস ২ বছর।
+              <p className="mt-2 text-sm leading-relaxed text-navy/70">
+                ১ জনের জন্য। একবারের পেমেন্ট। কোনো মাসিক ফি নেই। অ্যাক্সেস ২
+                বছর।
               </p>
               <ul className="mt-5 flex-1">
                 {individualIncludes.map((f) => (
-                  <CheckItem key={f} dark>
-                    {f}
-                  </CheckItem>
+                  <CheckItem key={f}>{f}</CheckItem>
                 ))}
               </ul>
               <a
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-6 rounded-md bg-mustard px-5 py-3 text-center font-bold text-navy hover:bg-mustard-deep hover:text-cream"
+                className="mt-6 rounded-md bg-navy px-5 py-3 text-center font-bold text-cream hover:bg-navy-2"
               >
                 মেম্বারশিপ নাও
               </a>
             </div>
           </div>
 
-          {/* Group */}
+          {/* Trio — the middle pack */}
           <div className="flex flex-col border border-line bg-white p-6 sm:p-8">
-            <h3 className="font-display text-xl">গ্রুপ মেম্বারশিপ</h3>
+            <h3 className="font-display text-xl">বন্ধু প্যাক — ৩ জন</h3>
             <p className="mt-3">
-              <span className="mono text-4xl font-semibold">৳৬০০</span>
+              <span className="mono text-4xl font-semibold">৳৫০০</span>
             </p>
             <p className="mt-2 text-sm leading-relaxed text-navy/70">
-              একবারের পেমেন্ট। অ্যাক্সেস ২ বছর।
+              জনপ্রতি ≈ ৳১৬৭। একবারের পেমেন্ট। অ্যাক্সেস ২ বছর।
             </p>
             <ul className="mt-5 flex-1">
               {[
-                "৫ জনের জন্য",
+                "৩ জনের জন্য",
                 "প্রত্যেকে নিজের অ্যাকাউন্টে",
                 "প্রত্যেকে নিজের গতিতে শিখতে পারবে",
                 "সব অধ্যায়, সিমুলেশন ও প্রশ্ন ব্যাংক",
@@ -242,6 +239,45 @@ export default function MembershipPage() {
             >
               মেম্বারশিপ নাও
             </a>
+          </div>
+
+          {/* Group — the ink panel, best value */}
+          <div className="flex flex-col border border-ink bg-navy text-cream">
+            <p className="bg-mustard px-6 py-2.5 text-sm font-bold text-navy">
+              সবচেয়ে সাশ্রয়ী — জনপ্রতি মাত্র ৳১২০
+            </p>
+            <div className="flex flex-1 flex-col p-6 sm:p-8">
+              <h3 className="font-display text-xl">গ্রুপ মেম্বারশিপ — ৫ জন</h3>
+              <p className="mt-3">
+                <span className="mono text-4xl font-semibold text-mustard">
+                  ৳৬০০
+                </span>
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-cream/80">
+                ৩ জনের প্যাকের চেয়ে মাত্র ৳১০০ বেশি — কিন্তু আরও ২ জন
+                বন্ধুসহ। একবারের পেমেন্ট। অ্যাক্সেস ২ বছর।
+              </p>
+              <ul className="mt-5 flex-1">
+                {[
+                  "৫ জনের জন্য",
+                  "প্রত্যেকে নিজের অ্যাকাউন্টে",
+                  "প্রত্যেকে নিজের গতিতে শিখতে পারবে",
+                  "সব অধ্যায়, সিমুলেশন ও প্রশ্ন ব্যাংক",
+                ].map((f) => (
+                  <CheckItem key={f} dark>
+                    {f}
+                  </CheckItem>
+                ))}
+              </ul>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-6 rounded-md bg-mustard px-5 py-3 text-center font-bold text-navy hover:bg-mustard-deep hover:text-cream"
+              >
+                মেম্বারশিপ নাও
+              </a>
+            </div>
           </div>
         </div>
 
