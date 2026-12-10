@@ -216,10 +216,10 @@ export default function MembershipPage() {
           <div className="flex flex-col border border-line bg-white p-6 sm:p-8">
             <h3 className="font-display text-xl">বন্ধু প্যাক — ৩ জন</h3>
             <p className="mt-3">
-              <span className="mono text-4xl font-semibold">৳৫০০</span>
+              <span className="mono text-4xl font-semibold">৳৪০০</span>
             </p>
             <p className="mt-2 text-sm leading-relaxed text-navy/70">
-              জনপ্রতি ≈ ৳১৬৭। একবারের পেমেন্ট। অ্যাক্সেস ২ বছর।
+              জনপ্রতি ≈ ৳১৩৩। একবারের পেমেন্ট। অ্যাক্সেস ২ বছর।
             </p>
             <ul className="mt-5 flex-1">
               {[
@@ -254,7 +254,7 @@ export default function MembershipPage() {
                 </span>
               </p>
               <p className="mt-2 text-sm leading-relaxed text-cream/80">
-                ৩ জনের প্যাকের চেয়ে মাত্র ৳১০০ বেশি — কিন্তু আরও ২ জন
+                ৩ জনের প্যাকের চেয়ে মাত্র ৳২০০ বেশি — কিন্তু আরও ২ জন
                 বন্ধুসহ। একবারের পেমেন্ট। অ্যাক্সেস ২ বছর।
               </p>
               <ul className="mt-5 flex-1">
