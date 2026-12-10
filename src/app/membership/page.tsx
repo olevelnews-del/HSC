@@ -244,17 +244,17 @@ export default function MembershipPage() {
           {/* Group — the ink panel, best value */}
           <div className="flex flex-col border border-ink bg-navy text-cream">
             <p className="bg-mustard px-6 py-2.5 text-sm font-bold text-navy">
-              সবচেয়ে সাশ্রয়ী — জনপ্রতি মাত্র ৳১২০
+              সবচেয়ে সাশ্রয়ী — জনপ্রতি মাত্র ৳১০০
             </p>
             <div className="flex flex-1 flex-col p-6 sm:p-8">
               <h3 className="font-display text-xl">গ্রুপ মেম্বারশিপ — ৫ জন</h3>
               <p className="mt-3">
                 <span className="mono text-4xl font-semibold text-mustard">
-                  ৳৬০০
+                  ৳৫০০
                 </span>
               </p>
               <p className="mt-2 text-sm leading-relaxed text-cream/80">
-                ৩ জনের প্যাকের চেয়ে মাত্র ৳২০০ বেশি — কিন্তু আরও ২ জন
+                ৩ জনের প্যাকের চেয়ে মাত্র ৳১০০ বেশি — কিন্তু আরও ২ জন
                 বন্ধুসহ। একবারের পেমেন্ট। অ্যাক্সেস ২ বছর।
               </p>
               <ul className="mt-5 flex-1">
