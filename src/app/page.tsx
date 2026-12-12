@@ -47,53 +47,63 @@ const chapterContents: Record<number, string> = {
    honestly marked "শীঘ্রই আসছে" (the founder's plan: finish Physics
    first, then the other books one by one). */
 const allBooks: {
+  subject: string;
   name: string;
   detail: string;
   status: "live" | "coming";
   href?: string;
 }[] = [
   {
+    subject: "পদার্থবিজ্ঞান",
     name: "পদার্থবিজ্ঞান ১ম পত্র",
     detail: "৩টি অধ্যায় তৈরি — নোট, সিমুলেশন আর প্রশ্নব্যাংকসহ। অধ্যায় ৫ পুরোটা ফ্রি।",
     status: "live",
     href: "#chapters",
   },
   {
+    subject: "পদার্থবিজ্ঞান",
     name: "পদার্থবিজ্ঞান ২য় পত্র",
     detail: "১ম পত্রের সব অধ্যায় শেষ হলে এই বইয়ের কাজ শুরু হবে।",
     status: "coming",
   },
   {
+    subject: "রসায়ন",
     name: "রসায়ন ১ম পত্র",
     detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
     status: "coming",
   },
   {
+    subject: "রসায়ন",
     name: "রসায়ন ২য় পত্র",
     detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
     status: "coming",
   },
   {
+    subject: "উচ্চতর গণিত",
     name: "উচ্চতর গণিত ১ম পত্র",
     detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
     status: "coming",
   },
   {
+    subject: "উচ্চতর গণিত",
     name: "উচ্চতর গণিত ২য় পত্র",
     detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
     status: "coming",
   },
   {
+    subject: "জীববিজ্ঞান",
     name: "জীববিজ্ঞান ১ম পত্র",
     detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
     status: "coming",
   },
   {
+    subject: "জীববিজ্ঞান",
     name: "জীববিজ্ঞান ২য় পত্র",
     detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
     status: "coming",
   },
   {
+    subject: "আইসিটি",
     name: "তথ্য ও যোগাযোগ প্রযুক্তি",
     detail: "পরিকল্পনায় আছে — পদার্থবিজ্ঞানের পরের ধাপে আসবে।",
     status: "coming",
@@ -374,30 +384,40 @@ export default function Home() {
           এখন তৈরি শুধু পদার্থবিজ্ঞান ১ম পত্র। বাকি বইগুলো ধাপে ধাপে
           আসবে — যেটা তৈরি হয়নি, সেটা পরিষ্কার করে লেখা আছে।
         </p>
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {allBooks.map((b) => (
-            <div key={b.name} className="lab-card flex flex-col gap-2 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center gap-2">
-                {b.status === "live" ? (
-                  <span className="lab-chip">তৈরি আছে</span>
-                ) : (
-                  <span className="lab-chip lab-chip-muted">শীঘ্রই আসছে</span>
-                )}
-              </div>
-              <h3 className="text-lg font-bold leading-snug">{b.name}</h3>
-              <p className="leading-relaxed text-[#33506e]">{b.detail}</p>
-              {b.href && (
-                <p className="mt-auto pt-1">
-                  <a
-                    href={b.href}
-                    className="font-semibold text-[#1d4ed8] underline underline-offset-4"
-                  >
-                    অধ্যায়গুলো দেখো ↓
-                  </a>
+        {/* Book index in the muktijuddho.org manner (founder, 2026-12-12):
+            one connected hairline grid, flat cells, small subject eyebrow,
+            large title, muted detail, status line pinned to the bottom,
+            hover wash + underlined title. No covers, no shadows. */}
+        <div className="book-index mt-8 grid sm:grid-cols-2 lg:grid-cols-3">
+          {allBooks.map((b) => {
+            const inner = (
+              <>
+                <p className="text-sm font-bold text-[#1d4ed8]">{b.subject}</p>
+                <h3 className="book-index-title mt-1 text-xl font-bold leading-snug">
+                  {b.name}
+                </h3>
+                <p className="mt-2 leading-relaxed text-[#33506e]">{b.detail}</p>
+                <p className="mt-auto pt-4 text-sm text-[#5b7a99]">
+                  {b.status === "live" ? (
+                    <span className="font-semibold text-[#1d4ed8]">
+                      তৈরি আছে — অধ্যায়গুলো দেখো ↓
+                    </span>
+                  ) : (
+                    "শীঘ্রই আসছে"
+                  )}
                 </p>
-              )}
-            </div>
-          ))}
+              </>
+            );
+            return b.href ? (
+              <a key={b.name} href={b.href} className="book-index-cell">
+                {inner}
+              </a>
+            ) : (
+              <div key={b.name} className="book-index-cell">
+                {inner}
+              </div>
+            );
+          })}
         </div>
       </section>
 

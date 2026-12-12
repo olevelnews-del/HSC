@@ -303,6 +303,34 @@ h2 {
   color: #5b7a99;
 }
 
+/* Book index — connected hairline grid after muktijuddho.org's books
+   index (founder, 2026-12-12): flat cells sharing borders, no gaps,
+   no shadow, hover wash with the title underlined. Token colours so
+   the dark lab flips with the rest of the site. */
+.book-index {
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-card);
+}
+.book-index-cell {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  border-top: 1px solid var(--color-line);
+  border-left: 1px solid var(--color-line);
+  margin-top: -1px;
+  margin-left: -1px;
+  transition: background-color 0.15s ease;
+}
+a.book-index-cell:hover {
+  background: color-mix(in oklab, var(--color-mustard) 8%, var(--color-card));
+}
+a.book-index-cell:hover .book-index-title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 input[type="range"] {
   accent-color: var(--color-mustard);
 }
